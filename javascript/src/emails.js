@@ -39,3 +39,11 @@ export function answered(ticket, text) {
 export function closed(ticket, to) {
   return message(to, `Ticket ${ticket.id} is closed`, ticket.subject);
 }
+
+// An agent's open tickets, each one with its status.
+export function reminded(tickets, to) {
+  const lines = tickets.map(
+    ([ticket, status]) => `Ticket ${ticket.id}: ${ticket.subject}, ${status}`,
+  );
+  return message(to, 'Your open tickets', lines.join('\n'));
+}

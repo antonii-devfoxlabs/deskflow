@@ -51,3 +51,12 @@ def closed(ticket: dict[str, Any], to: str) -> Message:
         subject=f"Ticket {ticket['id']} is closed",
         body=ticket["subject"],
     )
+
+
+def reminded(tickets: list[tuple[dict[str, Any], str]], to: str) -> Message:
+    """An agent's open tickets, each one with its status."""
+    lines = [
+        f"Ticket {ticket['id']}: {ticket['subject']}, {status}"
+        for ticket, status in tickets
+    ]
+    return _message(to=to, subject="Your open tickets", body="\n".join(lines))
