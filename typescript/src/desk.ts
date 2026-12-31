@@ -52,7 +52,7 @@ export class DeskError extends Error {
 }
 
 export function connect(): DatabaseSync {
-  return new DatabaseSync(process.env['DESKFLOW_DB'] ?? 'deskflow.db');
+  return new DatabaseSync(process.env.DESKFLOW_DB ?? 'deskflow.db');
 }
 
 // Start again: two customers and no tickets.

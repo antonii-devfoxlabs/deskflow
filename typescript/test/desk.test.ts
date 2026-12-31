@@ -10,7 +10,7 @@ import * as desk from '../src/desk.ts';
 import { outbox } from '../src/vendor/mailer.ts';
 
 const folder = mkdtempSync(join(tmpdir(), 'deskflow-'));
-process.env['DESKFLOW_DB'] = join(folder, 'test.db');
+process.env.DESKFLOW_DB = join(folder, 'test.db');
 
 beforeEach(() => {
   desk.reset();
