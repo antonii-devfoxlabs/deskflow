@@ -8,7 +8,7 @@ DESK_EMAIL = "desk@example.com"
 LAST_LINE = "Deskflow Ltd, 5 Mill Road, Leeds"
 
 
-def send(to: str, subject: str, body: str) -> None:
+def _send(to: str, subject: str, body: str) -> None:
     mailer = Mailer("deskflow")
     mailer.send(
         sender=DESK_EMAIL,
@@ -20,7 +20,7 @@ def send(to: str, subject: str, body: str) -> None:
 
 def opened(ticket: dict[str, Any]) -> None:
     customer = ticket["customer"]
-    send(
+    _send(
         to=customer["email"],
         subject=f"Ticket {ticket['id']}: {ticket['subject']}",
         body=f"Hello {customer['name']},"
@@ -29,7 +29,7 @@ def opened(ticket: dict[str, Any]) -> None:
 
 
 def assigned(ticket: dict[str, Any], to: str) -> None:
-    send(
+    _send(
         to=to,
         subject=f"Ticket {ticket['id']} is yours",
         body=ticket["subject"],
@@ -37,7 +37,7 @@ def assigned(ticket: dict[str, Any], to: str) -> None:
 
 
 def answered(ticket: dict[str, Any], text: str) -> None:
-    send(
+    _send(
         to=ticket["customer"]["email"],
         subject=f"Ticket {ticket['id']}: {ticket['subject']}",
         body=f"{text}\n\n{ticket['assignee']}",
@@ -45,7 +45,7 @@ def answered(ticket: dict[str, Any], text: str) -> None:
 
 
 def closed(ticket: dict[str, Any], to: str) -> None:
-    send(
+    _send(
         to=to,
         subject=f"Ticket {ticket['id']} is closed",
         body=ticket["subject"],
