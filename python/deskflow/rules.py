@@ -113,5 +113,10 @@ def late(ticket: dict[str, Any], now: int) -> bool:
     return _needs_an_answer(ticket) and ticket["due"] < now
 
 
+def soon(ticket: dict[str, Any], now: int) -> bool:
+    """The desk still has to answer, within the next hour."""
+    return _needs_an_answer(ticket) and now <= ticket["due"] <= now + 3_600
+
+
 def _needs_an_answer(ticket: dict[str, Any]) -> bool:
     return not ticket["waiting"] and not ticket["closed"]

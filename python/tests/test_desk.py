@@ -1,6 +1,5 @@
 """The desk, tested through a real database in a temporary folder."""
 
-from contextlib import closing
 from pathlib import Path
 
 import pytest
@@ -107,16 +106,14 @@ def test_a_page_shows_a_ticket_nobody_has() -> None:
     ]
 
 
-def test_the_report_counts_open_and_late_tickets() -> None:
+def test_the_report_reads_the_open_tickets_and_the_clock() -> None:
     refund()
-    answered = refund()
-    desk.assign(answered, "Grace", sent.append)
-    desk.reply(answered, "It is on its way.", sent.append)
     desk.close(refund(), sent.append)
-    # The desk reads the real clock, so late tickets are made by hand.
-    with closing(storage.connect()) as database:
-        database.execute("UPDATE tickets SET due = 0")
-    assert screens.report() == "Open tickets\n  Billing: 2, late 1"
+    # A vip ticket has one hour, so it is due soon from the start.
+    desk.submit(
+        "ada@example.com", "Refund, now", "refund", "vip", sent.append
+    )
+    assert screens.report() == "Open tickets\n  Billing: 2, late 0, soon 1"
 
 
 def test_an_empty_desk_has_an_empty_report() -> None:

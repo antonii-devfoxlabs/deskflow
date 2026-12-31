@@ -73,3 +73,13 @@ def test_a_ticket_is_late_after_its_deadline() -> None:
 def test_an_answered_or_closed_ticket_is_never_late() -> None:
     assert not rules.late(due_at(1_000, waiting=1), now=1_001)
     assert not rules.late(due_at(1_000, closed=1), now=1_001)
+
+
+def test_soon_means_within_the_next_hour() -> None:
+    deadlines = [999, 1_000, 4_600, 4_601]
+    assert [rules.soon(due_at(due), now=1_000) for due in deadlines] == [
+        False,
+        True,
+        True,
+        False,
+    ]

@@ -17,6 +17,6 @@ def test_the_summary_counts_by_team() -> None:
     ]
     assert screens.summary(tickets, now=1_000).splitlines() == [
         "Open tickets",
-        "  Billing: 2, late 1",
-        "  Technical: 1, late 0",
+        "  Billing: 2, late 1, soon 0",
+        "  Technical: 1, late 0, soon 1",
     ]

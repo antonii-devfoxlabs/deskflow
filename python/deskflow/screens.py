@@ -25,7 +25,7 @@ def page(number: int) -> str:
 
 
 def report() -> str:
-    """The support manager's list: open and late tickets, by team."""
+    """The support manager's list: open tickets by team, late and due soon."""
     with closing(storage.connect()) as database:
         rows = database.execute(
             "SELECT * FROM tickets WHERE closed = 0"
@@ -39,7 +39,8 @@ def summary(tickets: list[dict[str, Any]], now: int) -> str:
     for team in sorted({ticket["team"] for ticket in tickets}):
         mine = [ticket for ticket in tickets if ticket["team"] == team]
         late = sum(rules.late(ticket, now) for ticket in mine)
-        lines.append(f"  {team}: {len(mine)}, late {late}")
+        soon = sum(rules.soon(ticket, now) for ticket in mine)
+        lines.append(f"  {team}: {len(mine)}, late {late}, soon {soon}")
     return "\n".join(lines)
 
 

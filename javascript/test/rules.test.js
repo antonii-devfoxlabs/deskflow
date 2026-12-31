@@ -77,3 +77,11 @@ test('an answered or closed ticket is never late', () => {
   assert.equal(rules.late({ ...dueAt(1_000), waiting: 1 }, 1_001), false);
   assert.equal(rules.late({ ...dueAt(1_000), closed: 1 }, 1_001), false);
 });
+
+test('soon means within the next hour', () => {
+  const deadlines = [999, 1_000, 4_600, 4_601];
+  assert.deepEqual(
+    deadlines.map((due) => rules.soon(dueAt(due), 1_000)),
+    [false, true, true, false],
+  );
+});

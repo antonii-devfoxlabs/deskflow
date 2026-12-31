@@ -116,6 +116,13 @@ export function late(ticket: Due, now: number): boolean {
   return needsAnAnswer(ticket) && ticket.due < now;
 }
 
+// The desk still has to answer, within the next hour.
+export function soon(ticket: Due, now: number): boolean {
+  return (
+    needsAnAnswer(ticket) && now <= ticket.due && ticket.due <= now + 3_600
+  );
+}
+
 function needsAnAnswer(ticket: Due): boolean {
   return !ticket.waiting && !ticket.closed;
 }

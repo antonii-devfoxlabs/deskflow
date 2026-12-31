@@ -23,7 +23,7 @@ export function page(number: number): string {
   ].join('\n');
 }
 
-// The support manager's list: open and late tickets, by team.
+// The support manager's list: open tickets by team, late and due soon.
 export function report(): string {
   using database = storage.connect();
   const tickets = database
@@ -39,7 +39,8 @@ export function summary(tickets: Listed[], now: number): string {
   for (const team of [...teams].sort()) {
     const mine = tickets.filter((ticket) => ticket.team === team);
     const late = mine.filter((ticket) => rules.late(ticket, now)).length;
-    lines.push(`  ${team}: ${mine.length}, late ${late}`);
+    const soon = mine.filter((ticket) => rules.soon(ticket, now)).length;
+    lines.push(`  ${team}: ${mine.length}, late ${late}, soon ${soon}`);
   }
   return lines.join('\n');
 }

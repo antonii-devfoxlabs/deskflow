@@ -133,6 +133,13 @@ export function late(ticket, now) {
   return needsAnAnswer(ticket) && ticket.due < now;
 }
 
+// The desk still has to answer, within the next hour.
+export function soon(ticket, now) {
+  return (
+    needsAnAnswer(ticket) && now <= ticket.due && ticket.due <= now + 3_600
+  );
+}
+
 function needsAnAnswer(ticket) {
   return !ticket.waiting && !ticket.closed;
 }

@@ -93,7 +93,7 @@ three languages:
 | File       | What it holds                                     |
 | ---------- | ------------------------------------------------- |
 | `desk`     | The steps: open, assign, answer, close            |
-| `rules`    | Which team, how fast, and where a ticket is       |
+| `rules`    | Which team, how fast, late or soon, the status    |
 | `emails`   | The words of every email                          |
 | `morning`  | Every morning: each agent's open tickets          |
 | `delivery` | Hands an email to the mail provider               |
@@ -117,7 +117,7 @@ Grace takes it: in progress
 Grace answers: waiting for the customer
 Grace closes it: closed
 Open tickets
-  Technical: 1, late 0
+  Technical: 1, late 0, soon 0
 Answer these first
   A vip ticket: 1 h
   A customer who cannot log in: 4 h

@@ -119,16 +119,15 @@ test('a page shows a ticket nobody has', () => {
   ]);
 });
 
-test('the report counts open and late tickets', () => {
+test('the report reads the open tickets and the clock', () => {
   refund();
-  const answered = refund();
-  desk.assign(answered, 'Grace', send);
-  desk.reply(answered, 'It is on its way.', send);
   desk.close(refund(), send);
-  // The desk reads the real clock, so late tickets are made by hand.
-  using database = storage.connect();
-  database.exec('UPDATE tickets SET due = 0');
-  assert.equal(screens.report(), 'Open tickets\n  Billing: 2, late 1');
+  // A vip ticket has one hour, so it is due soon from the start.
+  desk.submit('ada@example.com', 'Refund, now', 'refund', 'vip', send);
+  assert.equal(
+    screens.report(),
+    'Open tickets\n  Billing: 2, late 0, soon 1',
+  );
 });
 
 test('an empty desk has an empty report', () => {
