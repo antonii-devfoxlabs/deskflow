@@ -91,36 +91,3 @@ export function close(number) {
     emails.closed(ticket, recipient);
   }
 }
-
-// What an agent sees when they open a ticket.
-export function page(number) {
-  const ticket = find(number);
-  const assignee = ticket.assignee;
-  const answerIn = (ticket.due - ticket.opened) / 3_600;
-  return [
-    `Ticket ${number}: ${ticket.subject}`,
-    `  customer  ${ticket.customer.name}`,
-    `  team      ${ticket.team}`,
-    `  agent     ${assignee === null ? 'nobody yet' : assignee}`,
-    `  answer    within ${answerIn} h`,
-    `  status    ${rules.status(ticket)}`,
-  ].join('\n');
-}
-
-// The support manager's list: open and late tickets, by team.
-export function report() {
-  const now = Math.floor(Date.now() / 1_000);
-  using database = storage.connect();
-  const teams = database
-    .prepare(
-      `SELECT team, COUNT(*) AS open,
-        SUM(waiting = 0 AND due < ?) AS late
-        FROM tickets WHERE closed = 0 GROUP BY team ORDER BY team`,
-    )
-    .all(now);
-  const lines = ['Open tickets'];
-  for (const row of teams) {
-    lines.push(`  ${row.team}: ${row.open}, late ${row.late}`);
-  }
-  return lines.join('\n');
-}

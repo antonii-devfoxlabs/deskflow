@@ -2,6 +2,7 @@
 
 import * as desk from './desk.js';
 import * as rules from './rules.js';
+import * as screens from './screens.js';
 import * as storage from './storage.js';
 import { outbox } from './vendor/mailer.js';
 
@@ -13,7 +14,7 @@ const ticket = desk.submit(
   'high',
 );
 desk.submit('ben@example.com', 'The app is slow', 'slow', 'normal');
-console.log(desk.page(ticket));
+console.log(screens.page(ticket));
 
 desk.assign(ticket, 'Grace');
 console.log(`Grace takes it: ${rules.status(desk.find(ticket))}`);
@@ -22,5 +23,5 @@ console.log(`Grace answers: ${rules.status(desk.find(ticket))}`);
 desk.close(ticket);
 console.log(`Grace closes it: ${rules.status(desk.find(ticket))}`);
 
-console.log(desk.report());
+console.log(screens.report());
 console.log(`Emails sent: ${outbox.length}`);

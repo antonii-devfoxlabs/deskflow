@@ -8,6 +8,7 @@ import { after, beforeEach, test } from 'node:test';
 
 import * as desk from '../src/desk.ts';
 import * as rules from '../src/rules.ts';
+import * as screens from '../src/screens.ts';
 import * as storage from '../src/storage.ts';
 import { outbox } from '../src/vendor/mailer.ts';
 
@@ -88,7 +89,7 @@ test('closing tells the customer and the agent', () => {
 });
 
 test('a page shows a ticket nobody has', () => {
-  assert.deepEqual(desk.page(refund()).split('\n'), [
+  assert.deepEqual(screens.page(refund()).split('\n'), [
     'Ticket 1: Refund, please',
     '  customer  Ada',
     '  team      Billing',
@@ -107,9 +108,9 @@ test('the report counts open and late tickets', () => {
   // The desk reads the real clock, so late tickets are made by hand.
   using database = storage.connect();
   database.exec('UPDATE tickets SET due = 0');
-  assert.equal(desk.report(), 'Open tickets\n  Billing: 2, late 1');
+  assert.equal(screens.report(), 'Open tickets\n  Billing: 2, late 1');
 });
 
 test('an empty desk has an empty report', () => {
-  assert.equal(desk.report(), 'Open tickets');
+  assert.equal(screens.report(), 'Open tickets');
 });

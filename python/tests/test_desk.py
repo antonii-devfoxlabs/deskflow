@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from deskflow import desk, rules, storage
+from deskflow import desk, rules, screens, storage
 from deskflow.vendor.mailer import outbox
 
 
@@ -80,7 +80,7 @@ def test_closing_tells_the_customer_and_the_agent() -> None:
 
 
 def test_a_page_shows_a_ticket_nobody_has() -> None:
-    assert desk.page(refund()).splitlines() == [
+    assert screens.page(refund()).splitlines() == [
         "Ticket 1: Refund, please",
         "  customer  Ada",
         "  team      Billing",
@@ -99,8 +99,8 @@ def test_the_report_counts_open_and_late_tickets() -> None:
     # The desk reads the real clock, so late tickets are made by hand.
     with closing(storage.connect()) as database:
         database.execute("UPDATE tickets SET due = 0")
-    assert desk.report() == "Open tickets\n  Billing: 2, late 1"
+    assert screens.report() == "Open tickets\n  Billing: 2, late 1"
 
 
 def test_an_empty_desk_has_an_empty_report() -> None:
-    assert desk.report() == "Open tickets"
+    assert screens.report() == "Open tickets"
