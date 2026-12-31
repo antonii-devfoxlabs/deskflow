@@ -65,7 +65,7 @@ test('a reply waits for the customer', () => {
   desk.reply(number, 'It is on its way.');
   assert.equal(rules.status(desk.find(number)), 'waiting for the customer');
   assert.equal(outbox.at(-1)?.to, 'ada@example.com');
-  assert.equal(outbox.at(-1)?.body, 'It is on its way.\n\nGrace');
+  assert.match(outbox.at(-1)?.body ?? '', /^It is on its way\.\n\nGrace\n/);
 });
 
 test('a ticket nobody has cannot be answered', () => {
@@ -86,6 +86,17 @@ test('closing tells the customer and the agent', () => {
     outbox.map((email) => email.to),
     ['ada@example.com', 'grace@example.com'],
   );
+});
+
+test('every email ends with the address', () => {
+  const number = refund();
+  desk.assign(number, 'Grace');
+  desk.reply(number, 'It is on its way.');
+  desk.close(number);
+  assert.equal(outbox.length, 5);
+  for (const email of outbox) {
+    assert.match(email.body, /\n\nDeskflow Ltd, 5 Mill Road, Leeds$/);
+  }
 });
 
 test('a page shows a ticket nobody has', () => {

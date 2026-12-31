@@ -4,10 +4,16 @@ import type { Ticket } from './ticket.ts';
 import { Mailer } from './vendor/mailer.ts';
 
 const DESK_EMAIL = 'desk@example.com';
+const LAST_LINE = 'Deskflow Ltd, 5 Mill Road, Leeds';
 
 function send(to: string, subject: string, body: string): void {
   const mailer = new Mailer('deskflow');
-  mailer.send({ from: DESK_EMAIL, to, subject, body });
+  mailer.send({
+    from: DESK_EMAIL,
+    to,
+    subject,
+    body: `${body}\n\n${LAST_LINE}`,
+  });
 }
 
 export function opened(ticket: Ticket): void {

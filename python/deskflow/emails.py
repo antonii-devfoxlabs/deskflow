@@ -5,11 +5,17 @@ from typing import Any
 from deskflow.vendor.mailer import Mailer
 
 DESK_EMAIL = "desk@example.com"
+LAST_LINE = "Deskflow Ltd, 5 Mill Road, Leeds"
 
 
 def send(to: str, subject: str, body: str) -> None:
     mailer = Mailer("deskflow")
-    mailer.send(sender=DESK_EMAIL, to=to, subject=subject, body=body)
+    mailer.send(
+        sender=DESK_EMAIL,
+        to=to,
+        subject=subject,
+        body=f"{body}\n\n{LAST_LINE}",
+    )
 
 
 def opened(ticket: dict[str, Any]) -> None:

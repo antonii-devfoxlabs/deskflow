@@ -58,7 +58,7 @@ def test_a_reply_waits_for_the_customer() -> None:
     desk.reply(number, "It is on its way.")
     assert rules.status(desk.find(number)) == "waiting for the customer"
     assert outbox[-1]["to"] == "ada@example.com"
-    assert outbox[-1]["body"] == "It is on its way.\n\nGrace"
+    assert outbox[-1]["body"].startswith("It is on its way.\n\nGrace\n")
 
 
 def test_a_ticket_nobody_has_cannot_be_answered() -> None:
@@ -77,6 +77,16 @@ def test_closing_tells_the_customer_and_the_agent() -> None:
         "ada@example.com",
         "grace@example.com",
     ]
+
+
+def test_every_email_ends_with_the_address() -> None:
+    number = refund()
+    desk.assign(number, "Grace")
+    desk.reply(number, "It is on its way.")
+    desk.close(number)
+    assert len(outbox) == 5
+    for email in outbox:
+        assert email["body"].endswith("\n\nDeskflow Ltd, 5 Mill Road, Leeds")
 
 
 def test_a_page_shows_a_ticket_nobody_has() -> None:
