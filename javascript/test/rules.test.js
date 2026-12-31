@@ -65,3 +65,15 @@ test('every limit keeps the contract', () => {
     }
   }
 });
+
+const dueAt = (due) => ({ due, waiting: 0, closed: 0 });
+
+test('a ticket is late after its deadline', () => {
+  assert.equal(rules.late(dueAt(1_000), 1_000), false);
+  assert.equal(rules.late(dueAt(1_000), 1_001), true);
+});
+
+test('an answered or closed ticket is never late', () => {
+  assert.equal(rules.late({ ...dueAt(1_000), waiting: 1 }, 1_001), false);
+  assert.equal(rules.late({ ...dueAt(1_000), closed: 1 }, 1_001), false);
+});

@@ -127,3 +127,12 @@ export function status(ticket) {
   }
   return 'open';
 }
+
+// The desk still has to answer, and the deadline has passed.
+export function late(ticket, now) {
+  return needsAnAnswer(ticket) && ticket.due < now;
+}
+
+function needsAnAnswer(ticket) {
+  return !ticket.waiting && !ticket.closed;
+}

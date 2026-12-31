@@ -106,3 +106,12 @@ def status(ticket: dict[str, Any]) -> str:
     if ticket["started"]:
         return "in progress"
     return "open"
+
+
+def late(ticket: dict[str, Any], now: int) -> bool:
+    """The desk still has to answer, and the deadline has passed."""
+    return _needs_an_answer(ticket) and ticket["due"] < now
+
+
+def _needs_an_answer(ticket: dict[str, Any]) -> bool:
+    return not ticket["waiting"] and not ticket["closed"]

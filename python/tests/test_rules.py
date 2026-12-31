@@ -59,3 +59,17 @@ def test_every_limit_keeps_the_contract() -> None:
         for facts in every_kind:
             answer = limit(facts)
             assert answer is None or answer > 0, facts
+
+
+def due_at(due: int, waiting: int = 0, closed: int = 0) -> dict[str, int]:
+    return {"due": due, "waiting": waiting, "closed": closed}
+
+
+def test_a_ticket_is_late_after_its_deadline() -> None:
+    assert not rules.late(due_at(1_000), now=1_000)
+    assert rules.late(due_at(1_000), now=1_001)
+
+
+def test_an_answered_or_closed_ticket_is_never_late() -> None:
+    assert not rules.late(due_at(1_000, waiting=1), now=1_001)
+    assert not rules.late(due_at(1_000, closed=1), now=1_001)

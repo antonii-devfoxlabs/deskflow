@@ -107,3 +107,15 @@ export function status(ticket: Ticket): string {
   }
   return 'open';
 }
+
+// All that a rule about the deadline looks at.
+export type Due = { due: number; waiting: number; closed: number };
+
+// The desk still has to answer, and the deadline has passed.
+export function late(ticket: Due, now: number): boolean {
+  return needsAnAnswer(ticket) && ticket.due < now;
+}
+
+function needsAnAnswer(ticket: Due): boolean {
+  return !ticket.waiting && !ticket.closed;
+}
