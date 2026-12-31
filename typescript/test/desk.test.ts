@@ -11,6 +11,7 @@ import type { Message } from '../src/emails.ts';
 import * as rules from '../src/rules.ts';
 import * as screens from '../src/screens.ts';
 import * as storage from '../src/storage.ts';
+import type { Call } from '../src/ticket.ts';
 
 // Every email the desk sends in a test, oldest first.
 const sent: Message[] = [];
@@ -141,4 +142,42 @@ test('the poster lists the limits with one number', () => {
     '  A vip ticket: 1 h',
     '  A customer who cannot log in: 4 h',
   ]);
+});
+
+const weekend: Call[] = [
+  {
+    email: 'ada@example.com',
+    subject: 'The invoice is wrong',
+    category: 'receipt',
+    priority: 'normal',
+  },
+  {
+    email: 'ben@example.com',
+    subject: 'I cannot log in',
+    category: 'login',
+    priority: 'high',
+  },
+];
+
+test('a list of calls opens a ticket for each one', () => {
+  assert.deepEqual(desk.enter(weekend, send), [1, 2]);
+  assert.deepEqual(
+    sent.map((email) => email.to),
+    ['ada@example.com', 'ben@example.com'],
+  );
+});
+
+test('one wrong call on the list, and nothing is saved', () => {
+  const typo = {
+    email: 'bne@example.com',
+    subject: 'The app is slow',
+    category: 'slow',
+    priority: 'normal',
+  };
+  assert.throws(
+    () => desk.enter([...weekend, typo], send),
+    /bne@example\.com/,
+  );
+  assert.equal(screens.report(), 'Open tickets');
+  assert.deepEqual(sent, []);
 });

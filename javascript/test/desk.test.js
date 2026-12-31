@@ -141,3 +141,41 @@ test('the poster lists the limits with one number', () => {
     '  A customer who cannot log in: 4 h',
   ]);
 });
+
+const weekend = [
+  {
+    email: 'ada@example.com',
+    subject: 'The invoice is wrong',
+    category: 'receipt',
+    priority: 'normal',
+  },
+  {
+    email: 'ben@example.com',
+    subject: 'I cannot log in',
+    category: 'login',
+    priority: 'high',
+  },
+];
+
+test('a list of calls opens a ticket for each one', () => {
+  assert.deepEqual(desk.enter(weekend, send), [1, 2]);
+  assert.deepEqual(
+    sent.map((email) => email.to),
+    ['ada@example.com', 'ben@example.com'],
+  );
+});
+
+test('one wrong call on the list, and nothing is saved', () => {
+  const typo = {
+    email: 'bne@example.com',
+    subject: 'The app is slow',
+    category: 'slow',
+    priority: 'normal',
+  };
+  assert.throws(
+    () => desk.enter([...weekend, typo], send),
+    /bne@example\.com/,
+  );
+  assert.equal(screens.report(), 'Open tickets');
+  assert.deepEqual(sent, []);
+});

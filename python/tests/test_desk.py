@@ -126,3 +126,25 @@ def test_the_poster_lists_the_limits_with_one_number() -> None:
         "  A vip ticket: 1 h",
         "  A customer who cannot log in: 4 h",
     ]
+
+
+WEEKEND = [
+    desk.Call("ada@example.com", "The invoice is wrong", "receipt", "normal"),
+    desk.Call("ben@example.com", "I cannot log in", "login", "high"),
+]
+
+
+def test_a_list_of_calls_opens_a_ticket_for_each_one() -> None:
+    assert desk.enter(WEEKEND, sent.append) == [1, 2]
+    assert [email.to for email in sent] == [
+        "ada@example.com",
+        "ben@example.com",
+    ]
+
+
+def test_one_wrong_call_on_the_list_and_nothing_is_saved() -> None:
+    typo = desk.Call("bne@example.com", "The app is slow", "slow", "normal")
+    with pytest.raises(desk.DeskError, match="bne@example.com"):
+        desk.enter([*WEEKEND, typo], sent.append)
+    assert screens.report() == "Open tickets"
+    assert sent == []

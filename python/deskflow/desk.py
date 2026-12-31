@@ -45,6 +45,19 @@ def submit(
     return number
 
 
+def enter(calls: list[Call], send: Send) -> list[int]:
+    """Open a ticket for every call on a list, or for none of them."""
+    with closing(storage.connect()) as database:
+        # If a call is refused, the connection closes before COMMIT. Then
+        # SQLite keeps none of the tickets.
+        database.execute("BEGIN")
+        numbers = [add(database, call) for call in calls]
+        database.execute("COMMIT")
+    for number in numbers:
+        send(emails.opened(find(number)))
+    return numbers
+
+
 def add(database: sqlite3.Connection, call: Call) -> int:
     """Save one new ticket, on the connection of the caller."""
     customer = database.execute(

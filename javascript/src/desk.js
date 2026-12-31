@@ -33,6 +33,20 @@ export function submit(email, subject, category, priority, send) {
   return number;
 }
 
+// Open a ticket for every call on a list, or for none of them.
+export function enter(calls, send) {
+  using database = storage.connect();
+  // If a call is refused, the connection closes before COMMIT. Then
+  // SQLite keeps none of the tickets.
+  database.exec('BEGIN');
+  const numbers = calls.map((call) => add(database, call));
+  database.exec('COMMIT');
+  for (const number of numbers) {
+    send(emails.opened(find(number)));
+  }
+  return numbers;
+}
+
 // Save one new ticket, on the connection of the caller.
 export function add(database, call) {
   const { email, subject, category, priority } = call;
