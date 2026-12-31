@@ -4,14 +4,14 @@ import * as desk from './desk.ts';
 import * as emails from './emails.ts';
 import * as rules from './rules.ts';
 import * as storage from './storage.ts';
-import type { Ticket, TicketRow } from './ticket.ts';
+import type { Ticket } from './ticket.ts';
 
 // Send each agent the list of their open tickets.
 export function remind(send: desk.Send): void {
   for (const [agent, address] of desk.AGENTS) {
     const tickets = openTickets(agent).map((number) => desk.find(number));
     if (tickets.length > 0) {
-      const listed = tickets.map((ticket): [Ticket, string] => [
+      const listed: [Ticket, string][] = tickets.map((ticket) => [
         ticket,
         rules.status(ticket),
       ]);
@@ -28,6 +28,6 @@ function openTickets(agent: string): number[] {
       `SELECT id FROM tickets WHERE assignee = ? AND closed = 0
         ORDER BY due`,
     )
-    .all(agent) as Pick<TicketRow, 'id'>[];
+    .all(agent) as { id: number }[];
   return tickets.map((ticket) => ticket.id);
 }
