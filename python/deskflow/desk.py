@@ -1,19 +1,26 @@
 """The support desk: a ticket, from the first email to the last."""
 
 import time
+from collections.abc import Callable
 from contextlib import closing
 from typing import Any
 
-from deskflow import delivery, emails, rules, storage
+from deskflow import emails, rules, storage
 
 AGENTS = {"Grace": "grace@example.com", "Omar": "omar@example.com"}
+
+# Send hands one email over for delivery. If it comes back without an
+# error, the email is on its way.
+Send = Callable[[emails.Message], None]
 
 
 class DeskError(Exception):
     """The desk cannot do what it was asked."""
 
 
-def submit(email: str, subject: str, category: str, priority: str) -> int:
+def submit(
+    email: str, subject: str, category: str, priority: str, send: Send
+) -> int:
     """Open a ticket for a customer, and return its number."""
     with closing(storage.connect()) as database:
         customer = database.execute(
@@ -31,7 +38,7 @@ def submit(email: str, subject: str, category: str, priority: str) -> int:
             (customer["id"], subject, category, priority, team, opened, due),
         ).lastrowid
     assert number is not None
-    delivery.deliver(emails.opened(find(number)))
+    send(emails.opened(find(number)))
     return number
 
 
@@ -49,7 +56,7 @@ def find(number: int) -> dict[str, Any]:
     return {**ticket, "customer": dict(customer)}
 
 
-def assign(number: int, agent: str) -> None:
+def assign(number: int, agent: str, send: Send) -> None:
     """Give a ticket to an agent, who starts work on it."""
     if agent not in AGENTS:
         raise DeskError(f"no agent is called {agent}")
@@ -59,10 +66,10 @@ def assign(number: int, agent: str) -> None:
             "UPDATE tickets SET assignee = ?, started = 1 WHERE id = ?",
             (agent, number),
         )
-    delivery.deliver(emails.assigned(ticket, to=AGENTS[agent]))
+    send(emails.assigned(ticket, to=AGENTS[agent]))
 
 
-def reply(number: int, text: str) -> None:
+def reply(number: int, text: str, send: Send) -> None:
     """Send the agent's answer; the desk now waits for the customer."""
     ticket = find(number)
     if ticket["assignee"] is None:
@@ -71,10 +78,10 @@ def reply(number: int, text: str) -> None:
         database.execute(
             "UPDATE tickets SET waiting = 1 WHERE id = ?", (number,)
         )
-    delivery.deliver(emails.answered(ticket, text))
+    send(emails.answered(ticket, text))
 
 
-def close(number: int) -> None:
+def close(number: int, send: Send) -> None:
     """Close a ticket, and tell everyone who worked on it."""
     ticket = find(number)
     with closing(storage.connect()) as database:
@@ -85,4 +92,4 @@ def close(number: int) -> None:
     if ticket["assignee"] is not None:
         recipients.append(AGENTS[ticket["assignee"]])
     for recipient in recipients:
-        delivery.deliver(emails.closed(ticket, to=recipient))
+        send(emails.closed(ticket, to=recipient))

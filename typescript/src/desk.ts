@@ -1,6 +1,5 @@
 // The support desk: a ticket, from the first email to the last.
 
-import { deliver } from './delivery.ts';
 import * as emails from './emails.ts';
 import * as rules from './rules.ts';
 import * as storage from './storage.ts';
@@ -10,6 +9,10 @@ const AGENTS = new Map([
   ['Grace', 'grace@example.com'],
   ['Omar', 'omar@example.com'],
 ]);
+
+// Send hands one email over for delivery. If it comes back without an
+// error, the email is on its way.
+export type Send = (message: emails.Message) => void;
 
 // The desk cannot do what it was asked.
 export class DeskError extends Error {
@@ -22,6 +25,7 @@ export function submit(
   subject: string,
   category: string,
   priority: string,
+  send: Send,
 ): number {
   using database = storage.connect();
   const customer = database
@@ -42,7 +46,7 @@ export function submit(
     )
     .run(customer.id, subject, category, priority, team, opened, due);
   const number = Number(lastInsertRowid);
-  deliver(emails.opened(find(number)));
+  send(emails.opened(find(number)));
   return number;
 }
 
@@ -62,7 +66,7 @@ export function find(number: number): Ticket {
 }
 
 // Give a ticket to an agent, who starts work on it.
-export function assign(number: number, agent: string): void {
+export function assign(number: number, agent: string, send: Send): void {
   const address = AGENTS.get(agent);
   if (address === undefined) {
     throw new DeskError(`no agent is called ${agent}`);
@@ -72,22 +76,22 @@ export function assign(number: number, agent: string): void {
   database
     .prepare('UPDATE tickets SET assignee = ?, started = 1 WHERE id = ?')
     .run(agent, number);
-  deliver(emails.assigned(ticket, address));
+  send(emails.assigned(ticket, address));
 }
 
 // Send the agent's answer; the desk now waits for the customer.
-export function reply(number: number, text: string): void {
+export function reply(number: number, text: string, send: Send): void {
   const ticket = find(number);
   if (ticket.assignee === null) {
     throw new DeskError(`nobody has ticket ${number} yet`);
   }
   using database = storage.connect();
   database.prepare('UPDATE tickets SET waiting = 1 WHERE id = ?').run(number);
-  deliver(emails.answered(ticket, text));
+  send(emails.answered(ticket, text));
 }
 
 // Close a ticket, and tell everyone who worked on it.
-export function close(number: number): void {
+export function close(number: number, send: Send): void {
   const ticket = find(number);
   using database = storage.connect();
   database.prepare('UPDATE tickets SET closed = 1 WHERE id = ?').run(number);
@@ -96,6 +100,6 @@ export function close(number: number): void {
     recipients.push(AGENTS.get(ticket.assignee)!);
   }
   for (const recipient of recipients) {
-    deliver(emails.closed(ticket, recipient));
+    send(emails.closed(ticket, recipient));
   }
 }
