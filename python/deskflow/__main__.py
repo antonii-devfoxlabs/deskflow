@@ -3,7 +3,7 @@
 import os
 from contextlib import closing
 
-from deskflow import morning, rules, screens, storage, wiring
+from deskflow import rules, screens, storage, wiring
 from deskflow.desk import find
 from deskflow.vendor.mailer import outbox
 
@@ -16,12 +16,14 @@ def main() -> None:
         ticket = desk.submit(
             "ada@example.com", "Refund for order 1042", "refund", "high"
         )
-        desk.submit("ben@example.com", "The app is slow", "slow", "normal")
+        slow = desk.submit(
+            "ben@example.com", "The app is slow", "slow", "normal"
+        )
         print(screens.page(database, ticket))
 
         desk.assign(ticket, "Grace")
         print(f"Grace takes it: {rules.status(find(database, ticket))}")
-        morning.remind(database, app.send)
+        desk.assign(slow, "Omar")
         desk.reply(ticket, "Your money is on its way.")
         print(f"Grace answers: {rules.status(find(database, ticket))}")
         desk.close(ticket)

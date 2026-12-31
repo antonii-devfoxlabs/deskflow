@@ -9,6 +9,7 @@
   },
   "scripts": {
     "start": "node src/main.js",
+    "daily": "node src/daily.js",
     "test": "node --test"
   }
 }

@@ -9,6 +9,7 @@
   },
   "scripts": {
     "start": "tsc && node src/main.ts",
+    "daily": "tsc && node src/daily.ts",
     "typecheck": "tsc",
     "test": "tsc && node --test"
   },
