@@ -17,15 +17,21 @@ import type { Call } from '../src/ticket.ts';
 const sent: Message[] = [];
 const send = (message: Message) => sent.push(message);
 
+const now = () => Math.floor(Date.now() / 1_000);
+
 const folder = mkdtempSync(join(tmpdir(), 'deskflow-'));
 process.env.DESKFLOW_DB = join(folder, 'test.db');
+const database = storage.connect();
 
 beforeEach(() => {
-  storage.reset();
+  storage.reset(database);
   sent.length = 0;
 });
 
-after(() => rmSync(folder, { recursive: true }));
+after(() => {
+  database.close();
+  rmSync(folder, { recursive: true });
+});
 
 function refund(): number {
   return desk.submit(
@@ -39,7 +45,7 @@ function refund(): number {
 
 test('a new ticket is open and its customer gets an email', () => {
   const number = refund();
-  assert.equal(rules.status(desk.find(number)), 'open');
+  assert.equal(rules.status(desk.find(database, number)), 'open');
   assert.deepEqual(
     sent.map((email) => [email.to, email.subject]),
     [['ada@example.com', 'Ticket 1: Refund, please']],
@@ -55,13 +61,13 @@ test('an unknown address cannot open a ticket', () => {
 });
 
 test('a missing ticket is refused', () => {
-  assert.throws(() => desk.find(7), /no ticket 7/);
+  assert.throws(() => desk.find(database, 7), /no ticket 7/);
 });
 
 test('an assigned ticket is in progress', () => {
   const number = refund();
   desk.assign(number, 'Grace', send);
-  assert.equal(rules.status(desk.find(number)), 'in progress');
+  assert.equal(rules.status(desk.find(database, number)), 'in progress');
   assert.equal(sent.at(-1)?.to, 'grace@example.com');
 });
 
@@ -74,7 +80,10 @@ test('a reply waits for the customer', () => {
   const number = refund();
   desk.assign(number, 'Grace', send);
   desk.reply(number, 'It is on its way.', send);
-  assert.equal(rules.status(desk.find(number)), 'waiting for the customer');
+  assert.equal(
+    rules.status(desk.find(database, number)),
+    'waiting for the customer',
+  );
   assert.equal(sent.at(-1)?.to, 'ada@example.com');
   assert.match(sent.at(-1)?.body ?? '', /^It is on its way\.\n\nGrace\n/);
 });
@@ -92,7 +101,7 @@ test('closing tells the customer and the agent', () => {
   desk.assign(number, 'Grace', send);
   sent.length = 0;
   desk.close(number, send);
-  assert.equal(rules.status(desk.find(number)), 'closed');
+  assert.equal(rules.status(desk.find(database, number)), 'closed');
   assert.deepEqual(
     sent.map((email) => email.to),
     ['ada@example.com', 'grace@example.com'],
@@ -111,7 +120,7 @@ test('every email ends with the address', () => {
 });
 
 test('a page shows a ticket nobody has', () => {
-  assert.deepEqual(screens.page(refund()).split('\n'), [
+  assert.deepEqual(screens.page(database, refund()).split('\n'), [
     'Ticket 1: Refund, please',
     '  customer  Ada',
     '  team      Billing',
@@ -127,13 +136,13 @@ test('the report reads the open tickets and the clock', () => {
   // A vip ticket has one hour, so it is due soon from the start.
   desk.submit('ada@example.com', 'Refund, now', 'refund', 'vip', send);
   assert.equal(
-    screens.report(),
+    screens.report(database, now()),
     'Open tickets\n  Billing: 2, late 0, soon 1',
   );
 });
 
 test('an empty desk has an empty report', () => {
-  assert.equal(screens.report(), 'Open tickets');
+  assert.equal(screens.report(database, now()), 'Open tickets');
 });
 
 test('the poster lists the limits with one number', () => {
@@ -178,6 +187,6 @@ test('one wrong call on the list, and nothing is saved', () => {
     () => desk.enter([...weekend, typo], send),
     /bne@example\.com/,
   );
-  assert.equal(screens.report(), 'Open tickets');
+  assert.equal(screens.report(database, now()), 'Open tickets');
   assert.deepEqual(sent, []);
 });

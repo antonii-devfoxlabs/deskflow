@@ -7,8 +7,7 @@ export function connect(): DatabaseSync {
 }
 
 // Start again: two customers and no tickets.
-export function reset(): void {
-  using database = connect();
+export function reset(database: DatabaseSync): void {
   database.exec(`
     DROP TABLE IF EXISTS tickets;
     DROP TABLE IF EXISTS customers;

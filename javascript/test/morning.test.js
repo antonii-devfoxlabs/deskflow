@@ -16,13 +16,17 @@ const send = (message) => sent.push(message);
 
 const folder = mkdtempSync(join(tmpdir(), 'deskflow-'));
 process.env.DESKFLOW_DB = join(folder, 'test.db');
+const database = storage.connect();
 
 beforeEach(() => {
-  storage.reset();
+  storage.reset(database);
   sent.length = 0;
 });
 
-after(() => rmSync(folder, { recursive: true }));
+after(() => {
+  database.close();
+  rmSync(folder, { recursive: true });
+});
 
 function refund() {
   return desk.submit(
@@ -40,7 +44,7 @@ test('an agent gets a list of their open tickets', () => {
   desk.assign(second, 'Grace', send);
   desk.reply(second, 'It is on its way.', send);
   sent.length = 0;
-  morning.remind(send);
+  morning.remind(database, send);
   assert.deepEqual(sent, [
     {
       to: 'grace@example.com',
@@ -60,7 +64,7 @@ test('an agent without open tickets gets no list', () => {
   desk.assign(number, 'Grace', send);
   desk.close(number, send);
   sent.length = 0;
-  morning.remind(send);
+  morning.remind(database, send);
   assert.deepEqual(sent, []);
 });
 
@@ -69,7 +73,7 @@ test('every agent of the desk gets a list', () => {
     desk.assign(refund(), agent, send);
   }
   sent.length = 0;
-  morning.remind(send);
+  morning.remind(database, send);
   assert.deepEqual(
     sent.map((email) => email.to),
     [...desk.AGENTS.values()],

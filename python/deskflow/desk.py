@@ -40,35 +40,35 @@ def submit(
     """Open a ticket for a customer, and return its number."""
     call = Call(email, subject, category, priority)
     with closing(storage.connect()) as database:
-        number = add(database, call)
-    send(emails.opened(find(number)))
+        number = add(database, call, now=int(time.time()))
+        send(emails.opened(find(database, number)))
     return number
 
 
 def enter(calls: list[Call], send: Send) -> list[int]:
     """Open a ticket for every call on a list, or for none of them."""
+    now = int(time.time())
     with closing(storage.connect()) as database:
         # If a call is refused, the connection closes before COMMIT. Then
         # SQLite keeps none of the tickets.
         database.execute("BEGIN")
-        numbers = [add(database, call) for call in calls]
+        numbers = [add(database, call, now) for call in calls]
         database.execute("COMMIT")
-    for number in numbers:
-        send(emails.opened(find(number)))
+        for number in numbers:
+            send(emails.opened(find(database, number)))
     return numbers
 
 
-def add(database: sqlite3.Connection, call: Call) -> int:
-    """Save one new ticket, on the connection of the caller."""
+def add(database: sqlite3.Connection, call: Call, now: int) -> int:
+    """Save one new ticket, opened now, on the connection of the caller."""
     customer = database.execute(
         "SELECT * FROM customers WHERE email = ?", (call.email,)
     ).fetchone()
     if customer is None:
         raise DeskError(f"no customer has the address {call.email}")
     team = rules.route(call.category, call.priority)
-    opened = int(time.time())
     facts = rules.Facts(call.category, call.priority, customer["plan"])
-    due = opened + rules.hours(facts) * 3_600
+    due = now + rules.hours(facts) * 3_600
     number = database.execute(
         "INSERT INTO tickets (customer, subject, category, priority,"
         " team, opened, due) VALUES (?, ?, ?, ?, ?, ?, ?)",
@@ -78,7 +78,7 @@ def add(database: sqlite3.Connection, call: Call) -> int:
             call.category,
             call.priority,
             team,
-            opened,
+            now,
             due,
         ),
     ).lastrowid
@@ -86,17 +86,16 @@ def add(database: sqlite3.Connection, call: Call) -> int:
     return number
 
 
-def find(number: int) -> dict[str, Any]:
+def find(database: sqlite3.Connection, number: int) -> dict[str, Any]:
     """A ticket, with the customer who sent it."""
-    with closing(storage.connect()) as database:
-        ticket = database.execute(
-            "SELECT * FROM tickets WHERE id = ?", (number,)
-        ).fetchone()
-        if ticket is None:
-            raise DeskError(f"there is no ticket {number}")
-        customer = database.execute(
-            "SELECT * FROM customers WHERE id = ?", (ticket["customer"],)
-        ).fetchone()
+    ticket = database.execute(
+        "SELECT * FROM tickets WHERE id = ?", (number,)
+    ).fetchone()
+    if ticket is None:
+        raise DeskError(f"there is no ticket {number}")
+    customer = database.execute(
+        "SELECT * FROM customers WHERE id = ?", (ticket["customer"],)
+    ).fetchone()
     return {**ticket, "customer": dict(customer)}
 
 
@@ -104,8 +103,8 @@ def assign(number: int, agent: str, send: Send) -> None:
     """Give a ticket to an agent, who starts work on it."""
     if agent not in AGENTS:
         raise DeskError(f"no agent is called {agent}")
-    ticket = find(number)
     with closing(storage.connect()) as database:
+        ticket = find(database, number)
         database.execute(
             "UPDATE tickets SET assignee = ?, started = 1 WHERE id = ?",
             (agent, number),
@@ -115,10 +114,10 @@ def assign(number: int, agent: str, send: Send) -> None:
 
 def reply(number: int, text: str, send: Send) -> None:
     """Send the agent's answer; the desk now waits for the customer."""
-    ticket = find(number)
-    if ticket["assignee"] is None:
-        raise DeskError(f"nobody has ticket {number} yet")
     with closing(storage.connect()) as database:
+        ticket = find(database, number)
+        if ticket["assignee"] is None:
+            raise DeskError(f"nobody has ticket {number} yet")
         database.execute(
             "UPDATE tickets SET waiting = 1 WHERE id = ?", (number,)
         )
@@ -127,8 +126,8 @@ def reply(number: int, text: str, send: Send) -> None:
 
 def close(number: int, send: Send) -> None:
     """Close a ticket, and tell everyone who worked on it."""
-    ticket = find(number)
     with closing(storage.connect()) as database:
+        ticket = find(database, number)
         database.execute(
             "UPDATE tickets SET closed = 1 WHERE id = ?", (number,)
         )

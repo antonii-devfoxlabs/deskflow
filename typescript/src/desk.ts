@@ -31,27 +31,29 @@ export function submit(
   send: Send,
 ): number {
   using database = storage.connect();
-  const number = add(database, { email, subject, category, priority });
-  send(emails.opened(find(number)));
+  const call = { email, subject, category, priority };
+  const number = add(database, call, Math.floor(Date.now() / 1_000));
+  send(emails.opened(find(database, number)));
   return number;
 }
 
 // Open a ticket for every call on a list, or for none of them.
 export function enter(calls: Call[], send: Send): number[] {
+  const now = Math.floor(Date.now() / 1_000);
   using database = storage.connect();
   // If a call is refused, the connection closes before COMMIT. Then
   // SQLite keeps none of the tickets.
   database.exec('BEGIN');
-  const numbers = calls.map((call) => add(database, call));
+  const numbers = calls.map((call) => add(database, call, now));
   database.exec('COMMIT');
   for (const number of numbers) {
-    send(emails.opened(find(number)));
+    send(emails.opened(find(database, number)));
   }
   return numbers;
 }
 
-// Save one new ticket, on the connection of the caller.
-export function add(database: DatabaseSync, call: Call): number {
+// Save one new ticket, opened now, on the connection of the caller.
+export function add(database: DatabaseSync, call: Call, now: number): number {
   const { email, subject, category, priority } = call;
   const customer = database
     .prepare('SELECT * FROM customers WHERE email = ?')
@@ -60,22 +62,20 @@ export function add(database: DatabaseSync, call: Call): number {
     throw new DeskError(`no customer has the address ${email}`);
   }
   const team = rules.route(category, priority);
-  const opened = Math.floor(Date.now() / 1_000);
   const facts = { category, priority, plan: customer.plan };
-  const due = opened + rules.hours(facts) * 3_600;
+  const due = now + rules.hours(facts) * 3_600;
   const { lastInsertRowid } = database
     .prepare(
       `INSERT INTO tickets
         (customer, subject, category, priority, team, opened, due)
         VALUES (?, ?, ?, ?, ?, ?, ?)`,
     )
-    .run(customer.id, subject, category, priority, team, opened, due);
+    .run(customer.id, subject, category, priority, team, now, due);
   return Number(lastInsertRowid);
 }
 
 // A ticket, with the customer who sent it.
-export function find(number: number): Ticket {
-  using database = storage.connect();
+export function find(database: DatabaseSync, number: number): Ticket {
   const ticket = database
     .prepare('SELECT * FROM tickets WHERE id = ?')
     .get(number) as TicketRow | undefined;
@@ -94,8 +94,8 @@ export function assign(number: number, agent: string, send: Send): void {
   if (address === undefined) {
     throw new DeskError(`no agent is called ${agent}`);
   }
-  const ticket = find(number);
   using database = storage.connect();
+  const ticket = find(database, number);
   database
     .prepare('UPDATE tickets SET assignee = ?, started = 1 WHERE id = ?')
     .run(agent, number);
@@ -104,19 +104,19 @@ export function assign(number: number, agent: string, send: Send): void {
 
 // Send the agent's answer; the desk now waits for the customer.
 export function reply(number: number, text: string, send: Send): void {
-  const ticket = find(number);
+  using database = storage.connect();
+  const ticket = find(database, number);
   if (ticket.assignee === null) {
     throw new DeskError(`nobody has ticket ${number} yet`);
   }
-  using database = storage.connect();
   database.prepare('UPDATE tickets SET waiting = 1 WHERE id = ?').run(number);
   send(emails.answered(ticket, text));
 }
 
 // Close a ticket, and tell everyone who worked on it.
 export function close(number: number, send: Send): void {
-  const ticket = find(number);
   using database = storage.connect();
+  const ticket = find(database, number);
   database.prepare('UPDATE tickets SET closed = 1 WHERE id = ?').run(number);
   const recipients = [ticket.customer.email];
   if (ticket.assignee !== null) {

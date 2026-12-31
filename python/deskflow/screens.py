@@ -1,15 +1,14 @@
 """What the support team reads: a page, the report and the poster."""
 
-import time
-from contextlib import closing
+import sqlite3
 from typing import Any
 
-from deskflow import desk, rules, storage
+from deskflow import desk, rules
 
 
-def page(number: int) -> str:
+def page(database: sqlite3.Connection, number: int) -> str:
     """What an agent sees when they open a ticket."""
-    ticket = desk.find(number)
+    ticket = desk.find(database, number)
     assignee = ticket["assignee"]
     answer_in = (ticket["due"] - ticket["opened"]) // 3_600
     return "\n".join(
@@ -24,13 +23,12 @@ def page(number: int) -> str:
     )
 
 
-def report() -> str:
+def report(database: sqlite3.Connection, now: int) -> str:
     """The support manager's list: open tickets by team, late and due soon."""
-    with closing(storage.connect()) as database:
-        rows = database.execute(
-            "SELECT * FROM tickets WHERE closed = 0"
-        ).fetchall()
-    return summary([dict(row) for row in rows], now=int(time.time()))
+    rows = database.execute(
+        "SELECT * FROM tickets WHERE closed = 0"
+    ).fetchall()
+    return summary([dict(row) for row in rows], now)
 
 
 def summary(tickets: list[dict[str, Any]], now: int) -> str:

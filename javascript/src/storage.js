@@ -7,8 +7,7 @@ export function connect() {
 }
 
 // Start again: two customers and no tickets.
-export function reset() {
-  using database = connect();
+export function reset(database) {
   database.exec(`
     DROP TABLE IF EXISTS tickets;
     DROP TABLE IF EXISTS customers;
