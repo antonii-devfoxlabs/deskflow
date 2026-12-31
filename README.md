@@ -84,6 +84,21 @@ Then Node.js runs the `.ts` files directly.
 A Node.js 24 older than 24.15 runs the desk too, and prints one
 `ExperimentalWarning` about SQLite.
 
+### What is where
+
+One file per person who asks for changes, with the same names in all
+three languages:
+
+| File      | What it holds                                |
+| --------- | -------------------------------------------- |
+| `desk`    | The steps: open, assign, answer, close       |
+| `rules`   | Which team, how fast, and where a ticket is  |
+| `emails`  | The words of every email                     |
+| `storage` | The database file and its tables             |
+| `screens` | What the support team reads: page and report |
+
+TypeScript has one more, `ticket`: the types the others share.
+
 ### What the demo prints
 
 The same in all three languages:
