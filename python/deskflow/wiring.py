@@ -1,0 +1,33 @@
+"""The one place that makes every part and joins them."""
+
+import sqlite3
+import time
+from collections.abc import Mapping
+from dataclasses import dataclass
+
+from deskflow import delivery, storage
+from deskflow.desk import Clock, Desk, Send
+from deskflow.vendor.mailer import Mailer
+
+
+@dataclass(frozen=True)
+class App:
+    """The parts of Deskflow, made and joined."""
+
+    database: sqlite3.Connection
+    send: Send
+    clock: Clock
+    desk: Desk
+
+
+def build(settings: Mapping[str, str]) -> App:
+    """Make every part, after the parts that it needs."""
+    database = storage.connect(settings.get("DESKFLOW_DB", "deskflow.db"))
+    send = delivery.through(Mailer("deskflow"))
+    desk = Desk(database, send, clock)
+    return App(database, send, clock, desk)
+
+
+def clock() -> int:
+    """The real time, in seconds since 1970."""
+    return int(time.time())

@@ -1,0 +1,19 @@
+// The one place that makes every part and joins them.
+
+import * as delivery from './delivery.js';
+import { Desk } from './desk.js';
+import * as storage from './storage.js';
+import { Mailer } from './vendor/mailer.js';
+
+// Make every part, after the parts that it needs.
+export function build(settings) {
+  const database = storage.connect(settings.DESKFLOW_DB ?? 'deskflow.db');
+  const send = delivery.through(new Mailer('deskflow'));
+  const desk = new Desk(database, send, clock);
+  return { database, send, clock, desk };
+}
+
+// The real time, in seconds since 1970.
+function clock() {
+  return Math.floor(Date.now() / 1_000);
+}

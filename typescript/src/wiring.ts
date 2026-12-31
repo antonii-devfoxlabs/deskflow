@@ -1,0 +1,31 @@
+// The one place that makes every part and joins them.
+
+import type { DatabaseSync } from 'node:sqlite';
+
+import * as delivery from './delivery.ts';
+import { type Clock, Desk, type Send } from './desk.ts';
+import * as storage from './storage.ts';
+import { Mailer } from './vendor/mailer.ts';
+
+// The parts of Deskflow, made and joined.
+export type App = {
+  database: DatabaseSync;
+  send: Send;
+  clock: Clock;
+  desk: Desk;
+};
+
+type Settings = Record<string, string | undefined>;
+
+// Make every part, after the parts that it needs.
+export function build(settings: Settings): App {
+  const database = storage.connect(settings.DESKFLOW_DB ?? 'deskflow.db');
+  const send = delivery.through(new Mailer('deskflow'));
+  const desk = new Desk(database, send, clock);
+  return { database, send, clock, desk };
+}
+
+// The real time, in seconds since 1970.
+function clock(): number {
+  return Math.floor(Date.now() / 1_000);
+}

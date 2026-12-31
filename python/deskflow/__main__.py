@@ -1,25 +1,18 @@
 """One ticket through the whole desk: `python -m deskflow`."""
 
 import os
-import time
 from contextlib import closing
 
-from deskflow import delivery, morning, rules, screens, storage
-from deskflow.desk import Desk, find
-from deskflow.vendor.mailer import Mailer, outbox
-
-
-def clock() -> int:
-    """The real time, in seconds since 1970."""
-    return int(time.time())
+from deskflow import morning, rules, screens, storage, wiring
+from deskflow.desk import find
+from deskflow.vendor.mailer import outbox
 
 
 def main() -> None:
-    path = os.environ.get("DESKFLOW_DB", "deskflow.db")
-    with closing(storage.connect(path)) as database:
+    app = wiring.build(os.environ)
+    desk = app.desk
+    with closing(app.database) as database:
         storage.reset(database)
-        send = delivery.through(Mailer("deskflow"))
-        desk = Desk(database, send, clock)
         ticket = desk.submit(
             "ada@example.com", "Refund for order 1042", "refund", "high"
         )
@@ -28,13 +21,13 @@ def main() -> None:
 
         desk.assign(ticket, "Grace")
         print(f"Grace takes it: {rules.status(find(database, ticket))}")
-        morning.remind(database, send)
+        morning.remind(database, app.send)
         desk.reply(ticket, "Your money is on its way.")
         print(f"Grace answers: {rules.status(find(database, ticket))}")
         desk.close(ticket)
         print(f"Grace closes it: {rules.status(find(database, ticket))}")
 
-        print(screens.report(database, now=clock()))
+        print(screens.report(database, now=app.clock()))
         print(screens.poster())
         print(f"Emails sent: {len(outbox)}")
 
