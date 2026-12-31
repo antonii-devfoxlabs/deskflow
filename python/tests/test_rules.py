@@ -43,6 +43,11 @@ def test_a_customer_who_cannot_log_in_waits_four_hours_at_most() -> None:
     assert within("urgent", category="password") == 2
 
 
+def test_a_crash_halves_the_usual_time_on_every_plan() -> None:
+    assert within("normal", category="crash") == 12
+    assert within("normal", plan="business", category="crash") == 12
+
+
 def test_every_limit_keeps_the_contract() -> None:
     every_kind = [
         rules.Facts(category, priority, plan)

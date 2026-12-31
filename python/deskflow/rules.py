@@ -58,6 +58,11 @@ def business(facts: Facts) -> int | None:
     return usual(facts) // 2 if facts.plan == "business" else None
 
 
+def crash(facts: Facts) -> int | None:
+    """When the app crashes, a customer waits half as long."""
+    return usual(facts) // 2 if facts.category == "crash" else None
+
+
 @dataclass(frozen=True)
 class Fixed:
     """A limit with one number, the same for every ticket it is about."""
@@ -82,6 +87,7 @@ FIXED = [
 LIMITS: list[Limit] = [
     usual,
     business,
+    crash,
     *[row.limit for row in FIXED],
 ]
 

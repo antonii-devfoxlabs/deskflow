@@ -58,6 +58,11 @@ function business(facts: Facts): number | null {
   return facts.plan === 'business' ? usual(facts) / 2 : null;
 }
 
+// When the app crashes, a customer waits half as long.
+function crash(facts: Facts): number | null {
+  return facts.category === 'crash' ? usual(facts) / 2 : null;
+}
+
 // A limit with one number, the same for every ticket it is about.
 export type Fixed = { text: string; most: number; limit: Limit };
 
@@ -80,6 +85,7 @@ export const LIMITS: Limit[] = [
   // One on each line, so a new limit only adds a line.
   usual,
   business,
+  crash,
   ...FIXED.map((row) => row.limit),
 ];
 

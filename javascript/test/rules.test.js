@@ -43,6 +43,11 @@ test('a customer who cannot log in waits four hours at most', () => {
   assert.equal(within('urgent', 'basic', 'password'), 2);
 });
 
+test('a crash halves the usual time on every plan', () => {
+  assert.equal(within('normal', 'basic', 'crash'), 12);
+  assert.equal(within('normal', 'business', 'crash'), 12);
+});
+
 test('every limit keeps the contract', () => {
   const priorities = ['urgent', 'high', 'normal', 'low', 'vip', 'soon'];
   const everyKind = [];
