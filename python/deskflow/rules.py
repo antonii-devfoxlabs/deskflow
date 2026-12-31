@@ -75,7 +75,7 @@ class Fixed:
         return self.most if self.about(facts) else None
 
 
-FIXED = [
+FIXED: list[Fixed] = [
     Fixed("A vip ticket", 1, lambda facts: facts.priority == "vip"),
     Fixed(
         "A customer who cannot log in",
