@@ -62,10 +62,16 @@ def vip(facts: Facts) -> int | None:
     return 1 if facts.priority == "vip" else None
 
 
+def locked(facts: Facts) -> int | None:
+    """A customer who cannot log in waits four hours at most."""
+    return 4 if facts.category in ("login", "password") else None
+
+
 LIMITS: list[Limit] = [
     usual,
     business,
     vip,
+    locked,
 ]
 
 

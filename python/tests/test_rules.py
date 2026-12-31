@@ -36,3 +36,8 @@ def test_priority_and_plan_set_the_hours_to_answer() -> None:
 def test_a_vip_ticket_waits_one_hour_on_every_plan() -> None:
     assert within("vip") == 1
     assert within("vip", plan="business") == 1
+
+
+def test_a_customer_who_cannot_log_in_waits_four_hours_at_most() -> None:
+    assert within("low", category="login") == 4
+    assert within("urgent", category="password") == 2

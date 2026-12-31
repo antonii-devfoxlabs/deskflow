@@ -62,11 +62,17 @@ function vip({ priority }: Facts): number | null {
   return priority === 'vip' ? 1 : null;
 }
 
+// A customer who cannot log in waits four hours at most.
+function locked({ category }: Facts): number | null {
+  return ['login', 'password'].includes(category) ? 4 : null;
+}
+
 const LIMITS: Limit[] = [
   // One on each line, so a new limit only adds a line.
   usual,
   business,
   vip,
+  locked,
 ];
 
 // How many hours the desk has to answer: the shortest limit.

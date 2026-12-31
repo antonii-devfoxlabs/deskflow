@@ -69,12 +69,18 @@ function vip({ priority }) {
   return priority === 'vip' ? 1 : null;
 }
 
+// A customer who cannot log in waits four hours at most.
+function locked({ category }) {
+  return ['login', 'password'].includes(category) ? 4 : null;
+}
+
 /** @type {Limit[]} */
 const LIMITS = [
   // One on each line, so a new limit only adds a line.
   usual,
   business,
   vip,
+  locked,
 ];
 
 /**

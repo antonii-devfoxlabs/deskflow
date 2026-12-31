@@ -37,3 +37,8 @@ test('a vip ticket waits one hour on every plan', () => {
   assert.equal(within('vip'), 1);
   assert.equal(within('vip', 'business'), 1);
 });
+
+test('a customer who cannot log in waits four hours at most', () => {
+  assert.equal(within('low', 'basic', 'login'), 4);
+  assert.equal(within('urgent', 'basic', 'password'), 2);
+});
