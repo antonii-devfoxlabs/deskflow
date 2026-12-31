@@ -23,7 +23,10 @@ class App:
 def build(settings: Mapping[str, str]) -> App:
     """Make every part, after the parts that it needs."""
     database = storage.connect(settings.get("DESKFLOW_DB", "deskflow.db"))
-    send = delivery.through(Mailer("deskflow"))
+    deliver = delivery.through(Mailer("deskflow"))
+    send = delivery.logged(
+        deliver, settings.get("DESKFLOW_LOG", "emails.log")
+    )
     desk = Desk(database, send, clock)
     return App(database, send, clock, desk)
 

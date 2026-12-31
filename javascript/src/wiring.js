@@ -8,7 +8,11 @@ import { Mailer } from './vendor/mailer.js';
 // Make every part, after the parts that it needs.
 export function build(settings) {
   const database = storage.connect(settings.DESKFLOW_DB ?? 'deskflow.db');
-  const send = delivery.through(new Mailer('deskflow'));
+  const deliver = delivery.through(new Mailer('deskflow'));
+  const send = delivery.logged(
+    deliver,
+    settings.DESKFLOW_LOG ?? 'emails.log',
+  );
   const desk = new Desk(database, send, clock);
   return { database, send, clock, desk };
 }

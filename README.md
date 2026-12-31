@@ -30,8 +30,10 @@ cd deskflow
 
 ## Run it
 
-Each version has a demo that takes one ticket through the desk and
-prints it, and a test suite.
+Each version has two programs and a test suite. The demo takes one
+ticket through the desk and prints it. The daily program sends each
+agent their open tickets and prints the report. It uses the tickets
+that the demo left, so run the demo first.
 
 ### Python
 
@@ -40,6 +42,7 @@ With [uv](https://docs.astral.sh/uv/):
 ```bash
 cd python
 uv run python -m deskflow
+uv run python -m deskflow.daily
 uv run pytest
 ```
 
@@ -54,6 +57,7 @@ python3.14 -m venv .venv
 source .venv/bin/activate
 pip install "pytest>=9"
 python -m deskflow
+python -m deskflow.daily
 pytest
 ```
 
@@ -65,6 +69,7 @@ and activate it with `.venv\Scripts\activate`.
 ```bash
 cd javascript
 npm start
+npm run daily
 npm test
 ```
 
@@ -74,11 +79,13 @@ npm test
 cd typescript
 npm ci
 npm start
+npm run daily
 npm test
 ```
 
 `npm ci` installs exactly the versions `package-lock.json` names.
-`npm start` and `npm test` both check the types with `tsc` first.
+`npm start`, `npm run daily` and `npm test` check the types with
+`tsc` first.
 Then Node.js runs the `.ts` files directly.
 
 A Node.js 24 older than 24.15 runs the desk too, and prints one
@@ -87,8 +94,8 @@ A Node.js 24 older than 24.15 runs the desk too, and prints one
 ### What is where
 
 One file per person who asks for changes, one for the morning email,
-and one at the edge for the mail provider, with the same names in all
-three languages:
+one at the edge for the mail provider, and one that joins them all,
+with the same names in all three languages:
 
 | File       | What it holds                                     |
 | ---------- | ------------------------------------------------- |
@@ -96,9 +103,11 @@ three languages:
 | `rules`    | Which team, how fast, late or soon, the status    |
 | `emails`   | The words of every email                          |
 | `morning`  | Every morning: each agent's open tickets          |
-| `delivery` | Hands an email to the mail provider               |
+| `delivery` | Hands an email to the mail provider, and logs it  |
 | `storage`  | The database file and its tables                  |
 | `screens`  | What the support team reads: page, report, poster |
+| `wiring`   | Makes every part and joins them, for each program |
+| `daily`    | The morning's program: the emails and the report  |
 
 TypeScript has one more, `ticket`: the types the others share.
 
@@ -124,10 +133,28 @@ Answer these first
 Emails sent: 7
 ```
 
-The demo writes its tickets to `deskflow.db` in the folder you run it
-from, and starts that file again on every run. Set `DESKFLOW_DB` to
-keep it somewhere else. The tests set it to `:memory:`, a database
-without a file.
+Then the daily program prints:
+
+```text
+Open tickets
+  Technical: 1, late 0, soon 0
+Emails sent: 1
+```
+
+### Where the files go
+
+Both programs keep the tickets in `deskflow.db`, and write a line to
+`emails.log` for every email that goes out. Both files are in the
+folder you run the programs from. The demo starts the tickets again
+on every run. The log only grows; delete it when you like.
+
+| Set this       | To keep this somewhere else |
+| -------------- | --------------------------- |
+| `DESKFLOW_DB`  | The tickets                 |
+| `DESKFLOW_LOG` | The log of the emails       |
+
+`wiring` is the only file that reads these two settings. The tests use
+`:memory:`, a database without a file.
 
 ## The course's tags
 

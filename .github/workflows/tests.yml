@@ -25,6 +25,7 @@ jobs:
       - run: uv run ruff format --check .
       - run: uv run mypy .
       - run: uv run python -m deskflow
+      - run: uv run python -m deskflow.daily
       - run: uv run pytest
 
   javascript:
@@ -38,6 +39,7 @@ jobs:
         with:
           node-version: 24
       - run: npm start
+      - run: npm run daily
       - run: npm test
 
   typescript:
@@ -52,6 +54,7 @@ jobs:
           node-version: 24
       - run: npm ci
       - run: npm start
+      - run: npm run daily
       - run: npm test
 
   formatting:

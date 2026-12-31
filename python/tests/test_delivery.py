@@ -1,5 +1,7 @@
 """The edge, tested against the mail provider's stand-in."""
 
+from pathlib import Path
+
 from deskflow import delivery
 from deskflow.emails import Message
 from deskflow.vendor.mailer import Mailer, outbox
@@ -16,4 +18,18 @@ def test_every_email_goes_to_the_mailer_that_was_passed_in() -> None:
             "subject": "Ticket 1",
             "text": "Hello Ada",
         }
+    ]
+
+
+def test_a_logged_send_sends_and_writes_a_line(tmp_path: Path) -> None:
+    sent: list[Message] = []
+    log = tmp_path / "emails.log"
+    send = delivery.logged(sent.append, str(log))
+    hello = Message("ada@example.com", "Ticket 1", "Hello Ada")
+    send(hello)
+    send(hello)
+    assert sent == [hello, hello]
+    assert log.read_text(encoding="utf-8").splitlines() == [
+        "ada@example.com: Ticket 1",
+        "ada@example.com: Ticket 1",
     ]
