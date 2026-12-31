@@ -7,7 +7,11 @@ from typing import Any
 
 from deskflow import emails, rules, storage
 
-AGENTS = {"Grace": "grace@example.com", "Omar": "omar@example.com"}
+AGENTS = {
+    "Grace": "grace@example.com",
+    "Omar": "omar@example.com",
+    "Mia": "mia@example.com",
+}
 
 # Send hands one email over for delivery. If it comes back without an
 # error, the email is on its way.

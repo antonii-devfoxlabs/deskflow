@@ -49,3 +49,11 @@ def test_an_agent_without_open_tickets_gets_no_list() -> None:
     sent.clear()
     morning.remind(sent.append)
     assert sent == []
+
+
+def test_every_agent_of_the_desk_gets_a_list() -> None:
+    for agent in desk.AGENTS:
+        desk.assign(refund(), agent, sent.append)
+    sent.clear()
+    morning.remind(sent.append)
+    assert [email.to for email in sent] == list(desk.AGENTS.values())

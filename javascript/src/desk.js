@@ -6,9 +6,10 @@ import * as storage from './storage.js';
 
 /** @import { Message } from './emails.js' */
 
-const AGENTS = new Map([
+export const AGENTS = new Map([
   ['Grace', 'grace@example.com'],
   ['Omar', 'omar@example.com'],
+  ['Mia', 'mia@example.com'],
 ]);
 
 /**

@@ -5,9 +5,10 @@ import * as rules from './rules.ts';
 import * as storage from './storage.ts';
 import type { Customer, Ticket, TicketRow } from './ticket.ts';
 
-const AGENTS = new Map([
+export const AGENTS = new Map([
   ['Grace', 'grace@example.com'],
   ['Omar', 'omar@example.com'],
+  ['Mia', 'mia@example.com'],
 ]);
 
 // Send hands one email over for delivery. If it comes back without an

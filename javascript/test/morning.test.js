@@ -63,3 +63,15 @@ test('an agent without open tickets gets no list', () => {
   morning.remind(send);
   assert.deepEqual(sent, []);
 });
+
+test('every agent of the desk gets a list', () => {
+  for (const agent of desk.AGENTS.keys()) {
+    desk.assign(refund(), agent, send);
+  }
+  sent.length = 0;
+  morning.remind(send);
+  assert.deepEqual(
+    sent.map((email) => email.to),
+    [...desk.AGENTS.values()],
+  );
+});

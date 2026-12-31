@@ -1,19 +1,17 @@
 """Every morning: one email to each agent, with their open tickets."""
 
-from collections.abc import Callable
 from contextlib import closing
 from sqlite3 import Row
 
-from deskflow import storage
+from deskflow import desk, storage
 from deskflow.emails import Message
 
-ADDRESSES = {"Grace": "grace@example.com", "Omar": "omar@example.com"}
 LAST_LINE = "Deskflow Ltd, 5 Mill Road, Leeds"
 
 
-def remind(send: Callable[[Message], None]) -> None:
+def remind(send: desk.Send) -> None:
     """Send each agent the list of their open tickets."""
-    for agent, address in ADDRESSES.items():
+    for agent, address in desk.AGENTS.items():
         with closing(storage.connect()) as database:
             tickets = database.execute(
                 "SELECT * FROM tickets WHERE assignee = ? AND closed = 0"
