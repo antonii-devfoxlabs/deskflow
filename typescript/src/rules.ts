@@ -38,7 +38,8 @@ export function route(category: string, priority: string): string {
 export type Facts = { category: string; priority: string; plan: string };
 
 // A limit answers the most hours a ticket may wait, or null when it has
-// nothing to say about this ticket.
+// nothing to say about this ticket. It must answer for every ticket: it
+// never throws an error, never answers 0 or less, and changes nothing.
 type Limit = (facts: Facts) => number | null;
 
 const HOURS = new Map([
@@ -67,7 +68,7 @@ function locked({ category }: Facts): number | null {
   return ['login', 'password'].includes(category) ? 4 : null;
 }
 
-const LIMITS: Limit[] = [
+export const LIMITS: Limit[] = [
   // One on each line, so a new limit only adds a line.
   usual,
   business,

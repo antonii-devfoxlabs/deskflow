@@ -41,3 +41,16 @@ def test_a_vip_ticket_waits_one_hour_on_every_plan() -> None:
 def test_a_customer_who_cannot_log_in_waits_four_hours_at_most() -> None:
     assert within("low", category="login") == 4
     assert within("urgent", category="password") == 2
+
+
+def test_every_limit_keeps_the_contract() -> None:
+    every_kind = [
+        rules.Facts(category, priority, plan)
+        for category in ["refund", "login", "crash", "parking"]
+        for priority in ["urgent", "high", "normal", "low", "vip", "soon"]
+        for plan in ["basic", "business"]
+    ]
+    for limit in rules.LIMITS:
+        for facts in every_kind:
+            answer = limit(facts)
+            assert answer is None or answer > 0, facts

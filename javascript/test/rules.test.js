@@ -42,3 +42,21 @@ test('a customer who cannot log in waits four hours at most', () => {
   assert.equal(within('low', 'basic', 'login'), 4);
   assert.equal(within('urgent', 'basic', 'password'), 2);
 });
+
+test('every limit keeps the contract', () => {
+  const priorities = ['urgent', 'high', 'normal', 'low', 'vip', 'soon'];
+  const everyKind = [];
+  for (const category of ['refund', 'login', 'crash', 'parking']) {
+    for (const priority of priorities) {
+      for (const plan of ['basic', 'business']) {
+        everyKind.push(Object.freeze({ category, priority, plan }));
+      }
+    }
+  }
+  for (const limit of rules.LIMITS) {
+    for (const facts of everyKind) {
+      const answer = limit(facts);
+      assert.ok(answer === null || answer > 0, JSON.stringify(facts));
+    }
+  }
+});

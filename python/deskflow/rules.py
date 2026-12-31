@@ -41,7 +41,8 @@ class Facts:
 
 
 # A limit answers the most hours a ticket may wait, or None when it has
-# nothing to say about this ticket.
+# nothing to say about this ticket. It must answer for every ticket: it
+# never raises an error, never answers 0 or less, and changes nothing.
 Limit = Callable[[Facts], int | None]
 
 HOURS = {"urgent": 2, "high": 8, "normal": 24}

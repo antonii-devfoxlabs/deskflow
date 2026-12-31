@@ -42,7 +42,8 @@ export function route(category, priority) {
 
 /**
  * A limit answers the most hours a ticket may wait, or null when it has
- * nothing to say about this ticket.
+ * nothing to say about this ticket. It must answer for every ticket: it
+ * never throws an error, never answers 0 or less, and changes nothing.
  * @callback Limit
  * @param {Facts} facts
  * @returns {number | null}
@@ -75,7 +76,7 @@ function locked({ category }) {
 }
 
 /** @type {Limit[]} */
-const LIMITS = [
+export const LIMITS = [
   // One on each line, so a new limit only adds a line.
   usual,
   business,
