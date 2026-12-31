@@ -1,11 +1,11 @@
 """One ticket through the whole desk: `python -m deskflow`."""
 
-from deskflow import desk, rules
+from deskflow import desk, rules, storage
 from deskflow.vendor.mailer import outbox
 
 
 def main() -> None:
-    desk.reset()
+    storage.reset()
     ticket = desk.submit(
         "ada@example.com", "Refund for order 1042", "refund", "high"
     )

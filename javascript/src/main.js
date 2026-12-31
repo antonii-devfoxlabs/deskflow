@@ -2,9 +2,10 @@
 
 import * as desk from './desk.js';
 import * as rules from './rules.js';
+import * as storage from './storage.js';
 import { outbox } from './vendor/mailer.js';
 
-desk.reset();
+storage.reset();
 const ticket = desk.submit(
   'ada@example.com',
   'Refund for order 1042',

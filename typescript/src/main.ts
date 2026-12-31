@@ -2,9 +2,10 @@
 
 import * as desk from './desk.ts';
 import * as rules from './rules.ts';
+import * as storage from './storage.ts';
 import { outbox } from './vendor/mailer.ts';
 
-desk.reset();
+storage.reset();
 const ticket = desk.submit(
   'ada@example.com',
   'Refund for order 1042',

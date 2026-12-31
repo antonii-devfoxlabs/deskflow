@@ -5,14 +5,14 @@ from pathlib import Path
 
 import pytest
 
-from deskflow import desk, rules
+from deskflow import desk, rules, storage
 from deskflow.vendor.mailer import outbox
 
 
 @pytest.fixture(autouse=True)
 def fresh_desk(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("DESKFLOW_DB", str(tmp_path / "test.db"))
-    desk.reset()
+    storage.reset()
     outbox.clear()
 
 
@@ -97,7 +97,7 @@ def test_the_report_counts_open_and_late_tickets() -> None:
     desk.reply(answered, "It is on its way.")
     desk.close(refund())
     # The desk reads the real clock, so late tickets are made by hand.
-    with closing(desk.connect()) as database:
+    with closing(storage.connect()) as database:
         database.execute("UPDATE tickets SET due = 0")
     assert desk.report() == "Open tickets\n  Billing: 2, late 1"
 

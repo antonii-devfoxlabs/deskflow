@@ -1,9 +1,8 @@
 // The support desk: a ticket, from the first email to the last.
 
-import { DatabaseSync } from 'node:sqlite';
-
 import * as emails from './emails.ts';
 import * as rules from './rules.ts';
+import * as storage from './storage.ts';
 import type { Customer, Ticket, TicketRow } from './ticket.ts';
 
 const AGENTS = new Map([
@@ -16,42 +15,6 @@ export class DeskError extends Error {
   override name = 'DeskError';
 }
 
-export function connect(): DatabaseSync {
-  return new DatabaseSync(process.env.DESKFLOW_DB ?? 'deskflow.db');
-}
-
-// Start again: two customers and no tickets.
-export function reset(): void {
-  using database = connect();
-  database.exec(`
-    DROP TABLE IF EXISTS tickets;
-    DROP TABLE IF EXISTS customers;
-    CREATE TABLE customers (
-      id INTEGER PRIMARY KEY,
-      name TEXT NOT NULL,
-      email TEXT NOT NULL UNIQUE,
-      plan TEXT NOT NULL
-    );
-    CREATE TABLE tickets (
-      id INTEGER PRIMARY KEY,
-      customer INTEGER NOT NULL REFERENCES customers (id),
-      subject TEXT NOT NULL,
-      category TEXT NOT NULL,
-      priority TEXT NOT NULL,
-      team TEXT NOT NULL,
-      assignee TEXT,
-      started INTEGER NOT NULL DEFAULT 0,
-      waiting INTEGER NOT NULL DEFAULT 0,
-      closed INTEGER NOT NULL DEFAULT 0,
-      opened INTEGER NOT NULL,
-      due INTEGER NOT NULL
-    );
-    INSERT INTO customers (name, email, plan) VALUES
-      ('Ada', 'ada@example.com', 'business'),
-      ('Ben', 'ben@example.com', 'basic');
-  `);
-}
-
 // Open a ticket for a customer, and return its number.
 export function submit(
   email: string,
@@ -59,7 +22,7 @@ export function submit(
   category: string,
   priority: string,
 ): number {
-  using database = connect();
+  using database = storage.connect();
   const customer = database
     .prepare('SELECT * FROM customers WHERE email = ?')
     .get(email) as Customer | undefined;
@@ -83,7 +46,7 @@ export function submit(
 
 // A ticket, with the customer who sent it.
 export function find(number: number): Ticket {
-  using database = connect();
+  using database = storage.connect();
   const ticket = database
     .prepare('SELECT * FROM tickets WHERE id = ?')
     .get(number) as TicketRow | undefined;
@@ -103,7 +66,7 @@ export function assign(number: number, agent: string): void {
     throw new DeskError(`no agent is called ${agent}`);
   }
   const ticket = find(number);
-  using database = connect();
+  using database = storage.connect();
   database
     .prepare('UPDATE tickets SET assignee = ?, started = 1 WHERE id = ?')
     .run(agent, number);
@@ -116,7 +79,7 @@ export function reply(number: number, text: string): void {
   if (ticket.assignee === null) {
     throw new DeskError(`nobody has ticket ${number} yet`);
   }
-  using database = connect();
+  using database = storage.connect();
   database.prepare('UPDATE tickets SET waiting = 1 WHERE id = ?').run(number);
   emails.answered(ticket, text);
 }
@@ -124,7 +87,7 @@ export function reply(number: number, text: string): void {
 // Close a ticket, and tell everyone who worked on it.
 export function close(number: number): void {
   const ticket = find(number);
-  using database = connect();
+  using database = storage.connect();
   database.prepare('UPDATE tickets SET closed = 1 WHERE id = ?').run(number);
   const recipients = [ticket.customer.email];
   if (ticket.assignee !== null) {
@@ -153,7 +116,7 @@ export function page(number: number): string {
 // The support manager's list: open and late tickets, by team.
 export function report(): string {
   const now = Math.floor(Date.now() / 1_000);
-  using database = connect();
+  using database = storage.connect();
   const teams = database
     .prepare(
       `SELECT team, COUNT(*) AS open,

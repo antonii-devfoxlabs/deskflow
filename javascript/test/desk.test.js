@@ -8,13 +8,14 @@ import { after, beforeEach, test } from 'node:test';
 
 import * as desk from '../src/desk.js';
 import * as rules from '../src/rules.js';
+import * as storage from '../src/storage.js';
 import { outbox } from '../src/vendor/mailer.js';
 
 const folder = mkdtempSync(join(tmpdir(), 'deskflow-'));
 process.env.DESKFLOW_DB = join(folder, 'test.db');
 
 beforeEach(() => {
-  desk.reset();
+  storage.reset();
   outbox.length = 0;
 });
 
@@ -104,7 +105,7 @@ test('the report counts open and late tickets', () => {
   desk.reply(answered, 'It is on its way.');
   desk.close(refund());
   // The desk reads the real clock, so late tickets are made by hand.
-  using database = desk.connect();
+  using database = storage.connect();
   database.exec('UPDATE tickets SET due = 0');
   assert.equal(desk.report(), 'Open tickets\n  Billing: 2, late 1');
 });

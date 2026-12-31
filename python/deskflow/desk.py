@@ -1,12 +1,10 @@
 """The support desk: a ticket, from the first email to the last."""
 
-import os
-import sqlite3
 import time
 from contextlib import closing
 from typing import Any
 
-from deskflow import emails, rules
+from deskflow import emails, rules, storage
 
 AGENTS = {"Grace": "grace@example.com", "Omar": "omar@example.com"}
 
@@ -15,48 +13,9 @@ class DeskError(Exception):
     """The desk cannot do what it was asked."""
 
 
-def connect() -> sqlite3.Connection:
-    path = os.environ.get("DESKFLOW_DB", "deskflow.db")
-    database = sqlite3.connect(path, autocommit=True)
-    database.row_factory = sqlite3.Row
-    return database
-
-
-def reset() -> None:
-    """Start again: two customers and no tickets."""
-    with closing(connect()) as database:
-        database.executescript("""
-            DROP TABLE IF EXISTS tickets;
-            DROP TABLE IF EXISTS customers;
-            CREATE TABLE customers (
-                id INTEGER PRIMARY KEY,
-                name TEXT NOT NULL,
-                email TEXT NOT NULL UNIQUE,
-                plan TEXT NOT NULL
-            );
-            CREATE TABLE tickets (
-                id INTEGER PRIMARY KEY,
-                customer INTEGER NOT NULL REFERENCES customers (id),
-                subject TEXT NOT NULL,
-                category TEXT NOT NULL,
-                priority TEXT NOT NULL,
-                team TEXT NOT NULL,
-                assignee TEXT,
-                started INTEGER NOT NULL DEFAULT 0,
-                waiting INTEGER NOT NULL DEFAULT 0,
-                closed INTEGER NOT NULL DEFAULT 0,
-                opened INTEGER NOT NULL,
-                due INTEGER NOT NULL
-            );
-            INSERT INTO customers (name, email, plan) VALUES
-                ('Ada', 'ada@example.com', 'business'),
-                ('Ben', 'ben@example.com', 'basic');
-        """)
-
-
 def submit(email: str, subject: str, category: str, priority: str) -> int:
     """Open a ticket for a customer, and return its number."""
-    with closing(connect()) as database:
+    with closing(storage.connect()) as database:
         customer = database.execute(
             "SELECT * FROM customers WHERE email = ?", (email,)
         ).fetchone()
@@ -77,7 +36,7 @@ def submit(email: str, subject: str, category: str, priority: str) -> int:
 
 def find(number: int) -> dict[str, Any]:
     """A ticket, with the customer who sent it."""
-    with closing(connect()) as database:
+    with closing(storage.connect()) as database:
         ticket = database.execute(
             "SELECT * FROM tickets WHERE id = ?", (number,)
         ).fetchone()
@@ -94,7 +53,7 @@ def assign(number: int, agent: str) -> None:
     if agent not in AGENTS:
         raise DeskError(f"no agent is called {agent}")
     ticket = find(number)
-    with closing(connect()) as database:
+    with closing(storage.connect()) as database:
         database.execute(
             "UPDATE tickets SET assignee = ?, started = 1 WHERE id = ?",
             (agent, number),
@@ -107,7 +66,7 @@ def reply(number: int, text: str) -> None:
     ticket = find(number)
     if ticket["assignee"] is None:
         raise DeskError(f"nobody has ticket {number} yet")
-    with closing(connect()) as database:
+    with closing(storage.connect()) as database:
         database.execute(
             "UPDATE tickets SET waiting = 1 WHERE id = ?", (number,)
         )
@@ -117,7 +76,7 @@ def reply(number: int, text: str) -> None:
 def close(number: int) -> None:
     """Close a ticket, and tell everyone who worked on it."""
     ticket = find(number)
-    with closing(connect()) as database:
+    with closing(storage.connect()) as database:
         database.execute(
             "UPDATE tickets SET closed = 1 WHERE id = ?", (number,)
         )
@@ -148,7 +107,7 @@ def page(number: int) -> str:
 def report() -> str:
     """The support manager's list: open and late tickets, by team."""
     now = int(time.time())
-    with closing(connect()) as database:
+    with closing(storage.connect()) as database:
         teams = database.execute(
             "SELECT team, COUNT(*) AS open,"
             " SUM(waiting = 0 AND due < ?) AS late"
