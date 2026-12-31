@@ -1,12 +1,12 @@
 // One ticket through the whole desk: `npm start`.
 
-import { deliver } from './delivery.ts';
+import * as delivery from './delivery.ts';
 import { Desk, find } from './desk.ts';
 import * as morning from './morning.ts';
 import * as rules from './rules.ts';
 import * as screens from './screens.ts';
 import * as storage from './storage.ts';
-import { outbox } from './vendor/mailer.ts';
+import { Mailer, outbox } from './vendor/mailer.ts';
 
 // The real time, in seconds since 1970.
 function clock(): number {
@@ -15,7 +15,8 @@ function clock(): number {
 
 using database = storage.connect();
 storage.reset(database);
-const desk = new Desk(database, deliver, clock);
+const send = delivery.through(new Mailer('deskflow'));
+const desk = new Desk(database, send, clock);
 const ticket = desk.submit(
   'ada@example.com',
   'Refund for order 1042',
@@ -27,7 +28,7 @@ console.log(screens.page(database, ticket));
 
 desk.assign(ticket, 'Grace');
 console.log(`Grace takes it: ${rules.status(find(database, ticket))}`);
-morning.remind(database, deliver);
+morning.remind(database, send);
 desk.reply(ticket, 'Your money is on its way.');
 console.log(`Grace answers: ${rules.status(find(database, ticket))}`);
 desk.close(ticket);

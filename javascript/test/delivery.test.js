@@ -3,12 +3,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { deliver } from '../src/delivery.js';
-import { outbox } from '../src/vendor/mailer.js';
+import * as delivery from '../src/delivery.js';
+import { Mailer, outbox } from '../src/vendor/mailer.js';
 
-test('deliver hands the email to the provider', () => {
+test('every email goes to the mailer that was passed in', () => {
   outbox.length = 0;
-  deliver({
+  const send = delivery.through(new Mailer('deskflow'));
+  send({
     to: 'ada@example.com',
     subject: 'Ticket 1',
     body: 'Hello Ada',

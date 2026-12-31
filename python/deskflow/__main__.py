@@ -3,10 +3,9 @@
 import time
 from contextlib import closing
 
-from deskflow import morning, rules, screens, storage
-from deskflow.delivery import deliver
+from deskflow import delivery, morning, rules, screens, storage
 from deskflow.desk import Desk, find
-from deskflow.vendor.mailer import outbox
+from deskflow.vendor.mailer import Mailer, outbox
 
 
 def clock() -> int:
@@ -17,7 +16,8 @@ def clock() -> int:
 def main() -> None:
     with closing(storage.connect()) as database:
         storage.reset(database)
-        desk = Desk(database, deliver, clock)
+        send = delivery.through(Mailer("deskflow"))
+        desk = Desk(database, send, clock)
         ticket = desk.submit(
             "ada@example.com", "Refund for order 1042", "refund", "high"
         )
@@ -26,7 +26,7 @@ def main() -> None:
 
         desk.assign(ticket, "Grace")
         print(f"Grace takes it: {rules.status(find(database, ticket))}")
-        morning.remind(database, deliver)
+        morning.remind(database, send)
         desk.reply(ticket, "Your money is on its way.")
         print(f"Grace answers: {rules.status(find(database, ticket))}")
         desk.close(ticket)
