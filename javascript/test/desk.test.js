@@ -116,7 +116,7 @@ test('a page shows a ticket nobody has', () => {
     '  customer  Ada',
     '  team      Billing',
     '  agent     nobody yet',
-    '  answer    within 4 hours',
+    '  answer    within 4 h',
     '  status    open',
   ]);
 });

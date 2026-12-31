@@ -114,7 +114,7 @@ def test_a_page_shows_a_ticket_nobody_has() -> None:
         "  customer  Ada",
         "  team      Billing",
         "  agent     nobody yet",
-        "  answer    within 4 hours",
+        "  answer    within 4 h",
         "  status    open",
     ]
 

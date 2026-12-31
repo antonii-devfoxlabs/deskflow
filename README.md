@@ -93,7 +93,7 @@ Ticket 1: Refund for order 1042
   customer  Ada
   team      Billing
   agent     nobody yet
-  answer    within 4 hours
+  answer    within 4 h
   status    open
 Grace takes it: in progress
 Grace answers: waiting for the customer

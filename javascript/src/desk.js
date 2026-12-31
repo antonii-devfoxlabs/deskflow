@@ -226,7 +226,7 @@ export function page(number) {
     `  customer  ${ticket.customer.name}`,
     `  team      ${ticket.team}`,
     `  agent     ${assignee === null ? 'nobody yet' : assignee}`,
-    `  answer    within ${answerIn} hours`,
+    `  answer    within ${answerIn} h`,
     `  status    ${status(ticket)}`,
   ].join('\n');
 }

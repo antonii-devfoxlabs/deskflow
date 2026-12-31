@@ -215,7 +215,7 @@ def page(number: int) -> str:
             f"  customer  {ticket['customer']['name']}",
             f"  team      {ticket['team']}",
             f"  agent     {'nobody yet' if assignee is None else assignee}",
-            f"  answer    within {answer_in} hours",
+            f"  answer    within {answer_in} h",
             f"  status    {status(ticket)}",
         ]
     )
