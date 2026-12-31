@@ -2,6 +2,8 @@
 
 import { DatabaseSync } from 'node:sqlite';
 
+import * as rules from './rules.ts';
+import type { Customer, Ticket, TicketRow } from './ticket.ts';
 import { Mailer } from './vendor/mailer.ts';
 
 const DESK_EMAIL = 'desk@example.com';
@@ -9,42 +11,6 @@ const AGENTS = new Map([
   ['Grace', 'grace@example.com'],
   ['Omar', 'omar@example.com'],
 ]);
-
-// Each team's categories, and the sub-categories under each of them.
-const TEAMS: Record<string, Record<string, string[]>> = {
-  Billing: {
-    payments: ['refund', 'receipt'],
-    plans: ['upgrade', 'cancel'],
-  },
-  Technical: {
-    account: ['login', 'password'],
-    app: ['crash', 'slow'],
-  },
-};
-
-export type Customer = {
-  id: number;
-  name: string;
-  email: string;
-  plan: string;
-};
-
-type TicketRow = {
-  id: number;
-  customer: number;
-  subject: string;
-  category: string;
-  priority: string;
-  team: string;
-  assignee: string | null;
-  started: number;
-  waiting: number;
-  closed: number;
-  opened: number;
-  due: number;
-};
-
-export type Ticket = Omit<TicketRow, 'customer'> & { customer: Customer };
 
 // The desk cannot do what it was asked.
 export class DeskError extends Error {
@@ -87,44 +53,6 @@ export function reset(): void {
   `);
 }
 
-// The team that takes a new ticket.
-export function route(category: string, priority: string): string {
-  if (priority === 'urgent') {
-    return 'On call';
-  }
-  for (const [team, categories] of Object.entries(TEAMS)) {
-    for (const [name, subcategories] of Object.entries(categories)) {
-      if (category === name) {
-        return team;
-      }
-      for (const subcategory of subcategories) {
-        if (category === subcategory) {
-          return team;
-        }
-      }
-    }
-  }
-  return 'General';
-}
-
-// How many hours the desk has to answer.
-export function hours(priority: string, plan: string): number {
-  let answerIn: number;
-  if (priority === 'urgent') {
-    answerIn = 2;
-  } else if (priority === 'high') {
-    answerIn = 8;
-  } else if (priority === 'normal') {
-    answerIn = 24;
-  } else {
-    answerIn = 72;
-  }
-  if (plan === 'business') {
-    answerIn /= 2;
-  }
-  return answerIn;
-}
-
 // Open a ticket for a customer, and return its number.
 export function submit(
   email: string,
@@ -139,9 +67,9 @@ export function submit(
   if (customer === undefined) {
     throw new DeskError(`no customer has the address ${email}`);
   }
-  const team = route(category, priority);
+  const team = rules.route(category, priority);
   const opened = Math.floor(Date.now() / 1_000);
-  const due = opened + hours(priority, customer.plan) * 3_600;
+  const due = opened + rules.hours(priority, customer.plan) * 3_600;
   const { lastInsertRowid } = database
     .prepare(
       `INSERT INTO tickets
@@ -232,19 +160,6 @@ export function close(number: number): void {
   }
 }
 
-export function status(ticket: Ticket): string {
-  if (ticket.closed) {
-    return 'closed';
-  }
-  if (ticket.waiting) {
-    return 'waiting for the customer';
-  }
-  if (ticket.started) {
-    return 'in progress';
-  }
-  return 'open';
-}
-
 // What an agent sees when they open a ticket.
 export function page(number: number): string {
   const ticket = find(number);
@@ -256,7 +171,7 @@ export function page(number: number): string {
     `  team      ${ticket.team}`,
     `  agent     ${assignee === null ? 'nobody yet' : assignee}`,
     `  answer    within ${answerIn} h`,
-    `  status    ${status(ticket)}`,
+    `  status    ${rules.status(ticket)}`,
   ].join('\n');
 }
 

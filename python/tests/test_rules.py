@@ -1,0 +1,32 @@
+"""The desk's rules, tested without a database."""
+
+from deskflow import rules
+
+
+def test_a_category_goes_to_its_team() -> None:
+    assert rules.route("payments", "normal") == "Billing"
+    assert rules.route("crash", "normal") == "Technical"
+
+
+def test_an_unknown_category_goes_to_general() -> None:
+    assert rules.route("parking", "normal") == "General"
+
+
+def test_an_urgent_ticket_goes_to_the_team_on_call() -> None:
+    assert rules.route("refund", "urgent") == "On call"
+
+
+def test_priority_and_plan_set_the_hours_to_answer() -> None:
+    priorities = ["urgent", "high", "normal", "low"]
+    assert [rules.hours(name, "basic") for name in priorities] == [
+        2,
+        8,
+        24,
+        72,
+    ]
+    assert [rules.hours(name, "business") for name in priorities] == [
+        1,
+        4,
+        12,
+        36,
+    ]

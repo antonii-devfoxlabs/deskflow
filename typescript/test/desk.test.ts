@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { after, beforeEach, test } from 'node:test';
 
 import * as desk from '../src/desk.ts';
+import * as rules from '../src/rules.ts';
 import { outbox } from '../src/vendor/mailer.ts';
 
 const folder = mkdtempSync(join(tmpdir(), 'deskflow-'));
@@ -23,34 +24,9 @@ function refund(): number {
   return desk.submit('ada@example.com', 'Refund, please', 'refund', 'high');
 }
 
-test('a category goes to its team', () => {
-  assert.equal(desk.route('payments', 'normal'), 'Billing');
-  assert.equal(desk.route('crash', 'normal'), 'Technical');
-});
-
-test('an unknown category goes to General', () => {
-  assert.equal(desk.route('parking', 'normal'), 'General');
-});
-
-test('an urgent ticket goes to the team on call', () => {
-  assert.equal(desk.route('refund', 'urgent'), 'On call');
-});
-
-test('priority and plan set the hours to answer', () => {
-  const priorities = ['urgent', 'high', 'normal', 'low'];
-  assert.deepEqual(
-    priorities.map((name) => desk.hours(name, 'basic')),
-    [2, 8, 24, 72],
-  );
-  assert.deepEqual(
-    priorities.map((name) => desk.hours(name, 'business')),
-    [1, 4, 12, 36],
-  );
-});
-
 test('a new ticket is open and its customer gets an email', () => {
   const number = refund();
-  assert.equal(desk.status(desk.find(number)), 'open');
+  assert.equal(rules.status(desk.find(number)), 'open');
   assert.deepEqual(
     outbox.map((email) => [email.to, email.subject]),
     [['ada@example.com', 'Ticket 1: Refund, please']],
@@ -72,7 +48,7 @@ test('a missing ticket is refused', () => {
 test('an assigned ticket is in progress', () => {
   const number = refund();
   desk.assign(number, 'Grace');
-  assert.equal(desk.status(desk.find(number)), 'in progress');
+  assert.equal(rules.status(desk.find(number)), 'in progress');
   assert.equal(outbox.at(-1)?.to, 'grace@example.com');
 });
 
@@ -85,7 +61,7 @@ test('a reply waits for the customer', () => {
   const number = refund();
   desk.assign(number, 'Grace');
   desk.reply(number, 'It is on its way.');
-  assert.equal(desk.status(desk.find(number)), 'waiting for the customer');
+  assert.equal(rules.status(desk.find(number)), 'waiting for the customer');
   assert.equal(outbox.at(-1)?.to, 'ada@example.com');
   assert.equal(outbox.at(-1)?.body, 'It is on its way.\n\nGrace');
 });
@@ -103,7 +79,7 @@ test('closing tells the customer and the agent', () => {
   desk.assign(number, 'Grace');
   outbox.length = 0;
   desk.close(number);
-  assert.equal(desk.status(desk.find(number)), 'closed');
+  assert.equal(rules.status(desk.find(number)), 'closed');
   assert.deepEqual(
     outbox.map((email) => email.to),
     ['ada@example.com', 'grace@example.com'],

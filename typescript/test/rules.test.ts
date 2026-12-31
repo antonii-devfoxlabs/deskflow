@@ -1,0 +1,31 @@
+// The desk's rules, tested without a database.
+
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import * as rules from '../src/rules.ts';
+
+test('a category goes to its team', () => {
+  assert.equal(rules.route('payments', 'normal'), 'Billing');
+  assert.equal(rules.route('crash', 'normal'), 'Technical');
+});
+
+test('an unknown category goes to General', () => {
+  assert.equal(rules.route('parking', 'normal'), 'General');
+});
+
+test('an urgent ticket goes to the team on call', () => {
+  assert.equal(rules.route('refund', 'urgent'), 'On call');
+});
+
+test('priority and plan set the hours to answer', () => {
+  const priorities = ['urgent', 'high', 'normal', 'low'];
+  assert.deepEqual(
+    priorities.map((name) => rules.hours(name, 'basic')),
+    [2, 8, 24, 72],
+  );
+  assert.deepEqual(
+    priorities.map((name) => rules.hours(name, 'business')),
+    [1, 4, 12, 36],
+  );
+});

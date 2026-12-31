@@ -6,22 +6,11 @@ import time
 from contextlib import closing
 from typing import Any
 
+from deskflow import rules
 from deskflow.vendor.mailer import Mailer
 
 DESK_EMAIL = "desk@example.com"
 AGENTS = {"Grace": "grace@example.com", "Omar": "omar@example.com"}
-
-# Each team's categories, and the sub-categories under each of them.
-TEAMS = {
-    "Billing": {
-        "payments": ["refund", "receipt"],
-        "plans": ["upgrade", "cancel"],
-    },
-    "Technical": {
-        "account": ["login", "password"],
-        "app": ["crash", "slow"],
-    },
-}
 
 
 class DeskError(Exception):
@@ -67,35 +56,6 @@ def reset() -> None:
         """)
 
 
-def route(category: str, priority: str) -> str:
-    """The team that takes a new ticket."""
-    if priority == "urgent":
-        return "On call"
-    for team, categories in TEAMS.items():
-        for name, subcategories in categories.items():
-            if category == name:
-                return team
-            for subcategory in subcategories:
-                if category == subcategory:
-                    return team
-    return "General"
-
-
-def hours(priority: str, plan: str) -> int:
-    """How many hours the desk has to answer."""
-    if priority == "urgent":
-        answer_in = 2
-    elif priority == "high":
-        answer_in = 8
-    elif priority == "normal":
-        answer_in = 24
-    else:
-        answer_in = 72
-    if plan == "business":
-        answer_in //= 2
-    return answer_in
-
-
 def submit(email: str, subject: str, category: str, priority: str) -> int:
     """Open a ticket for a customer, and return its number."""
     with closing(connect()) as database:
@@ -104,9 +64,9 @@ def submit(email: str, subject: str, category: str, priority: str) -> int:
         ).fetchone()
         if customer is None:
             raise DeskError(f"no customer has the address {email}")
-        team = route(category, priority)
+        team = rules.route(category, priority)
         opened = int(time.time())
-        due = opened + hours(priority, customer["plan"]) * 3_600
+        due = opened + rules.hours(priority, customer["plan"]) * 3_600
         number = database.execute(
             "INSERT INTO tickets (customer, subject, category, priority,"
             " team, opened, due) VALUES (?, ?, ?, ?, ?, ?, ?)",
@@ -194,16 +154,6 @@ def close(number: int) -> None:
         )
 
 
-def status(ticket: dict[str, Any]) -> str:
-    if ticket["closed"]:
-        return "closed"
-    if ticket["waiting"]:
-        return "waiting for the customer"
-    if ticket["started"]:
-        return "in progress"
-    return "open"
-
-
 def page(number: int) -> str:
     """What an agent sees when they open a ticket."""
     ticket = find(number)
@@ -216,7 +166,7 @@ def page(number: int) -> str:
             f"  team      {ticket['team']}",
             f"  agent     {'nobody yet' if assignee is None else assignee}",
             f"  answer    within {answer_in} h",
-            f"  status    {status(ticket)}",
+            f"  status    {rules.status(ticket)}",
         ]
     )
 

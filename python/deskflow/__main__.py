@@ -1,6 +1,6 @@
 """One ticket through the whole desk: `python -m deskflow`."""
 
-from deskflow import desk
+from deskflow import desk, rules
 from deskflow.vendor.mailer import outbox
 
 
@@ -13,11 +13,11 @@ def main() -> None:
     print(desk.page(ticket))
 
     desk.assign(ticket, "Grace")
-    print(f"Grace takes it: {desk.status(desk.find(ticket))}")
+    print(f"Grace takes it: {rules.status(desk.find(ticket))}")
     desk.reply(ticket, "Your money is on its way.")
-    print(f"Grace answers: {desk.status(desk.find(ticket))}")
+    print(f"Grace answers: {rules.status(desk.find(ticket))}")
     desk.close(ticket)
-    print(f"Grace closes it: {desk.status(desk.find(ticket))}")
+    print(f"Grace closes it: {rules.status(desk.find(ticket))}")
 
     print(desk.report())
     print(f"Emails sent: {len(outbox)}")
