@@ -58,22 +58,29 @@ function business(facts: Facts): number | null {
   return facts.plan === 'business' ? usual(facts) / 2 : null;
 }
 
-// A vip ticket waits one hour, on every plan.
-function vip({ priority }: Facts): number | null {
-  return priority === 'vip' ? 1 : null;
+// A limit with one number, the same for every ticket it is about.
+export type Fixed = { text: string; most: number; limit: Limit };
+
+function fixed(
+  text: string,
+  most: number,
+  about: (facts: Facts) => boolean,
+): Fixed {
+  return { text, most, limit: (facts) => (about(facts) ? most : null) };
 }
 
-// A customer who cannot log in waits four hours at most.
-function locked({ category }: Facts): number | null {
-  return ['login', 'password'].includes(category) ? 4 : null;
-}
+export const FIXED: Fixed[] = [
+  fixed('A vip ticket', 1, ({ priority }) => priority === 'vip'),
+  fixed('A customer who cannot log in', 4, ({ category }) =>
+    ['login', 'password'].includes(category),
+  ),
+];
 
 export const LIMITS: Limit[] = [
   // One on each line, so a new limit only adds a line.
   usual,
   business,
-  vip,
-  locked,
+  ...FIXED.map((row) => row.limit),
 ];
 
 // How many hours the desk has to answer: the shortest limit.

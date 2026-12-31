@@ -58,21 +58,31 @@ def business(facts: Facts) -> int | None:
     return usual(facts) // 2 if facts.plan == "business" else None
 
 
-def vip(facts: Facts) -> int | None:
-    """A vip ticket waits one hour, on every plan."""
-    return 1 if facts.priority == "vip" else None
+@dataclass(frozen=True)
+class Fixed:
+    """A limit with one number, the same for every ticket it is about."""
+
+    text: str
+    most: int
+    about: Callable[[Facts], bool]
+
+    def limit(self, facts: Facts) -> int | None:
+        return self.most if self.about(facts) else None
 
 
-def locked(facts: Facts) -> int | None:
-    """A customer who cannot log in waits four hours at most."""
-    return 4 if facts.category in ("login", "password") else None
-
+FIXED = [
+    Fixed("A vip ticket", 1, lambda facts: facts.priority == "vip"),
+    Fixed(
+        "A customer who cannot log in",
+        4,
+        lambda facts: facts.category in ("login", "password"),
+    ),
+]
 
 LIMITS: list[Limit] = [
     usual,
     business,
-    vip,
-    locked,
+    *[row.limit for row in FIXED],
 ]
 
 
