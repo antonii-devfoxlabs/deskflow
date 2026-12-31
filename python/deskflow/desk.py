@@ -1,13 +1,11 @@
 """The support desk: a ticket, from the first email to the last."""
 
 import sqlite3
-import time
 from collections.abc import Callable
-from contextlib import closing
 from dataclasses import dataclass
 from typing import Any
 
-from deskflow import emails, rules, storage
+from deskflow import emails, rules
 
 AGENTS = {
     "Grace": "grace@example.com",
@@ -18,6 +16,9 @@ AGENTS = {
 # Send hands one email over for delivery. If it comes back without an
 # error, the email is on its way.
 Send = Callable[[emails.Message], None]
+
+# Clock answers with the time at this moment, in seconds since 1970.
+Clock = Callable[[], int]
 
 
 class DeskError(Exception):
@@ -34,29 +35,72 @@ class Call:
     priority: str
 
 
-def submit(
-    email: str, subject: str, category: str, priority: str, send: Send
-) -> int:
-    """Open a ticket for a customer, and return its number."""
-    call = Call(email, subject, category, priority)
-    with closing(storage.connect()) as database:
-        number = add(database, call, now=int(time.time()))
-        send(emails.opened(find(database, number)))
-    return number
+class Desk:
+    """The steps of a ticket, with the parts that they share."""
 
+    def __init__(
+        self, database: sqlite3.Connection, send: Send, clock: Clock
+    ) -> None:
+        self._database = database
+        self._send = send
+        self._clock = clock
 
-def enter(calls: list[Call], send: Send) -> list[int]:
-    """Open a ticket for every call on a list, or for none of them."""
-    now = int(time.time())
-    with closing(storage.connect()) as database:
-        # If a call is refused, the connection closes before COMMIT. Then
-        # SQLite keeps none of the tickets.
-        database.execute("BEGIN")
-        numbers = [add(database, call, now) for call in calls]
-        database.execute("COMMIT")
+    def submit(
+        self, email: str, subject: str, category: str, priority: str
+    ) -> int:
+        """Open a ticket for a customer, and return its number."""
+        call = Call(email, subject, category, priority)
+        number = add(self._database, call, now=self._clock())
+        self._send(emails.opened(find(self._database, number)))
+        return number
+
+    def enter(self, calls: list[Call]) -> list[int]:
+        """Open a ticket for every call on a list, or for none of them."""
+        now = self._clock()
+        self._database.execute("BEGIN")
+        try:
+            numbers = [add(self._database, call, now) for call in calls]
+            self._database.execute("COMMIT")
+        except Exception:
+            # The connection stays open, so the group has to be dropped.
+            self._database.execute("ROLLBACK")
+            raise
         for number in numbers:
-            send(emails.opened(find(database, number)))
-    return numbers
+            self._send(emails.opened(find(self._database, number)))
+        return numbers
+
+    def assign(self, number: int, agent: str) -> None:
+        """Give a ticket to an agent, who starts work on it."""
+        if agent not in AGENTS:
+            raise DeskError(f"no agent is called {agent}")
+        ticket = find(self._database, number)
+        self._database.execute(
+            "UPDATE tickets SET assignee = ?, started = 1 WHERE id = ?",
+            (agent, number),
+        )
+        self._send(emails.assigned(ticket, to=AGENTS[agent]))
+
+    def reply(self, number: int, text: str) -> None:
+        """Send the agent's answer; the desk now waits for the customer."""
+        ticket = find(self._database, number)
+        if ticket["assignee"] is None:
+            raise DeskError(f"nobody has ticket {number} yet")
+        self._database.execute(
+            "UPDATE tickets SET waiting = 1 WHERE id = ?", (number,)
+        )
+        self._send(emails.answered(ticket, text))
+
+    def close(self, number: int) -> None:
+        """Close a ticket, and tell everyone who worked on it."""
+        ticket = find(self._database, number)
+        self._database.execute(
+            "UPDATE tickets SET closed = 1 WHERE id = ?", (number,)
+        )
+        recipients = [ticket["customer"]["email"]]
+        if ticket["assignee"] is not None:
+            recipients.append(AGENTS[ticket["assignee"]])
+        for recipient in recipients:
+            self._send(emails.closed(ticket, to=recipient))
 
 
 def add(database: sqlite3.Connection, call: Call, now: int) -> int:
@@ -97,42 +141,3 @@ def find(database: sqlite3.Connection, number: int) -> dict[str, Any]:
         "SELECT * FROM customers WHERE id = ?", (ticket["customer"],)
     ).fetchone()
     return {**ticket, "customer": dict(customer)}
-
-
-def assign(number: int, agent: str, send: Send) -> None:
-    """Give a ticket to an agent, who starts work on it."""
-    if agent not in AGENTS:
-        raise DeskError(f"no agent is called {agent}")
-    with closing(storage.connect()) as database:
-        ticket = find(database, number)
-        database.execute(
-            "UPDATE tickets SET assignee = ?, started = 1 WHERE id = ?",
-            (agent, number),
-        )
-    send(emails.assigned(ticket, to=AGENTS[agent]))
-
-
-def reply(number: int, text: str, send: Send) -> None:
-    """Send the agent's answer; the desk now waits for the customer."""
-    with closing(storage.connect()) as database:
-        ticket = find(database, number)
-        if ticket["assignee"] is None:
-            raise DeskError(f"nobody has ticket {number} yet")
-        database.execute(
-            "UPDATE tickets SET waiting = 1 WHERE id = ?", (number,)
-        )
-    send(emails.answered(ticket, text))
-
-
-def close(number: int, send: Send) -> None:
-    """Close a ticket, and tell everyone who worked on it."""
-    with closing(storage.connect()) as database:
-        ticket = find(database, number)
-        database.execute(
-            "UPDATE tickets SET closed = 1 WHERE id = ?", (number,)
-        )
-    recipients = [ticket["customer"]["email"]]
-    if ticket["assignee"] is not None:
-        recipients.append(AGENTS[ticket["assignee"]])
-    for recipient in recipients:
-        send(emails.closed(ticket, to=recipient))

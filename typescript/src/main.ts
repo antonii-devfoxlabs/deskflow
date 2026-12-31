@@ -1,33 +1,38 @@
 // One ticket through the whole desk: `npm start`.
 
 import { deliver } from './delivery.ts';
-import * as desk from './desk.ts';
+import { Desk, find } from './desk.ts';
 import * as morning from './morning.ts';
 import * as rules from './rules.ts';
 import * as screens from './screens.ts';
 import * as storage from './storage.ts';
 import { outbox } from './vendor/mailer.ts';
 
+// The real time, in seconds since 1970.
+function clock(): number {
+  return Math.floor(Date.now() / 1_000);
+}
+
 using database = storage.connect();
 storage.reset(database);
+const desk = new Desk(database, deliver, clock);
 const ticket = desk.submit(
   'ada@example.com',
   'Refund for order 1042',
   'refund',
   'high',
-  deliver,
 );
-desk.submit('ben@example.com', 'The app is slow', 'slow', 'normal', deliver);
+desk.submit('ben@example.com', 'The app is slow', 'slow', 'normal');
 console.log(screens.page(database, ticket));
 
-desk.assign(ticket, 'Grace', deliver);
-console.log(`Grace takes it: ${rules.status(desk.find(database, ticket))}`);
+desk.assign(ticket, 'Grace');
+console.log(`Grace takes it: ${rules.status(find(database, ticket))}`);
 morning.remind(database, deliver);
-desk.reply(ticket, 'Your money is on its way.', deliver);
-console.log(`Grace answers: ${rules.status(desk.find(database, ticket))}`);
-desk.close(ticket, deliver);
-console.log(`Grace closes it: ${rules.status(desk.find(database, ticket))}`);
+desk.reply(ticket, 'Your money is on its way.');
+console.log(`Grace answers: ${rules.status(find(database, ticket))}`);
+desk.close(ticket);
+console.log(`Grace closes it: ${rules.status(find(database, ticket))}`);
 
-console.log(screens.report(database, Math.floor(Date.now() / 1_000)));
+console.log(screens.report(database, clock()));
 console.log(screens.poster());
 console.log(`Emails sent: ${outbox.length}`);

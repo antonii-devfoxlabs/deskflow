@@ -1,121 +1,123 @@
-"""The desk, tested through a real database in a temporary folder."""
+"""The desk, tested through a real database, kept in memory."""
 
 import sqlite3
-import time
 from collections.abc import Iterator
 from contextlib import closing
-from pathlib import Path
 
 import pytest
 
-from deskflow import desk, rules, screens, storage
+from deskflow import rules, screens, storage
+from deskflow.desk import Call, Desk, DeskError, find
 from deskflow.emails import Message
 
 # Every email the desk sends in a test, oldest first.
 sent: list[Message] = []
 
+# The time at the desk in every test, in seconds since 1970.
+NOW = 1_800_000_000
 
-@pytest.fixture(autouse=True)
+
+@pytest.fixture
 def database(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    monkeypatch: pytest.MonkeyPatch,
 ) -> Iterator[sqlite3.Connection]:
-    monkeypatch.setenv("DESKFLOW_DB", str(tmp_path / "test.db"))
-    sent.clear()
+    monkeypatch.setenv("DESKFLOW_DB", ":memory:")
     with closing(storage.connect()) as database:
         storage.reset(database)
         yield database
 
 
-def refund() -> int:
-    return desk.submit(
-        "ada@example.com", "Refund, please", "refund", "high", sent.append
-    )
+@pytest.fixture
+def desk(database: sqlite3.Connection) -> Desk:
+    sent.clear()
+    return Desk(database, sent.append, lambda: NOW)
+
+
+def refund(desk: Desk) -> int:
+    return desk.submit("ada@example.com", "Refund, please", "refund", "high")
 
 
 def test_a_new_ticket_is_open_and_its_customer_gets_an_email(
-    database: sqlite3.Connection,
+    desk: Desk, database: sqlite3.Connection
 ) -> None:
-    number = refund()
-    assert rules.status(desk.find(database, number)) == "open"
+    number = refund(desk)
+    assert rules.status(find(database, number)) == "open"
     assert [(email.to, email.subject) for email in sent] == [
         ("ada@example.com", "Ticket 1: Refund, please")
     ]
 
 
-def test_an_unknown_address_cannot_open_a_ticket() -> None:
-    with pytest.raises(desk.DeskError, match="nobody@example.com"):
-        desk.submit(
-            "nobody@example.com", "Hello", "login", "low", sent.append
-        )
+def test_an_unknown_address_cannot_open_a_ticket(desk: Desk) -> None:
+    with pytest.raises(DeskError, match="nobody@example.com"):
+        desk.submit("nobody@example.com", "Hello", "login", "low")
     assert sent == []
 
 
 def test_a_missing_ticket_is_refused(database: sqlite3.Connection) -> None:
-    with pytest.raises(desk.DeskError, match="no ticket 7"):
-        desk.find(database, 7)
+    with pytest.raises(DeskError, match="no ticket 7"):
+        find(database, 7)
 
 
 def test_an_assigned_ticket_is_in_progress(
-    database: sqlite3.Connection,
+    desk: Desk, database: sqlite3.Connection
 ) -> None:
-    number = refund()
-    desk.assign(number, "Grace", sent.append)
-    assert rules.status(desk.find(database, number)) == "in progress"
+    number = refund(desk)
+    desk.assign(number, "Grace")
+    assert rules.status(find(database, number)) == "in progress"
     assert sent[-1].to == "grace@example.com"
 
 
-def test_only_an_agent_can_take_a_ticket() -> None:
-    number = refund()
-    with pytest.raises(desk.DeskError, match="Zoe"):
-        desk.assign(number, "Zoe", sent.append)
+def test_only_an_agent_can_take_a_ticket(desk: Desk) -> None:
+    number = refund(desk)
+    with pytest.raises(DeskError, match="Zoe"):
+        desk.assign(number, "Zoe")
 
 
-def test_a_reply_waits_for_the_customer(database: sqlite3.Connection) -> None:
-    number = refund()
-    desk.assign(number, "Grace", sent.append)
-    desk.reply(number, "It is on its way.", sent.append)
-    assert (
-        rules.status(desk.find(database, number))
-        == "waiting for the customer"
-    )
+def test_a_reply_waits_for_the_customer(
+    desk: Desk, database: sqlite3.Connection
+) -> None:
+    number = refund(desk)
+    desk.assign(number, "Grace")
+    desk.reply(number, "It is on its way.")
+    assert rules.status(find(database, number)) == "waiting for the customer"
     assert sent[-1].to == "ada@example.com"
     assert sent[-1].body.startswith("It is on its way.\n\nGrace\n")
 
 
-def test_a_ticket_nobody_has_cannot_be_answered() -> None:
-    number = refund()
-    with pytest.raises(desk.DeskError, match="nobody has ticket 1"):
-        desk.reply(number, "It is on its way.", sent.append)
+def test_a_ticket_nobody_has_cannot_be_answered(desk: Desk) -> None:
+    number = refund(desk)
+    with pytest.raises(DeskError, match="nobody has ticket 1"):
+        desk.reply(number, "It is on its way.")
 
 
 def test_closing_tells_the_customer_and_the_agent(
-    database: sqlite3.Connection,
+    desk: Desk, database: sqlite3.Connection
 ) -> None:
-    number = refund()
-    desk.assign(number, "Grace", sent.append)
+    number = refund(desk)
+    desk.assign(number, "Grace")
     sent.clear()
-    desk.close(number, sent.append)
-    assert rules.status(desk.find(database, number)) == "closed"
+    desk.close(number)
+    assert rules.status(find(database, number)) == "closed"
     assert [email.to for email in sent] == [
         "ada@example.com",
         "grace@example.com",
     ]
 
 
-def test_every_email_ends_with_the_address() -> None:
-    number = refund()
-    desk.assign(number, "Grace", sent.append)
-    desk.reply(number, "It is on its way.", sent.append)
-    desk.close(number, sent.append)
+def test_every_email_ends_with_the_address(desk: Desk) -> None:
+    number = refund(desk)
+    desk.assign(number, "Grace")
+    desk.reply(number, "It is on its way.")
+    desk.close(number)
     assert len(sent) == 5
     for email in sent:
         assert email.body.endswith("\n\nDeskflow Ltd, 5 Mill Road, Leeds")
 
 
 def test_a_page_shows_a_ticket_nobody_has(
-    database: sqlite3.Connection,
+    desk: Desk, database: sqlite3.Connection
 ) -> None:
-    assert screens.page(database, refund()).splitlines() == [
+    assert screens.page(database, refund(desk)).splitlines() == [
         "Ticket 1: Refund, please",
         "  customer  Ada",
         "  team      Billing",
@@ -125,17 +127,15 @@ def test_a_page_shows_a_ticket_nobody_has(
     ]
 
 
-def test_the_report_reads_the_open_tickets_and_the_clock(
-    database: sqlite3.Connection,
+def test_the_report_counts_the_open_tickets(
+    desk: Desk, database: sqlite3.Connection
 ) -> None:
-    refund()
-    desk.close(refund(), sent.append)
+    refund(desk)
+    desk.close(refund(desk))
     # A vip ticket has one hour, so it is due soon from the start.
-    desk.submit(
-        "ada@example.com", "Refund, now", "refund", "vip", sent.append
-    )
+    desk.submit("ada@example.com", "Refund, now", "refund", "vip")
     assert (
-        screens.report(database, int(time.time()))
+        screens.report(database, NOW)
         == "Open tickets\n  Billing: 2, late 0, soon 1"
     )
 
@@ -143,7 +143,7 @@ def test_the_report_reads_the_open_tickets_and_the_clock(
 def test_an_empty_desk_has_an_empty_report(
     database: sqlite3.Connection,
 ) -> None:
-    assert screens.report(database, int(time.time())) == "Open tickets"
+    assert screens.report(database, NOW) == "Open tickets"
 
 
 def test_the_poster_lists_the_limits_with_one_number() -> None:
@@ -155,13 +155,13 @@ def test_the_poster_lists_the_limits_with_one_number() -> None:
 
 
 WEEKEND = [
-    desk.Call("ada@example.com", "The invoice is wrong", "receipt", "normal"),
-    desk.Call("ben@example.com", "I cannot log in", "login", "high"),
+    Call("ada@example.com", "The invoice is wrong", "receipt", "normal"),
+    Call("ben@example.com", "I cannot log in", "login", "high"),
 ]
 
 
-def test_a_list_of_calls_opens_a_ticket_for_each_one() -> None:
-    assert desk.enter(WEEKEND, sent.append) == [1, 2]
+def test_a_list_of_calls_opens_a_ticket_for_each_one(desk: Desk) -> None:
+    assert desk.enter(WEEKEND) == [1, 2]
     assert [email.to for email in sent] == [
         "ada@example.com",
         "ben@example.com",
@@ -169,10 +169,36 @@ def test_a_list_of_calls_opens_a_ticket_for_each_one() -> None:
 
 
 def test_one_wrong_call_on_the_list_and_nothing_is_saved(
+    desk: Desk, database: sqlite3.Connection
+) -> None:
+    typo = Call("bne@example.com", "The app is slow", "slow", "normal")
+    with pytest.raises(DeskError, match="bne@example.com"):
+        desk.enter([*WEEKEND, typo])
+    assert screens.report(database, NOW) == "Open tickets"
+    assert sent == []
+
+
+def test_every_ticket_gets_the_time_of_its_own_call(
     database: sqlite3.Connection,
 ) -> None:
-    typo = desk.Call("bne@example.com", "The app is slow", "slow", "normal")
-    with pytest.raises(desk.DeskError, match="bne@example.com"):
-        desk.enter([*WEEKEND, typo], sent.append)
-    assert screens.report(database, int(time.time())) == "Open tickets"
+    times = iter([1_000, 9_000])
+    desk = Desk(database, sent.append, lambda: next(times))
+    first, second = refund(desk), refund(desk)
+    assert find(database, first)["opened"] == 1_000
+    assert find(database, second)["opened"] == 9_000
+
+
+def test_a_practice_desk_has_its_own_tickets_and_emails(
+    desk: Desk, database: sqlite3.Connection
+) -> None:
+    printed: list[Message] = []
+    with closing(storage.connect()) as memory:
+        storage.reset(memory)
+        practice = Desk(memory, printed.append, lambda: NOW)
+        practice.assign(refund(practice), "Mia")
+    assert [email.to for email in printed] == [
+        "ada@example.com",
+        "mia@example.com",
+    ]
+    assert screens.report(database, NOW) == "Open tickets"
     assert sent == []

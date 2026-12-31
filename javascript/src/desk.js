@@ -2,8 +2,8 @@
 
 import * as emails from './emails.js';
 import * as rules from './rules.js';
-import * as storage from './storage.js';
 
+/** @import { DatabaseSync } from 'node:sqlite' */
 /** @import { Message } from './emails.js' */
 
 export const AGENTS = new Map([
@@ -20,33 +20,100 @@ export const AGENTS = new Map([
  * @returns {void}
  */
 
+/**
+ * Clock answers with the time at this moment, in seconds since 1970.
+ * @callback Clock
+ * @returns {number}
+ */
+
 // The desk cannot do what it was asked.
 export class DeskError extends Error {
   name = 'DeskError';
 }
 
-// Open a ticket for a customer, and return its number.
-export function submit(email, subject, category, priority, send) {
-  using database = storage.connect();
-  const call = { email, subject, category, priority };
-  const number = add(database, call, Math.floor(Date.now() / 1_000));
-  send(emails.opened(find(database, number)));
-  return number;
-}
+// The steps of a ticket, with the parts that they share.
+export class Desk {
+  #database;
+  #send;
+  #clock;
 
-// Open a ticket for every call on a list, or for none of them.
-export function enter(calls, send) {
-  const now = Math.floor(Date.now() / 1_000);
-  using database = storage.connect();
-  // If a call is refused, the connection closes before COMMIT. Then
-  // SQLite keeps none of the tickets.
-  database.exec('BEGIN');
-  const numbers = calls.map((call) => add(database, call, now));
-  database.exec('COMMIT');
-  for (const number of numbers) {
-    send(emails.opened(find(database, number)));
+  /**
+   * @param {DatabaseSync} database
+   * @param {Send} send
+   * @param {Clock} clock
+   */
+  constructor(database, send, clock) {
+    this.#database = database;
+    this.#send = send;
+    this.#clock = clock;
   }
-  return numbers;
+
+  // Open a ticket for a customer, and return its number.
+  submit(email, subject, category, priority) {
+    const call = { email, subject, category, priority };
+    const number = add(this.#database, call, this.#clock());
+    this.#send(emails.opened(find(this.#database, number)));
+    return number;
+  }
+
+  // Open a ticket for every call on a list, or for none of them.
+  enter(calls) {
+    const now = this.#clock();
+    let numbers;
+    this.#database.exec('BEGIN');
+    try {
+      numbers = calls.map((call) => add(this.#database, call, now));
+      this.#database.exec('COMMIT');
+    } catch (error) {
+      // The connection stays open, so the group has to be dropped.
+      this.#database.exec('ROLLBACK');
+      throw error;
+    }
+    for (const number of numbers) {
+      this.#send(emails.opened(find(this.#database, number)));
+    }
+    return numbers;
+  }
+
+  // Give a ticket to an agent, who starts work on it.
+  assign(number, agent) {
+    const address = AGENTS.get(agent);
+    if (address === undefined) {
+      throw new DeskError(`no agent is called ${agent}`);
+    }
+    const ticket = find(this.#database, number);
+    this.#database
+      .prepare('UPDATE tickets SET assignee = ?, started = 1 WHERE id = ?')
+      .run(agent, number);
+    this.#send(emails.assigned(ticket, address));
+  }
+
+  // Send the agent's answer; the desk now waits for the customer.
+  reply(number, text) {
+    const ticket = find(this.#database, number);
+    if (ticket.assignee === null) {
+      throw new DeskError(`nobody has ticket ${number} yet`);
+    }
+    this.#database
+      .prepare('UPDATE tickets SET waiting = 1 WHERE id = ?')
+      .run(number);
+    this.#send(emails.answered(ticket, text));
+  }
+
+  // Close a ticket, and tell everyone who worked on it.
+  close(number) {
+    const ticket = find(this.#database, number);
+    this.#database
+      .prepare('UPDATE tickets SET closed = 1 WHERE id = ?')
+      .run(number);
+    const recipients = [ticket.customer.email];
+    if (ticket.assignee !== null) {
+      recipients.push(AGENTS.get(ticket.assignee));
+    }
+    for (const recipient of recipients) {
+      this.#send(emails.closed(ticket, recipient));
+    }
+  }
 }
 
 // Save one new ticket, opened now, on the connection of the caller.
@@ -83,43 +150,4 @@ export function find(database, number) {
     .prepare('SELECT * FROM customers WHERE id = ?')
     .get(ticket.customer);
   return { ...ticket, customer };
-}
-
-// Give a ticket to an agent, who starts work on it.
-export function assign(number, agent, send) {
-  const address = AGENTS.get(agent);
-  if (address === undefined) {
-    throw new DeskError(`no agent is called ${agent}`);
-  }
-  using database = storage.connect();
-  const ticket = find(database, number);
-  database
-    .prepare('UPDATE tickets SET assignee = ?, started = 1 WHERE id = ?')
-    .run(agent, number);
-  send(emails.assigned(ticket, address));
-}
-
-// Send the agent's answer; the desk now waits for the customer.
-export function reply(number, text, send) {
-  using database = storage.connect();
-  const ticket = find(database, number);
-  if (ticket.assignee === null) {
-    throw new DeskError(`nobody has ticket ${number} yet`);
-  }
-  database.prepare('UPDATE tickets SET waiting = 1 WHERE id = ?').run(number);
-  send(emails.answered(ticket, text));
-}
-
-// Close a ticket, and tell everyone who worked on it.
-export function close(number, send) {
-  using database = storage.connect();
-  const ticket = find(database, number);
-  database.prepare('UPDATE tickets SET closed = 1 WHERE id = ?').run(number);
-  const recipients = [ticket.customer.email];
-  if (ticket.assignee !== null) {
-    recipients.push(AGENTS.get(ticket.assignee));
-  }
-  for (const recipient of recipients) {
-    send(emails.closed(ticket, recipient));
-  }
 }

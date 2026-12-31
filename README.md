@@ -126,7 +126,8 @@ Emails sent: 7
 
 The demo writes its tickets to `deskflow.db` in the folder you run it
 from, and starts that file again on every run. Set `DESKFLOW_DB` to
-keep it somewhere else; the tests do.
+keep it somewhere else. The tests set it to `:memory:`, a database
+without a file.
 
 ## The course's tags
 
