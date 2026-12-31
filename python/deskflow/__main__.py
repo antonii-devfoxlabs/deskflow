@@ -20,6 +20,7 @@ def main() -> None:
     print(f"Grace closes it: {rules.status(desk.find(ticket))}")
 
     print(screens.report())
+    print(screens.poster())
     print(f"Emails sent: {len(outbox)}")
 
 

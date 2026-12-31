@@ -89,13 +89,13 @@ A Node.js 24 older than 24.15 runs the desk too, and prints one
 One file per person who asks for changes, with the same names in all
 three languages:
 
-| File      | What it holds                                |
-| --------- | -------------------------------------------- |
-| `desk`    | The steps: open, assign, answer, close       |
-| `rules`   | Which team, how fast, and where a ticket is  |
-| `emails`  | The words of every email                     |
-| `storage` | The database file and its tables             |
-| `screens` | What the support team reads: page and report |
+| File      | What it holds                                     |
+| --------- | ------------------------------------------------- |
+| `desk`    | The steps: open, assign, answer, close            |
+| `rules`   | Which team, how fast, and where a ticket is       |
+| `emails`  | The words of every email                          |
+| `storage` | The database file and its tables                  |
+| `screens` | What the support team reads: page, report, poster |
 
 TypeScript has one more, `ticket`: the types the others share.
 
@@ -115,6 +115,9 @@ Grace answers: waiting for the customer
 Grace closes it: closed
 Open tickets
   Technical: 1, late 0
+Answer these first
+  A vip ticket: 1 h
+  A customer who cannot log in: 4 h
 Emails sent: 6
 ```
 

@@ -1,4 +1,4 @@
-// What the support team reads: a ticket's page and the report.
+// What the support team reads: a page, the report and the poster.
 
 import * as desk from './desk.js';
 import * as rules from './rules.js';
@@ -33,6 +33,15 @@ export function report() {
   const lines = ['Open tickets'];
   for (const row of teams) {
     lines.push(`  ${row.team}: ${row.open}, late ${row.late}`);
+  }
+  return lines.join('\n');
+}
+
+// For the wall: the tickets that wait a fixed time at most.
+export function poster() {
+  const lines = ['Answer these first'];
+  for (const row of rules.FIXED) {
+    lines.push(`  ${row.text}: ${row.most} h`);
   }
   return lines.join('\n');
 }

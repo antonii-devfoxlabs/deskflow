@@ -24,4 +24,5 @@ desk.close(ticket);
 console.log(`Grace closes it: ${rules.status(desk.find(ticket))}`);
 
 console.log(screens.report());
+console.log(screens.poster());
 console.log(`Emails sent: ${outbox.length}`);

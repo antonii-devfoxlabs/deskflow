@@ -114,3 +114,11 @@ def test_the_report_counts_open_and_late_tickets() -> None:
 
 def test_an_empty_desk_has_an_empty_report() -> None:
     assert screens.report() == "Open tickets"
+
+
+def test_the_poster_lists_the_limits_with_one_number() -> None:
+    assert screens.poster().splitlines() == [
+        "Answer these first",
+        "  A vip ticket: 1 h",
+        "  A customer who cannot log in: 4 h",
+    ]

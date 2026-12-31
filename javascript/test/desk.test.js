@@ -125,3 +125,11 @@ test('the report counts open and late tickets', () => {
 test('an empty desk has an empty report', () => {
   assert.equal(screens.report(), 'Open tickets');
 });
+
+test('the poster lists the limits with one number', () => {
+  assert.deepEqual(screens.poster().split('\n'), [
+    'Answer these first',
+    '  A vip ticket: 1 h',
+    '  A customer who cannot log in: 4 h',
+  ]);
+});

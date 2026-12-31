@@ -1,4 +1,4 @@
-"""What the support team reads: a ticket's page and the report."""
+"""What the support team reads: a page, the report and the poster."""
 
 import time
 from contextlib import closing
@@ -36,4 +36,12 @@ def report() -> str:
     lines = ["Open tickets"]
     for row in teams:
         lines.append(f"  {row['team']}: {row['open']}, late {row['late']}")
+    return "\n".join(lines)
+
+
+def poster() -> str:
+    """For the wall: the tickets that wait a fixed time at most."""
+    lines = ["Answer these first"]
+    for row in rules.FIXED:
+        lines.append(f"  {row.text}: {row.most} h")
     return "\n".join(lines)
