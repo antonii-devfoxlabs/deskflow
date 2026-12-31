@@ -32,3 +32,8 @@ test('priority and plan set the hours to answer', () => {
     [1, 4, 12, 36],
   );
 });
+
+test('a vip ticket waits one hour on every plan', () => {
+  assert.equal(within('vip'), 1);
+  assert.equal(within('vip', 'business'), 1);
+});

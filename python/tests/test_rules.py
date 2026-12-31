@@ -31,3 +31,8 @@ def test_priority_and_plan_set_the_hours_to_answer() -> None:
         12,
         36,
     ]
+
+
+def test_a_vip_ticket_waits_one_hour_on_every_plan() -> None:
+    assert within("vip") == 1
+    assert within("vip", plan="business") == 1

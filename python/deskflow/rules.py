@@ -57,9 +57,15 @@ def business(facts: Facts) -> int | None:
     return usual(facts) // 2 if facts.plan == "business" else None
 
 
+def vip(facts: Facts) -> int | None:
+    """A vip ticket waits one hour, on every plan."""
+    return 1 if facts.priority == "vip" else None
+
+
 LIMITS: list[Limit] = [
     usual,
     business,
+    vip,
 ]
 
 

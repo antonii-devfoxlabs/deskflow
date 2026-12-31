@@ -57,10 +57,16 @@ function business(facts: Facts): number | null {
   return facts.plan === 'business' ? usual(facts) / 2 : null;
 }
 
+// A vip ticket waits one hour, on every plan.
+function vip({ priority }: Facts): number | null {
+  return priority === 'vip' ? 1 : null;
+}
+
 const LIMITS: Limit[] = [
   // One on each line, so a new limit only adds a line.
   usual,
   business,
+  vip,
 ];
 
 // How many hours the desk has to answer: the shortest limit.
