@@ -16,9 +16,9 @@ test('deliver hands the email to the provider', () => {
   assert.deepEqual(outbox, [
     {
       from: 'desk@example.com',
-      to: 'ada@example.com',
+      to: ['ada@example.com'],
       subject: 'Ticket 1',
-      body: 'Hello Ada',
+      text: 'Hello Ada',
     },
   ]);
 });

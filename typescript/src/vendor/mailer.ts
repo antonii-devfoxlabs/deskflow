@@ -1,10 +1,10 @@
-// The mail provider's SDK. No email leaves: see the outbox.
+// The mail provider's SDK, version 2. No email leaves: see the outbox.
 
 export type Email = {
   from: string;
-  to: string;
+  to: string[];
   subject: string;
-  body: string;
+  text: string;
 };
 
 // Every email the provider was handed, by any Mailer, oldest first.

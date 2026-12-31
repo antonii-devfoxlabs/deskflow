@@ -11,7 +11,7 @@ def deliver(message: Message) -> None:
     mailer = Mailer("deskflow")
     mailer.send(
         sender=DESK_EMAIL,
-        to=message.to,
+        to=[message.to],
         subject=message.subject,
-        body=message.body,
+        text=message.body,
     )

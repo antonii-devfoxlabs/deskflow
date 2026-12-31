@@ -86,16 +86,17 @@ A Node.js 24 older than 24.15 runs the desk too, and prints one
 
 ### What is where
 
-One file per person who asks for changes, with the same names in all
-three languages:
+One file per person who asks for changes, and one at the edge for the
+mail provider, with the same names in all three languages:
 
-| File      | What it holds                                     |
-| --------- | ------------------------------------------------- |
-| `desk`    | The steps: open, assign, answer, close            |
-| `rules`   | Which team, how fast, and where a ticket is       |
-| `emails`  | The words of every email                          |
-| `storage` | The database file and its tables                  |
-| `screens` | What the support team reads: page, report, poster |
+| File       | What it holds                                     |
+| ---------- | ------------------------------------------------- |
+| `desk`     | The steps: open, assign, answer, close            |
+| `rules`    | Which team, how fast, and where a ticket is       |
+| `emails`   | The words of every email                          |
+| `delivery` | Hands an email to the mail provider               |
+| `storage`  | The database file and its tables                  |
+| `screens`  | What the support team reads: page, report, poster |
 
 TypeScript has one more, `ticket`: the types the others share.
 

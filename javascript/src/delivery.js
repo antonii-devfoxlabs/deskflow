@@ -14,8 +14,8 @@ export function deliver(message) {
   const mailer = new Mailer('deskflow');
   mailer.send({
     from: DESK_EMAIL,
-    to: message.to,
+    to: [message.to],
     subject: message.subject,
-    body: message.body,
+    text: message.body,
   });
 }
