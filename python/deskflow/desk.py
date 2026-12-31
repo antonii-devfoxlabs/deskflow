@@ -4,7 +4,7 @@ import time
 from contextlib import closing
 from typing import Any
 
-from deskflow import emails, rules, storage
+from deskflow import delivery, emails, rules, storage
 
 AGENTS = {"Grace": "grace@example.com", "Omar": "omar@example.com"}
 
@@ -31,7 +31,7 @@ def submit(email: str, subject: str, category: str, priority: str) -> int:
             (customer["id"], subject, category, priority, team, opened, due),
         ).lastrowid
     assert number is not None
-    emails.opened(find(number))
+    delivery.deliver(emails.opened(find(number)))
     return number
 
 
@@ -59,7 +59,7 @@ def assign(number: int, agent: str) -> None:
             "UPDATE tickets SET assignee = ?, started = 1 WHERE id = ?",
             (agent, number),
         )
-    emails.assigned(ticket, to=AGENTS[agent])
+    delivery.deliver(emails.assigned(ticket, to=AGENTS[agent]))
 
 
 def reply(number: int, text: str) -> None:
@@ -71,7 +71,7 @@ def reply(number: int, text: str) -> None:
         database.execute(
             "UPDATE tickets SET waiting = 1 WHERE id = ?", (number,)
         )
-    emails.answered(ticket, text)
+    delivery.deliver(emails.answered(ticket, text))
 
 
 def close(number: int) -> None:
@@ -85,4 +85,4 @@ def close(number: int) -> None:
     if ticket["assignee"] is not None:
         recipients.append(AGENTS[ticket["assignee"]])
     for recipient in recipients:
-        emails.closed(ticket, to=recipient)
+        delivery.deliver(emails.closed(ticket, to=recipient))

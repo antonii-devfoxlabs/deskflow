@@ -1,5 +1,6 @@
 // The support desk: a ticket, from the first email to the last.
 
+import { deliver } from './delivery.js';
 import * as emails from './emails.js';
 import * as rules from './rules.js';
 import * as storage from './storage.js';
@@ -35,7 +36,7 @@ export function submit(email, subject, category, priority) {
     )
     .run(customer.id, subject, category, priority, team, opened, due);
   const number = Number(lastInsertRowid);
-  emails.opened(find(number));
+  deliver(emails.opened(find(number)));
   return number;
 }
 
@@ -65,7 +66,7 @@ export function assign(number, agent) {
   database
     .prepare('UPDATE tickets SET assignee = ?, started = 1 WHERE id = ?')
     .run(agent, number);
-  emails.assigned(ticket, address);
+  deliver(emails.assigned(ticket, address));
 }
 
 // Send the agent's answer; the desk now waits for the customer.
@@ -76,7 +77,7 @@ export function reply(number, text) {
   }
   using database = storage.connect();
   database.prepare('UPDATE tickets SET waiting = 1 WHERE id = ?').run(number);
-  emails.answered(ticket, text);
+  deliver(emails.answered(ticket, text));
 }
 
 // Close a ticket, and tell everyone who worked on it.
@@ -89,6 +90,6 @@ export function close(number) {
     recipients.push(AGENTS.get(ticket.assignee));
   }
   for (const recipient of recipients) {
-    emails.closed(ticket, recipient);
+    deliver(emails.closed(ticket, recipient));
   }
 }
