@@ -1,5 +1,6 @@
 """The desk's rules: which team, how fast, and where a ticket is."""
 
+from dataclasses import dataclass
 from typing import Any
 
 # Each team's categories, and the sub-categories under each of them.
@@ -29,17 +30,26 @@ def route(category: str, priority: str) -> str:
     return "General"
 
 
-def hours(priority: str, plan: str) -> int:
+@dataclass(frozen=True)
+class Facts:
+    """What a rule about the answer time may look at."""
+
+    category: str
+    priority: str
+    plan: str
+
+
+def hours(facts: Facts) -> int:
     """How many hours the desk has to answer."""
-    if priority == "urgent":
+    if facts.priority == "urgent":
         answer_in = 2
-    elif priority == "high":
+    elif facts.priority == "high":
         answer_in = 8
-    elif priority == "normal":
+    elif facts.priority == "normal":
         answer_in = 24
     else:
         answer_in = 72
-    if plan == "business":
+    if facts.plan == "business":
         answer_in //= 2
     return answer_in
 

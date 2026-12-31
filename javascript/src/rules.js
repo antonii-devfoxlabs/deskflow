@@ -32,8 +32,20 @@ export function route(category, priority) {
   return 'General';
 }
 
-// How many hours the desk has to answer.
-export function hours(priority, plan) {
+/**
+ * What a rule about the answer time may look at.
+ * @typedef {object} Facts
+ * @property {string} category
+ * @property {string} priority
+ * @property {string} plan
+ */
+
+/**
+ * How many hours the desk has to answer.
+ * @param {Facts} facts
+ * @returns {number}
+ */
+export function hours({ priority, plan }) {
   let answerIn;
   if (priority === 'urgent') {
     answerIn = 2;

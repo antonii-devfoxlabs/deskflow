@@ -23,7 +23,8 @@ def submit(email: str, subject: str, category: str, priority: str) -> int:
             raise DeskError(f"no customer has the address {email}")
         team = rules.route(category, priority)
         opened = int(time.time())
-        due = opened + rules.hours(priority, customer["plan"]) * 3_600
+        facts = rules.Facts(category, priority, customer["plan"])
+        due = opened + rules.hours(facts) * 3_600
         number = database.execute(
             "INSERT INTO tickets (customer, subject, category, priority,"
             " team, opened, due) VALUES (?, ?, ?, ?, ?, ?, ?)",

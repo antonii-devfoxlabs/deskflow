@@ -25,7 +25,8 @@ export function submit(email, subject, category, priority) {
   }
   const team = rules.route(category, priority);
   const opened = Math.floor(Date.now() / 1_000);
-  const due = opened + rules.hours(priority, customer.plan) * 3_600;
+  const facts = { category, priority, plan: customer.plan };
+  const due = opened + rules.hours(facts) * 3_600;
   const { lastInsertRowid } = database
     .prepare(
       `INSERT INTO tickets

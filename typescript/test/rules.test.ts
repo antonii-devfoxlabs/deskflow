@@ -5,6 +5,9 @@ import { test } from 'node:test';
 
 import * as rules from '../src/rules.ts';
 
+const within = (priority: string, plan = 'basic', category = 'refund') =>
+  rules.hours({ category, priority, plan });
+
 test('a category goes to its team', () => {
   assert.equal(rules.route('payments', 'normal'), 'Billing');
   assert.equal(rules.route('crash', 'normal'), 'Technical');
@@ -21,11 +24,11 @@ test('an urgent ticket goes to the team on call', () => {
 test('priority and plan set the hours to answer', () => {
   const priorities = ['urgent', 'high', 'normal', 'low'];
   assert.deepEqual(
-    priorities.map((name) => rules.hours(name, 'basic')),
+    priorities.map((name) => within(name)),
     [2, 8, 24, 72],
   );
   assert.deepEqual(
-    priorities.map((name) => rules.hours(name, 'business')),
+    priorities.map((name) => within(name, 'business')),
     [1, 4, 12, 36],
   );
 });
