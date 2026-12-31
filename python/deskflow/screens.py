@@ -2,6 +2,7 @@
 
 import time
 from contextlib import closing
+from typing import Any
 
 from deskflow import desk, rules, storage
 
@@ -25,17 +26,20 @@ def page(number: int) -> str:
 
 def report() -> str:
     """The support manager's list: open and late tickets, by team."""
-    now = int(time.time())
     with closing(storage.connect()) as database:
-        teams = database.execute(
-            "SELECT team, COUNT(*) AS open,"
-            " SUM(waiting = 0 AND due < ?) AS late"
-            " FROM tickets WHERE closed = 0 GROUP BY team ORDER BY team",
-            (now,),
+        rows = database.execute(
+            "SELECT * FROM tickets WHERE closed = 0"
         ).fetchall()
+    return summary([dict(row) for row in rows], now=int(time.time()))
+
+
+def summary(tickets: list[dict[str, Any]], now: int) -> str:
+    """The report's words, for these tickets at this moment."""
     lines = ["Open tickets"]
-    for row in teams:
-        lines.append(f"  {row['team']}: {row['open']}, late {row['late']}")
+    for team in sorted({ticket["team"] for ticket in tickets}):
+        mine = [ticket for ticket in tickets if ticket["team"] == team]
+        late = sum(rules.late(ticket, now) for ticket in mine)
+        lines.append(f"  {team}: {len(mine)}, late {late}")
     return "\n".join(lines)
 
 

@@ -3,6 +3,10 @@
 import * as desk from './desk.ts';
 import * as rules from './rules.ts';
 import * as storage from './storage.ts';
+import type { TicketRow } from './ticket.ts';
+
+// All that the report's words need from a ticket.
+type Listed = rules.Due & { team: string };
 
 // What an agent sees when they open a ticket.
 export function page(number: number): string {
@@ -21,18 +25,21 @@ export function page(number: number): string {
 
 // The support manager's list: open and late tickets, by team.
 export function report(): string {
-  const now = Math.floor(Date.now() / 1_000);
   using database = storage.connect();
-  const teams = database
-    .prepare(
-      `SELECT team, COUNT(*) AS open,
-        SUM(waiting = 0 AND due < ?) AS late
-        FROM tickets WHERE closed = 0 GROUP BY team ORDER BY team`,
-    )
-    .all(now) as { team: string; open: number; late: number }[];
+  const tickets = database
+    .prepare('SELECT * FROM tickets WHERE closed = 0')
+    .all() as TicketRow[];
+  return summary(tickets, Math.floor(Date.now() / 1_000));
+}
+
+// The report's words, for these tickets at this moment.
+export function summary(tickets: Listed[], now: number): string {
   const lines = ['Open tickets'];
-  for (const row of teams) {
-    lines.push(`  ${row.team}: ${row.open}, late ${row.late}`);
+  const teams = new Set(tickets.map((ticket) => ticket.team));
+  for (const team of [...teams].sort()) {
+    const mine = tickets.filter((ticket) => ticket.team === team);
+    const late = mine.filter((ticket) => rules.late(ticket, now)).length;
+    lines.push(`  ${team}: ${mine.length}, late ${late}`);
   }
   return lines.join('\n');
 }
