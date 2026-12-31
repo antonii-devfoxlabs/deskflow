@@ -1,0 +1,24 @@
+// One ticket through the whole desk: `npm start`.
+
+import * as desk from './desk.ts';
+import { outbox } from './vendor/mailer.ts';
+
+desk.reset();
+const ticket = desk.submit(
+  'ada@example.com',
+  'Refund for order 1042',
+  'refund',
+  'high',
+);
+desk.submit('ben@example.com', 'The app is slow', 'slow', 'normal');
+console.log(desk.page(ticket));
+
+desk.assign(ticket, 'Grace');
+console.log(`Grace takes it: ${desk.status(desk.find(ticket))}`);
+desk.reply(ticket, 'Your money is on its way.');
+console.log(`Grace answers: ${desk.status(desk.find(ticket))}`);
+desk.close(ticket);
+console.log(`Grace closes it: ${desk.status(desk.find(ticket))}`);
+
+console.log(desk.report());
+console.log(`Emails sent: ${outbox.length}`);

@@ -1,0 +1,27 @@
+"""One ticket through the whole desk: `python -m deskflow`."""
+
+from deskflow import desk
+from deskflow.vendor.mailer import outbox
+
+
+def main() -> None:
+    desk.reset()
+    ticket = desk.submit(
+        "ada@example.com", "Refund for order 1042", "refund", "high"
+    )
+    desk.submit("ben@example.com", "The app is slow", "slow", "normal")
+    print(desk.page(ticket))
+
+    desk.assign(ticket, "Grace")
+    print(f"Grace takes it: {desk.status(desk.find(ticket))}")
+    desk.reply(ticket, "Your money is on its way.")
+    print(f"Grace answers: {desk.status(desk.find(ticket))}")
+    desk.close(ticket)
+    print(f"Grace closes it: {desk.status(desk.find(ticket))}")
+
+    print(desk.report())
+    print(f"Emails sent: {len(outbox)}")
+
+
+if __name__ == "__main__":
+    main()
