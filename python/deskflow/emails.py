@@ -1,0 +1,46 @@
+"""The emails the desk sends, word for word."""
+
+from typing import Any
+
+from deskflow.vendor.mailer import Mailer
+
+DESK_EMAIL = "desk@example.com"
+
+
+def send(to: str, subject: str, body: str) -> None:
+    mailer = Mailer("deskflow")
+    mailer.send(sender=DESK_EMAIL, to=to, subject=subject, body=body)
+
+
+def opened(ticket: dict[str, Any]) -> None:
+    customer = ticket["customer"]
+    send(
+        to=customer["email"],
+        subject=f"Ticket {ticket['id']}: {ticket['subject']}",
+        body=f"Hello {customer['name']},"
+        f" the {ticket['team']} team has your ticket.",
+    )
+
+
+def assigned(ticket: dict[str, Any], to: str) -> None:
+    send(
+        to=to,
+        subject=f"Ticket {ticket['id']} is yours",
+        body=ticket["subject"],
+    )
+
+
+def answered(ticket: dict[str, Any], text: str) -> None:
+    send(
+        to=ticket["customer"]["email"],
+        subject=f"Ticket {ticket['id']}: {ticket['subject']}",
+        body=f"{text}\n\n{ticket['assignee']}",
+    )
+
+
+def closed(ticket: dict[str, Any], to: str) -> None:
+    send(
+        to=to,
+        subject=f"Ticket {ticket['id']} is closed",
+        body=ticket["subject"],
+    )

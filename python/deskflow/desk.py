@@ -6,10 +6,8 @@ import time
 from contextlib import closing
 from typing import Any
 
-from deskflow import rules
-from deskflow.vendor.mailer import Mailer
+from deskflow import emails, rules
 
-DESK_EMAIL = "desk@example.com"
 AGENTS = {"Grace": "grace@example.com", "Omar": "omar@example.com"}
 
 
@@ -73,13 +71,7 @@ def submit(email: str, subject: str, category: str, priority: str) -> int:
             (customer["id"], subject, category, priority, team, opened, due),
         ).lastrowid
     assert number is not None
-    mailer = Mailer("deskflow")
-    mailer.send(
-        sender=DESK_EMAIL,
-        to=email,
-        subject=f"Ticket {number}: {subject}",
-        body=f"Hello {customer['name']}, the {team} team has your ticket.",
-    )
+    emails.opened(find(number))
     return number
 
 
@@ -107,13 +99,7 @@ def assign(number: int, agent: str) -> None:
             "UPDATE tickets SET assignee = ?, started = 1 WHERE id = ?",
             (agent, number),
         )
-    mailer = Mailer("deskflow")
-    mailer.send(
-        sender=DESK_EMAIL,
-        to=AGENTS[agent],
-        subject=f"Ticket {number} is yours",
-        body=ticket["subject"],
-    )
+    emails.assigned(ticket, to=AGENTS[agent])
 
 
 def reply(number: int, text: str) -> None:
@@ -125,13 +111,7 @@ def reply(number: int, text: str) -> None:
         database.execute(
             "UPDATE tickets SET waiting = 1 WHERE id = ?", (number,)
         )
-    mailer = Mailer("deskflow")
-    mailer.send(
-        sender=DESK_EMAIL,
-        to=ticket["customer"]["email"],
-        subject=f"Ticket {number}: {ticket['subject']}",
-        body=f"{text}\n\n{ticket['assignee']}",
-    )
+    emails.answered(ticket, text)
 
 
 def close(number: int) -> None:
@@ -141,17 +121,11 @@ def close(number: int) -> None:
         database.execute(
             "UPDATE tickets SET closed = 1 WHERE id = ?", (number,)
         )
-    mailer = Mailer("deskflow")
     recipients = [ticket["customer"]["email"]]
     if ticket["assignee"] is not None:
         recipients.append(AGENTS[ticket["assignee"]])
     for recipient in recipients:
-        mailer.send(
-            sender=DESK_EMAIL,
-            to=recipient,
-            subject=f"Ticket {number} is closed",
-            body=ticket["subject"],
-        )
+        emails.closed(ticket, to=recipient)
 
 
 def page(number: int) -> str:

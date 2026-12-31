@@ -2,11 +2,10 @@
 
 import { DatabaseSync } from 'node:sqlite';
 
+import * as emails from './emails.ts';
 import * as rules from './rules.ts';
 import type { Customer, Ticket, TicketRow } from './ticket.ts';
-import { Mailer } from './vendor/mailer.ts';
 
-const DESK_EMAIL = 'desk@example.com';
 const AGENTS = new Map([
   ['Grace', 'grace@example.com'],
   ['Omar', 'omar@example.com'],
@@ -78,13 +77,7 @@ export function submit(
     )
     .run(customer.id, subject, category, priority, team, opened, due);
   const number = Number(lastInsertRowid);
-  const mailer = new Mailer('deskflow');
-  mailer.send({
-    from: DESK_EMAIL,
-    to: email,
-    subject: `Ticket ${number}: ${subject}`,
-    body: `Hello ${customer.name}, the ${team} team has your ticket.`,
-  });
+  emails.opened(find(number));
   return number;
 }
 
@@ -114,13 +107,7 @@ export function assign(number: number, agent: string): void {
   database
     .prepare('UPDATE tickets SET assignee = ?, started = 1 WHERE id = ?')
     .run(agent, number);
-  const mailer = new Mailer('deskflow');
-  mailer.send({
-    from: DESK_EMAIL,
-    to: address,
-    subject: `Ticket ${number} is yours`,
-    body: ticket.subject,
-  });
+  emails.assigned(ticket, address);
 }
 
 // Send the agent's answer; the desk now waits for the customer.
@@ -131,13 +118,7 @@ export function reply(number: number, text: string): void {
   }
   using database = connect();
   database.prepare('UPDATE tickets SET waiting = 1 WHERE id = ?').run(number);
-  const mailer = new Mailer('deskflow');
-  mailer.send({
-    from: DESK_EMAIL,
-    to: ticket.customer.email,
-    subject: `Ticket ${number}: ${ticket.subject}`,
-    body: `${text}\n\n${ticket.assignee}`,
-  });
+  emails.answered(ticket, text);
 }
 
 // Close a ticket, and tell everyone who worked on it.
@@ -145,18 +126,12 @@ export function close(number: number): void {
   const ticket = find(number);
   using database = connect();
   database.prepare('UPDATE tickets SET closed = 1 WHERE id = ?').run(number);
-  const mailer = new Mailer('deskflow');
   const recipients = [ticket.customer.email];
   if (ticket.assignee !== null) {
     recipients.push(AGENTS.get(ticket.assignee)!);
   }
   for (const recipient of recipients) {
-    mailer.send({
-      from: DESK_EMAIL,
-      to: recipient,
-      subject: `Ticket ${number} is closed`,
-      body: ticket.subject,
-    });
+    emails.closed(ticket, recipient);
   }
 }
 
