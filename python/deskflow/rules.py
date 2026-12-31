@@ -1,5 +1,6 @@
 """The desk's rules: which team, how fast, and where a ticket is."""
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
@@ -39,19 +40,33 @@ class Facts:
     plan: str
 
 
+# A limit answers the most hours a ticket may wait, or None when it has
+# nothing to say about this ticket.
+Limit = Callable[[Facts], int | None]
+
+HOURS = {"urgent": 2, "high": 8, "normal": 24}
+
+
+def usual(facts: Facts) -> int:
+    """Every ticket has a limit, by its priority: 72 hours if not listed."""
+    return HOURS.get(facts.priority, 72)
+
+
+def business(facts: Facts) -> int | None:
+    """On the business plan, a customer waits half as long."""
+    return usual(facts) // 2 if facts.plan == "business" else None
+
+
+LIMITS: list[Limit] = [
+    usual,
+    business,
+]
+
+
 def hours(facts: Facts) -> int:
-    """How many hours the desk has to answer."""
-    if facts.priority == "urgent":
-        answer_in = 2
-    elif facts.priority == "high":
-        answer_in = 8
-    elif facts.priority == "normal":
-        answer_in = 24
-    else:
-        answer_in = 72
-    if facts.plan == "business":
-        answer_in //= 2
-    return answer_in
+    """How many hours the desk has to answer: the shortest limit."""
+    answers = [limit(facts) for limit in LIMITS]
+    return min(answer for answer in answers if answer is not None)
 
 
 def status(ticket: dict[str, Any]) -> str:

@@ -37,22 +37,36 @@ export function route(category: string, priority: string): string {
 // What a rule about the answer time may look at.
 export type Facts = { category: string; priority: string; plan: string };
 
-// How many hours the desk has to answer.
-export function hours({ priority, plan }: Facts): number {
-  let answerIn: number;
-  if (priority === 'urgent') {
-    answerIn = 2;
-  } else if (priority === 'high') {
-    answerIn = 8;
-  } else if (priority === 'normal') {
-    answerIn = 24;
-  } else {
-    answerIn = 72;
-  }
-  if (plan === 'business') {
-    answerIn /= 2;
-  }
-  return answerIn;
+// A limit answers the most hours a ticket may wait, or null when it has
+// nothing to say about this ticket.
+type Limit = (facts: Facts) => number | null;
+
+const HOURS = new Map([
+  ['urgent', 2],
+  ['high', 8],
+  ['normal', 24],
+]);
+
+// Every ticket has a limit, by its priority: 72 hours if not listed.
+function usual({ priority }: Facts): number {
+  return HOURS.get(priority) ?? 72;
+}
+
+// On the business plan, a customer waits half as long.
+function business(facts: Facts): number | null {
+  return facts.plan === 'business' ? usual(facts) / 2 : null;
+}
+
+const LIMITS: Limit[] = [
+  // One on each line, so a new limit only adds a line.
+  usual,
+  business,
+];
+
+// How many hours the desk has to answer: the shortest limit.
+export function hours(facts: Facts): number {
+  const answers = LIMITS.map((limit) => limit(facts));
+  return Math.min(...answers.filter((answer) => answer !== null));
 }
 
 export function status(ticket: Ticket): string {

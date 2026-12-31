@@ -41,25 +41,44 @@ export function route(category, priority) {
  */
 
 /**
- * How many hours the desk has to answer.
+ * A limit answers the most hours a ticket may wait, or null when it has
+ * nothing to say about this ticket.
+ * @callback Limit
+ * @param {Facts} facts
+ * @returns {number | null}
+ */
+
+const HOURS = new Map([
+  ['urgent', 2],
+  ['high', 8],
+  ['normal', 24],
+]);
+
+// Every ticket has a limit, by its priority: 72 hours if not listed.
+function usual({ priority }) {
+  return HOURS.get(priority) ?? 72;
+}
+
+// On the business plan, a customer waits half as long.
+function business(facts) {
+  return facts.plan === 'business' ? usual(facts) / 2 : null;
+}
+
+/** @type {Limit[]} */
+const LIMITS = [
+  // One on each line, so a new limit only adds a line.
+  usual,
+  business,
+];
+
+/**
+ * How many hours the desk has to answer: the shortest limit.
  * @param {Facts} facts
  * @returns {number}
  */
-export function hours({ priority, plan }) {
-  let answerIn;
-  if (priority === 'urgent') {
-    answerIn = 2;
-  } else if (priority === 'high') {
-    answerIn = 8;
-  } else if (priority === 'normal') {
-    answerIn = 24;
-  } else {
-    answerIn = 72;
-  }
-  if (plan === 'business') {
-    answerIn /= 2;
-  }
-  return answerIn;
+export function hours(facts) {
+  const answers = LIMITS.map((limit) => limit(facts));
+  return Math.min(...answers.filter((answer) => answer !== null));
 }
 
 export function status(ticket) {
