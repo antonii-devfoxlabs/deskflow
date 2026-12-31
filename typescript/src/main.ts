@@ -2,6 +2,7 @@
 
 import { deliver } from './delivery.ts';
 import * as desk from './desk.ts';
+import * as morning from './morning.ts';
 import * as rules from './rules.ts';
 import * as screens from './screens.ts';
 import * as storage from './storage.ts';
@@ -20,6 +21,7 @@ console.log(screens.page(ticket));
 
 desk.assign(ticket, 'Grace', deliver);
 console.log(`Grace takes it: ${rules.status(desk.find(ticket))}`);
+morning.remind(deliver);
 desk.reply(ticket, 'Your money is on its way.', deliver);
 console.log(`Grace answers: ${rules.status(desk.find(ticket))}`);
 desk.close(ticket, deliver);

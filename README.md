@@ -86,14 +86,16 @@ A Node.js 24 older than 24.15 runs the desk too, and prints one
 
 ### What is where
 
-One file per person who asks for changes, and one at the edge for the
-mail provider, with the same names in all three languages:
+One file per person who asks for changes, one for the morning email,
+and one at the edge for the mail provider, with the same names in all
+three languages:
 
 | File       | What it holds                                     |
 | ---------- | ------------------------------------------------- |
 | `desk`     | The steps: open, assign, answer, close            |
 | `rules`    | Which team, how fast, and where a ticket is       |
 | `emails`   | The words of every email                          |
+| `morning`  | Every morning: each agent's open tickets          |
 | `delivery` | Hands an email to the mail provider               |
 | `storage`  | The database file and its tables                  |
 | `screens`  | What the support team reads: page, report, poster |
@@ -119,7 +121,7 @@ Open tickets
 Answer these first
   A vip ticket: 1 h
   A customer who cannot log in: 4 h
-Emails sent: 6
+Emails sent: 7
 ```
 
 The demo writes its tickets to `deskflow.db` in the folder you run it
