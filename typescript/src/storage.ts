@@ -2,8 +2,8 @@
 
 import { DatabaseSync } from 'node:sqlite';
 
-export function connect(): DatabaseSync {
-  return new DatabaseSync(process.env.DESKFLOW_DB ?? 'deskflow.db');
+export function connect(path: string): DatabaseSync {
+  return new DatabaseSync(path);
 }
 
 // Start again: two customers and no tickets.

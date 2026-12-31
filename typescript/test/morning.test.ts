@@ -15,8 +15,7 @@ const send = (message: Message) => sent.push(message);
 // The time at the desk in every test, in seconds since 1970.
 const NOW = 1_800_000_000;
 
-process.env.DESKFLOW_DB = ':memory:';
-const database = storage.connect();
+const database = storage.connect(':memory:');
 const desk = new Desk(database, send, () => NOW);
 
 beforeEach(() => {

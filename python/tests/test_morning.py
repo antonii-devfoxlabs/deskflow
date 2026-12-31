@@ -18,11 +18,8 @@ NOW = 1_800_000_000
 
 
 @pytest.fixture
-def database(
-    monkeypatch: pytest.MonkeyPatch,
-) -> Iterator[sqlite3.Connection]:
-    monkeypatch.setenv("DESKFLOW_DB", ":memory:")
-    with closing(storage.connect()) as database:
+def database() -> Iterator[sqlite3.Connection]:
+    with closing(storage.connect(":memory:")) as database:
         storage.reset(database)
         yield database
 

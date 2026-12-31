@@ -1,11 +1,9 @@
 """Where the tickets are kept: the file and its tables."""
 
-import os
 import sqlite3
 
 
-def connect() -> sqlite3.Connection:
-    path = os.environ.get("DESKFLOW_DB", "deskflow.db")
+def connect(path: str) -> sqlite3.Connection:
     database = sqlite3.connect(path, autocommit=True)
     database.row_factory = sqlite3.Row
     return database

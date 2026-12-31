@@ -13,7 +13,7 @@ function clock(): number {
   return Math.floor(Date.now() / 1_000);
 }
 
-using database = storage.connect();
+using database = storage.connect(process.env.DESKFLOW_DB ?? 'deskflow.db');
 storage.reset(database);
 const send = delivery.through(new Mailer('deskflow'));
 const desk = new Desk(database, send, clock);

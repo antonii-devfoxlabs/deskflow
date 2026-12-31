@@ -1,5 +1,6 @@
 """One ticket through the whole desk: `python -m deskflow`."""
 
+import os
 import time
 from contextlib import closing
 
@@ -14,7 +15,8 @@ def clock() -> int:
 
 
 def main() -> None:
-    with closing(storage.connect()) as database:
+    path = os.environ.get("DESKFLOW_DB", "deskflow.db")
+    with closing(storage.connect(path)) as database:
         storage.reset(database)
         send = delivery.through(Mailer("deskflow"))
         desk = Desk(database, send, clock)
