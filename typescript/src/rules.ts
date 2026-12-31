@@ -38,7 +38,7 @@ export function route(category: string, priority: string): string {
 export type Facts = { category: string; priority: string; plan: string };
 
 // A limit answers the most hours a ticket may wait, or null when it has
-// nothing to say about this ticket. It must answer for every ticket: it
+// nothing to say about this ticket. You can ask it about any ticket: it
 // never throws an error, never answers 0 or less, and changes nothing.
 type Limit = (facts: Facts) => number | null;
 

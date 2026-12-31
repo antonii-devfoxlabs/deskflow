@@ -42,7 +42,7 @@ export function route(category, priority) {
 
 /**
  * A limit answers the most hours a ticket may wait, or null when it has
- * nothing to say about this ticket. It must answer for every ticket: it
+ * nothing to say about this ticket. You can ask it about any ticket: it
  * never throws an error, never answers 0 or less, and changes nothing.
  * @callback Limit
  * @param {Facts} facts
