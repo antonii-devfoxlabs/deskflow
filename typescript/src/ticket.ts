@@ -1,5 +1,13 @@
 // The shapes of a ticket and of the customer who sent it.
 
+// What a customer asks for, before it is a ticket.
+export type Call = {
+  email: string;
+  subject: string;
+  category: string;
+  priority: string;
+};
+
 export type Customer = {
   id: number;
   name: string;

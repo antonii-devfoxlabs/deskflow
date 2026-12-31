@@ -1,8 +1,10 @@
 """The support desk: a ticket, from the first email to the last."""
 
+import sqlite3
 import time
 from collections.abc import Callable
 from contextlib import closing
+from dataclasses import dataclass
 from typing import Any
 
 from deskflow import emails, rules, storage
@@ -22,27 +24,52 @@ class DeskError(Exception):
     """The desk cannot do what it was asked."""
 
 
+@dataclass(frozen=True)
+class Call:
+    """What a customer asks for, before it is a ticket."""
+
+    email: str
+    subject: str
+    category: str
+    priority: str
+
+
 def submit(
     email: str, subject: str, category: str, priority: str, send: Send
 ) -> int:
     """Open a ticket for a customer, and return its number."""
+    call = Call(email, subject, category, priority)
     with closing(storage.connect()) as database:
-        customer = database.execute(
-            "SELECT * FROM customers WHERE email = ?", (email,)
-        ).fetchone()
-        if customer is None:
-            raise DeskError(f"no customer has the address {email}")
-        team = rules.route(category, priority)
-        opened = int(time.time())
-        facts = rules.Facts(category, priority, customer["plan"])
-        due = opened + rules.hours(facts) * 3_600
-        number = database.execute(
-            "INSERT INTO tickets (customer, subject, category, priority,"
-            " team, opened, due) VALUES (?, ?, ?, ?, ?, ?, ?)",
-            (customer["id"], subject, category, priority, team, opened, due),
-        ).lastrowid
-    assert number is not None
+        number = add(database, call)
     send(emails.opened(find(number)))
+    return number
+
+
+def add(database: sqlite3.Connection, call: Call) -> int:
+    """Save one new ticket, on the connection of the caller."""
+    customer = database.execute(
+        "SELECT * FROM customers WHERE email = ?", (call.email,)
+    ).fetchone()
+    if customer is None:
+        raise DeskError(f"no customer has the address {call.email}")
+    team = rules.route(call.category, call.priority)
+    opened = int(time.time())
+    facts = rules.Facts(call.category, call.priority, customer["plan"])
+    due = opened + rules.hours(facts) * 3_600
+    number = database.execute(
+        "INSERT INTO tickets (customer, subject, category, priority,"
+        " team, opened, due) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        (
+            customer["id"],
+            call.subject,
+            call.category,
+            call.priority,
+            team,
+            opened,
+            due,
+        ),
+    ).lastrowid
+    assert number is not None
     return number
 
 

@@ -1,9 +1,11 @@
 // The support desk: a ticket, from the first email to the last.
 
+import type { DatabaseSync } from 'node:sqlite';
+
 import * as emails from './emails.ts';
 import * as rules from './rules.ts';
 import * as storage from './storage.ts';
-import type { Customer, Ticket, TicketRow } from './ticket.ts';
+import type { Call, Customer, Ticket, TicketRow } from './ticket.ts';
 
 export const AGENTS = new Map([
   ['Grace', 'grace@example.com'],
@@ -29,6 +31,14 @@ export function submit(
   send: Send,
 ): number {
   using database = storage.connect();
+  const number = add(database, { email, subject, category, priority });
+  send(emails.opened(find(number)));
+  return number;
+}
+
+// Save one new ticket, on the connection of the caller.
+export function add(database: DatabaseSync, call: Call): number {
+  const { email, subject, category, priority } = call;
   const customer = database
     .prepare('SELECT * FROM customers WHERE email = ?')
     .get(email) as Customer | undefined;
@@ -46,9 +56,7 @@ export function submit(
         VALUES (?, ?, ?, ?, ?, ?, ?)`,
     )
     .run(customer.id, subject, category, priority, team, opened, due);
-  const number = Number(lastInsertRowid);
-  send(emails.opened(find(number)));
-  return number;
+  return Number(lastInsertRowid);
 }
 
 // A ticket, with the customer who sent it.

@@ -28,6 +28,14 @@ export class DeskError extends Error {
 // Open a ticket for a customer, and return its number.
 export function submit(email, subject, category, priority, send) {
   using database = storage.connect();
+  const number = add(database, { email, subject, category, priority });
+  send(emails.opened(find(number)));
+  return number;
+}
+
+// Save one new ticket, on the connection of the caller.
+export function add(database, call) {
+  const { email, subject, category, priority } = call;
   const customer = database
     .prepare('SELECT * FROM customers WHERE email = ?')
     .get(email);
@@ -45,9 +53,7 @@ export function submit(email, subject, category, priority, send) {
         VALUES (?, ?, ?, ?, ?, ?, ?)`,
     )
     .run(customer.id, subject, category, priority, team, opened, due);
-  const number = Number(lastInsertRowid);
-  send(emails.opened(find(number)));
-  return number;
+  return Number(lastInsertRowid);
 }
 
 // A ticket, with the customer who sent it.
