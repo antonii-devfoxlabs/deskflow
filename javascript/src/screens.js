@@ -2,11 +2,10 @@
 
 import * as desk from './desk.js';
 import * as rules from './rules.js';
-import * as storage from './storage.js';
 
 // What an agent sees when they open a ticket.
-export function page(database, number) {
-  const ticket = desk.find(database, number);
+export function page(tickets, number) {
+  const ticket = desk.find(tickets, number);
   const assignee = ticket.assignee;
   const answerIn = (ticket.due - ticket.opened) / 3_600;
   return [
@@ -20,8 +19,8 @@ export function page(database, number) {
 }
 
 // The support manager's list: open tickets by team, late and due soon.
-export function report(database, now) {
-  return summary(storage.active(database), now);
+export function report(tickets, now) {
+  return summary(tickets.active(), now);
 }
 
 // The report's words, for these tickets at this moment.

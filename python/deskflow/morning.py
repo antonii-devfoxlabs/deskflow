@@ -1,16 +1,14 @@
 """Every morning: one email to each agent, with their open tickets."""
 
-import sqlite3
-
-from deskflow import desk, emails, rules, storage
+from deskflow import desk, emails, rules
 
 
-def remind(database: sqlite3.Connection, send: desk.Send) -> list[str]:
+def remind(tickets: desk.TicketRepository, send: desk.Send) -> list[str]:
     """Send each agent their open tickets; return the refused addresses."""
     refused = []
-    tickets = storage.active(database)
+    active = tickets.active()
     for agent, address in desk.AGENTS.items():
-        mine = [ticket for ticket in tickets if ticket["assignee"] == agent]
+        mine = [ticket for ticket in active if ticket["assignee"] == agent]
         if mine:
             listed = [(ticket, rules.status(ticket)) for ticket in mine]
             try:

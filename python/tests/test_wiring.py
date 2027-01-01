@@ -19,7 +19,7 @@ def test_the_desk_and_the_morning_use_the_same_parts(tmp_path: Path) -> None:
             "ada@example.com", "Refund, please", "refund", "high"
         )
         app.desk.assign(number, "Grace")
-        morning.remind(database, app.send)
+        morning.remind(app.tickets, app.send)
     assert log.read_text(encoding="utf-8").splitlines() == [
         "ada@example.com: Ticket 1: Refund, please",
         "grace@example.com: Ticket 1 is yours",

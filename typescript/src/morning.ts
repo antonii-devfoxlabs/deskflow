@@ -1,19 +1,19 @@
 // Every morning: one email to each agent, with their open tickets.
 
-import type { DatabaseSync } from 'node:sqlite';
-
 import * as desk from './desk.ts';
 import * as emails from './emails.ts';
 import * as rules from './rules.ts';
-import * as storage from './storage.ts';
 import type { TicketRow } from './ticket.ts';
 
 // Send each agent their open tickets; return the refused addresses.
-export function remind(database: DatabaseSync, send: desk.Send): string[] {
+export function remind(
+  tickets: desk.TicketRepository,
+  send: desk.Send,
+): string[] {
   const refused: string[] = [];
-  const tickets = storage.active(database);
+  const active = tickets.active();
   for (const [agent, address] of desk.AGENTS) {
-    const mine = tickets.filter((ticket) => ticket.assignee === agent);
+    const mine = active.filter((ticket) => ticket.assignee === agent);
     if (mine.length > 0) {
       const listed: [TicketRow, string][] = mine.map((ticket) => [
         ticket,

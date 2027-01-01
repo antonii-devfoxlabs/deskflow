@@ -10,7 +10,7 @@ from deskflow.vendor.mailer import outbox
 
 def main() -> None:
     app = wiring.build(os.environ)
-    desk = app.desk
+    desk, tickets = app.desk, app.tickets
     with closing(app.database) as database:
         storage.reset(database)
         ticket = desk.submit(
@@ -19,17 +19,17 @@ def main() -> None:
         slow = desk.submit(
             "ben@example.com", "The app is slow", "slow", "normal"
         )
-        print(screens.page(database, ticket))
+        print(screens.page(tickets, ticket))
 
         desk.assign(ticket, "Grace")
-        print(f"Grace takes it: {rules.status(find(database, ticket))}")
+        print(f"Grace takes it: {rules.status(find(tickets, ticket))}")
         desk.assign(slow, "Omar")
         desk.reply(ticket, "Your money is on its way.")
-        print(f"Grace answers: {rules.status(find(database, ticket))}")
+        print(f"Grace answers: {rules.status(find(tickets, ticket))}")
         desk.close(ticket)
-        print(f"Grace closes it: {rules.status(find(database, ticket))}")
+        print(f"Grace closes it: {rules.status(find(tickets, ticket))}")
 
-        print(screens.report(database, now=app.clock()))
+        print(screens.report(tickets, now=app.clock()))
         print(screens.poster())
         print(f"Emails sent: {len(outbox)}")
 

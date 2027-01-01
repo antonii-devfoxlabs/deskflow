@@ -29,7 +29,7 @@ test('the desk and the morning use the same parts', (t) => {
     'high',
   );
   app.desk.assign(number, 'Grace');
-  morning.remind(database, app.send);
+  morning.remind(app.tickets, app.send);
   assert.deepEqual(readFileSync(log, 'utf8').trimEnd().split('\n'), [
     'ada@example.com: Ticket 1: Refund, please',
     'grace@example.com: Ticket 1 is yours',

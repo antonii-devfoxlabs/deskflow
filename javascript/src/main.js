@@ -8,7 +8,7 @@ import { outbox } from './vendor/mailer.js';
 import * as wiring from './wiring.js';
 
 const app = wiring.build(process.env);
-const desk = app.desk;
+const { desk, tickets } = app;
 using database = app.database;
 storage.reset(database);
 const ticket = desk.submit(
@@ -23,16 +23,16 @@ const slow = desk.submit(
   'slow',
   'normal',
 );
-console.log(screens.page(database, ticket));
+console.log(screens.page(tickets, ticket));
 
 desk.assign(ticket, 'Grace');
-console.log(`Grace takes it: ${rules.status(find(database, ticket))}`);
+console.log(`Grace takes it: ${rules.status(find(tickets, ticket))}`);
 desk.assign(slow, 'Omar');
 desk.reply(ticket, 'Your money is on its way.');
-console.log(`Grace answers: ${rules.status(find(database, ticket))}`);
+console.log(`Grace answers: ${rules.status(find(tickets, ticket))}`);
 desk.close(ticket);
-console.log(`Grace closes it: ${rules.status(find(database, ticket))}`);
+console.log(`Grace closes it: ${rules.status(find(tickets, ticket))}`);
 
-console.log(screens.report(database, app.clock()));
+console.log(screens.report(tickets, app.clock()));
 console.log(screens.poster());
 console.log(`Emails sent: ${outbox.length}`);

@@ -9,13 +9,15 @@ import * as storage from '../src/storage.js';
 import { FakeClock, FakeMail } from './fakes.js';
 
 const database = storage.connect(':memory:');
+const tickets = new storage.SqliteTickets(database);
+const customers = new storage.SqliteCustomers(database);
 let mail;
 let desk;
 
 beforeEach(() => {
   storage.reset(database);
   mail = new FakeMail();
-  desk = new Desk(database, mail.send, new FakeClock().read);
+  desk = new Desk(tickets, customers, mail.send, new FakeClock().read);
 });
 
 after(() => database.close());
@@ -30,7 +32,7 @@ test('an agent gets a list of their open tickets', () => {
   desk.assign(second, 'Grace');
   desk.reply(second, 'It is on its way.');
   mail.sent.length = 0;
-  morning.remind(database, mail.send);
+  morning.remind(tickets, mail.send);
   assert.deepEqual(mail.sent, [
     {
       to: 'grace@example.com',
@@ -50,7 +52,7 @@ test('an agent without open tickets gets no list', () => {
   desk.assign(number, 'Grace');
   desk.close(number);
   mail.sent.length = 0;
-  morning.remind(database, mail.send);
+  morning.remind(tickets, mail.send);
   assert.deepEqual(mail.sent, []);
 });
 
@@ -59,7 +61,7 @@ test('every agent of the desk gets a list', () => {
     desk.assign(refund(), agent);
   }
   mail.sent.length = 0;
-  morning.remind(database, mail.send);
+  morning.remind(tickets, mail.send);
   assert.deepEqual(
     mail.sent.map((email) => email.to),
     [...AGENTS.values()],
@@ -72,9 +74,7 @@ test('one refused email does not stop the others', () => {
   }
   mail.sent.length = 0;
   mail.refuse('grace@example.com');
-  assert.deepEqual(morning.remind(database, mail.send), [
-    'grace@example.com',
-  ]);
+  assert.deepEqual(morning.remind(tickets, mail.send), ['grace@example.com']);
   assert.deepEqual(
     mail.sent.map((email) => email.to),
     ['omar@example.com', 'mia@example.com'],
@@ -85,7 +85,7 @@ test('a list starts with the most urgent ticket', () => {
   const slow = desk.submit('ada@example.com', 'It is slow', 'slow', 'normal');
   desk.assign(slow, 'Grace');
   desk.assign(refund(), 'Grace');
-  morning.remind(database, mail.send);
+  morning.remind(tickets, mail.send);
   assert.deepEqual(mail.sent.at(-1).body.split('\n').slice(0, 2), [
     'Ticket 2: Refund, please, in progress',
     'Ticket 1: It is slow, in progress',
@@ -98,7 +98,7 @@ test('a removed ticket is in no list', () => {
   desk.assign(duplicate, 'Grace');
   desk.remove(duplicate);
   mail.sent.length = 0;
-  morning.remind(database, mail.send);
+  morning.remind(tickets, mail.send);
   const lists = mail.sent.map((email) => email.body).join('\n');
   assert.match(lists, /Ticket 1/);
   assert.doesNotMatch(lists, /Ticket 2/);

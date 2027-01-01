@@ -3,7 +3,6 @@
 import * as desk from './desk.js';
 import * as emails from './emails.js';
 import * as rules from './rules.js';
-import * as storage from './storage.js';
 
 /** @import { Send } from './desk.js' */
 
@@ -12,11 +11,11 @@ import * as storage from './storage.js';
  * @param {Send} send
  * @returns {string[]}
  */
-export function remind(database, send) {
+export function remind(tickets, send) {
   const refused = [];
-  const tickets = storage.active(database);
+  const active = tickets.active();
   for (const [agent, address] of desk.AGENTS) {
-    const mine = tickets.filter((ticket) => ticket.assignee === agent);
+    const mine = active.filter((ticket) => ticket.assignee === agent);
     if (mine.length > 0) {
       const listed = mine.map((ticket) => [ticket, rules.status(ticket)]);
       try {

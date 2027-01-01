@@ -6,7 +6,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 
 from deskflow import delivery, storage
-from deskflow.desk import Clock, Desk, Send
+from deskflow.desk import Clock, Desk, Send, TicketRepository
 from deskflow.vendor.mailer import Mailer
 
 
@@ -15,6 +15,7 @@ class App:
     """The parts of Deskflow, made and joined."""
 
     database: sqlite3.Connection
+    tickets: TicketRepository
     send: Send
     clock: Clock
     desk: Desk
@@ -26,13 +27,15 @@ def build(settings: Mapping[str, str], deliver: Send | None = None) -> App:
     A test passes its own deliver, so that no real email leaves.
     """
     database = storage.connect(settings.get("DESKFLOW_DB", "deskflow.db"))
+    tickets = storage.SqliteTickets(database)
+    customers = storage.SqliteCustomers(database)
     if deliver is None:
         deliver = delivery.through(Mailer("deskflow"))
     send = delivery.logged(
         deliver, settings.get("DESKFLOW_LOG", "emails.log")
     )
-    desk = Desk(database, send, clock)
-    return App(database, send, clock, desk)
+    desk = Desk(tickets, customers, send, clock)
+    return App(database, tickets, send, clock, desk)
 
 
 def clock() -> int:

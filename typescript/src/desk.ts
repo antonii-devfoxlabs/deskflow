@@ -1,10 +1,7 @@
 // The support desk: a ticket, from the first email to the last.
 
-import type { DatabaseSync } from 'node:sqlite';
-
 import * as emails from './emails.ts';
 import * as rules from './rules.ts';
-import * as storage from './storage.ts';
 import type {
   Call,
   Customer,
@@ -61,12 +58,19 @@ export class NotSent extends Error {
 
 // The steps of a ticket, with the parts that they share.
 export class Desk {
-  readonly #database: DatabaseSync;
+  readonly #tickets: TicketRepository;
+  readonly #customers: CustomerRepository;
   readonly #send: Send;
   readonly #clock: Clock;
 
-  constructor(database: DatabaseSync, send: Send, clock: Clock) {
-    this.#database = database;
+  constructor(
+    tickets: TicketRepository,
+    customers: CustomerRepository,
+    send: Send,
+    clock: Clock,
+  ) {
+    this.#tickets = tickets;
+    this.#customers = customers;
     this.#send = send;
     this.#clock = clock;
   }
@@ -78,27 +82,17 @@ export class Desk {
     category: string,
     priority: string,
   ): number {
-    const call = { email, subject, category, priority };
-    const number = add(this.#database, call, this.#clock());
-    this.#send(emails.opened(find(this.#database, number)));
-    return number;
+    const [number] = this.enter([{ email, subject, category, priority }]);
+    return number!;
   }
 
   // Open a ticket for every call on a list, or for none of them.
   enter(calls: Call[]): number[] {
     const now = this.#clock();
-    let numbers: number[];
-    this.#database.exec('BEGIN');
-    try {
-      numbers = calls.map((call) => add(this.#database, call, now));
-      this.#database.exec('COMMIT');
-    } catch (error) {
-      // The connection stays open, so the group has to be dropped.
-      this.#database.exec('ROLLBACK');
-      throw error;
-    }
+    const drafts = calls.map((call) => draft(this.#customers, call, now));
+    const numbers = this.#tickets.add(drafts);
     for (const number of numbers) {
-      this.#send(emails.opened(find(this.#database, number)));
+      this.#send(emails.opened(find(this.#tickets, number)));
     }
     return numbers;
   }
@@ -109,31 +103,25 @@ export class Desk {
     if (address === undefined) {
       throw new DeskError(`no agent is called ${agent}`);
     }
-    const ticket = find(this.#database, number);
-    this.#database
-      .prepare('UPDATE tickets SET assignee = ?, started = 1 WHERE id = ?')
-      .run(agent, number);
+    const ticket = find(this.#tickets, number);
+    this.#tickets.save({ ...ticket, assignee: agent, started: 1 });
     this.#send(emails.assigned(ticket, address));
   }
 
   // Send the agent's answer; the desk now waits for the customer.
   reply(number: number, text: string): void {
-    const ticket = find(this.#database, number);
+    const ticket = find(this.#tickets, number);
     if (ticket.assignee === null) {
       throw new DeskError(`nobody has ticket ${number} yet`);
     }
-    this.#database
-      .prepare('UPDATE tickets SET waiting = 1 WHERE id = ?')
-      .run(number);
+    this.#tickets.save({ ...ticket, waiting: 1 });
     this.#send(emails.answered(ticket, text));
   }
 
   // Close a ticket, and tell everyone who worked on it.
   close(number: number): void {
-    const ticket = find(this.#database, number);
-    this.#database
-      .prepare('UPDATE tickets SET closed = 1 WHERE id = ?')
-      .run(number);
+    const ticket = find(this.#tickets, number);
+    this.#tickets.save({ ...ticket, closed: 1 });
     const recipients = [ticket.customer.email];
     if (ticket.assignee !== null) {
       recipients.push(AGENTS.get(ticket.assignee)!);
@@ -145,8 +133,8 @@ export class Desk {
 
   // Remove a ticket that was opened by mistake; nobody is told.
   remove(number: number): void {
-    find(this.#database, number);
-    storage.remove(this.#database, number);
+    find(this.#tickets, number);
+    this.#tickets.remove(number);
   }
 }
 
@@ -177,31 +165,9 @@ export function draft(
   };
 }
 
-// Save one new ticket, opened now, on the connection of the caller.
-export function add(database: DatabaseSync, call: Call, now: number): number {
-  const { email, subject, category, priority } = call;
-  const customer = database
-    .prepare('SELECT * FROM customers WHERE email = ?')
-    .get(email) as Customer | undefined;
-  if (customer === undefined) {
-    throw new DeskError(`no customer has the address ${email}`);
-  }
-  const team = rules.route(category, priority);
-  const facts = { category, priority, plan: customer.plan };
-  const due = now + rules.hours(facts) * 3_600;
-  const { lastInsertRowid } = database
-    .prepare(
-      `INSERT INTO tickets
-        (customer, subject, category, priority, team, opened, due)
-        VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    )
-    .run(customer.id, subject, category, priority, team, now, due);
-  return Number(lastInsertRowid);
-}
-
 // A ticket, with the customer who sent it.
-export function find(database: DatabaseSync, number: number): Ticket {
-  const ticket = storage.get(database, number);
+export function find(tickets: TicketRepository, number: number): Ticket {
+  const ticket = tickets.get(number);
   if (ticket === undefined) {
     throw new DeskError(`there is no ticket ${number}`);
   }

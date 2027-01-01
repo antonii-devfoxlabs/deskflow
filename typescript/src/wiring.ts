@@ -3,13 +3,19 @@
 import type { DatabaseSync } from 'node:sqlite';
 
 import * as delivery from './delivery.ts';
-import { type Clock, Desk, type Send } from './desk.ts';
+import {
+  type Clock,
+  Desk,
+  type Send,
+  type TicketRepository,
+} from './desk.ts';
 import * as storage from './storage.ts';
 import { Mailer } from './vendor/mailer.ts';
 
 // The parts of Deskflow, made and joined.
 export type App = {
   database: DatabaseSync;
+  tickets: TicketRepository;
   send: Send;
   clock: Clock;
   desk: Desk;
@@ -24,12 +30,14 @@ export function build(
   deliver: Send = delivery.through(new Mailer('deskflow')),
 ): App {
   const database = storage.connect(settings.DESKFLOW_DB ?? 'deskflow.db');
+  const tickets = new storage.SqliteTickets(database);
+  const customers = new storage.SqliteCustomers(database);
   const send = delivery.logged(
     deliver,
     settings.DESKFLOW_LOG ?? 'emails.log',
   );
-  const desk = new Desk(database, send, clock);
-  return { database, send, clock, desk };
+  const desk = new Desk(tickets, customers, send, clock);
+  return { database, tickets, send, clock, desk };
 }
 
 // The real time, in seconds since 1970.

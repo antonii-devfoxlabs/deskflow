@@ -1,17 +1,14 @@
 // What the support team reads: a page, the report and the poster.
 
-import type { DatabaseSync } from 'node:sqlite';
-
 import * as desk from './desk.ts';
 import * as rules from './rules.ts';
-import * as storage from './storage.ts';
 
 // All that the report's words need from a ticket.
 type Listed = rules.Due & { team: string };
 
 // What an agent sees when they open a ticket.
-export function page(database: DatabaseSync, number: number): string {
-  const ticket = desk.find(database, number);
+export function page(tickets: desk.TicketRepository, number: number): string {
+  const ticket = desk.find(tickets, number);
   const assignee = ticket.assignee;
   const answerIn = (ticket.due - ticket.opened) / 3_600;
   return [
@@ -25,8 +22,8 @@ export function page(database: DatabaseSync, number: number): string {
 }
 
 // The support manager's list: open tickets by team, late and due soon.
-export function report(database: DatabaseSync, now: number): string {
-  return summary(storage.active(database), now);
+export function report(tickets: desk.TicketRepository, now: number): string {
+  return summary(tickets.active(), now);
 }
 
 // The report's words, for these tickets at this moment.
