@@ -47,3 +47,9 @@ export function find(name) {
 export function copy(template, email) {
   return { ...template, email };
 }
+
+// A template made from a ticket: what it asks, and nothing else.
+export function like(ticket) {
+  const { subject, category, priority } = ticket;
+  return { email: '', subject, category, priority };
+}

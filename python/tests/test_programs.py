@@ -55,3 +55,21 @@ def test_an_agent_opens_a_ticket_for_a_customer(tmp_path: Path) -> None:
     )
     assert "Ticket 3: I forgot my password" in page
     assert "within 4 h" in page
+
+
+def test_a_template_opens_a_ticket_for_every_address(tmp_path: Path) -> None:
+    run(tmp_path, "practice", "deskflow")
+    both = ["ben@example.com", "ada@example.com"]
+    pages = run(tmp_path, "practice", "deskflow.repeat", "password", *both)
+    assert "Ticket 3: I forgot my password\n  customer  Ben" in pages
+    assert "Ticket 4: I forgot my password\n  customer  Ada" in pages
+
+
+def test_a_closed_ticket_is_repeated_as_a_new_one(tmp_path: Path) -> None:
+    run(tmp_path, "practice", "deskflow")
+    page = run(
+        tmp_path, "practice", "deskflow.repeat", "1", "ben@example.com"
+    )
+    assert "Ticket 3: Refund for order 1042\n  customer  Ben" in page
+    assert "agent     nobody yet" in page
+    assert "status    open" in page

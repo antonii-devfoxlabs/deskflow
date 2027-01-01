@@ -65,3 +65,21 @@ test('an agent opens a ticket for a customer', (t) => {
   assert.match(page, /Ticket 3: I forgot my password/);
   assert.match(page, /within 4 h/);
 });
+
+test('a template opens a ticket for every address', (t) => {
+  const folder = emptyFolder(t);
+  run(folder, 'practice', 'main.ts');
+  const both = ['ben@example.com', 'ada@example.com'];
+  const pages = run(folder, 'practice', 'repeat.ts', 'password', ...both);
+  assert.match(pages, /Ticket 3: I forgot my password\n  customer  Ben/);
+  assert.match(pages, /Ticket 4: I forgot my password\n  customer  Ada/);
+});
+
+test('a closed ticket is repeated as a new one', (t) => {
+  const folder = emptyFolder(t);
+  run(folder, 'practice', 'main.ts');
+  const page = run(folder, 'practice', 'repeat.ts', '1', 'ben@example.com');
+  assert.match(page, /Ticket 3: Refund for order 1042\n  customer  Ben/);
+  assert.match(page, /agent     nobody yet/);
+  assert.match(page, /status    open/);
+});

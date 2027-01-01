@@ -30,13 +30,15 @@ cd deskflow
 
 ## Run it
 
-Each version has four programs and a test suite. The demo takes one
+Each version has five programs and a test suite. The demo takes one
 ticket through the desk and prints it. The daily program sends each
 agent their open tickets and prints the report. The answer program
 answers one ticket: give it the number of the ticket and your text.
 The new program opens a ticket for a customer who calls: give it the
-address, the subject, the category and the priority. All but the demo
-use the tickets that the demo left, so run the demo first.
+address, the subject, the category and the priority. The repeat program
+opens the same ticket for one customer or for many: give it the name of
+a template, or the number of a ticket, and then the addresses. All but
+the demo use the tickets that the demo left, so run the demo first.
 
 ### Python
 
@@ -48,6 +50,7 @@ uv run python -m deskflow
 uv run python -m deskflow.daily
 uv run python -m deskflow.answer 2 "Try it again now."
 uv run python -m deskflow.new ada@example.com "The app is slow" slow normal
+uv run python -m deskflow.repeat password ada@example.com ben@example.com
 uv run pytest
 ```
 
@@ -65,6 +68,7 @@ python -m deskflow
 python -m deskflow.daily
 python -m deskflow.answer 2 "Try it again now."
 python -m deskflow.new ada@example.com "The app is slow" slow normal
+python -m deskflow.repeat password ada@example.com ben@example.com
 pytest
 ```
 
@@ -79,6 +83,7 @@ npm start
 npm run daily
 node src/answer.js 2 "Try it again now."
 node src/new.js ada@example.com "The app is slow" slow normal
+node src/repeat.js password ada@example.com ben@example.com
 npm test
 ```
 
@@ -91,6 +96,7 @@ npm start
 npm run daily
 node src/answer.ts 2 "Try it again now."
 node src/new.ts ada@example.com "The app is slow" slow normal
+node src/repeat.ts password ada@example.com ben@example.com
 npm test
 ```
 
@@ -123,6 +129,7 @@ with the same names in all three languages:
 | `daily`     | The morning's program: the emails and the report  |
 | `answer`    | An agent's program: answers one ticket            |
 | `new`       | An agent's program: opens a ticket by hand        |
+| `repeat`    | An agent's program: one ticket for many           |
 
 TypeScript has one more, `ticket`: the types the others share.
 
@@ -156,6 +163,14 @@ Open tickets
   Technical: 1, late 0, soon 0
 Emails sent: 1
 ```
+
+### Templates
+
+The file `templates` holds three calls that are ready, all but the
+address of the customer: `password`, `crash` and `refund`. The repeat
+program makes a copy for every address, and the desk opens a ticket for
+each copy, or for none if one address is wrong. A new template is one
+more entry there.
 
 ### Where the files go
 
@@ -195,7 +210,7 @@ mode `practice`.
 
 The storage in memory has to answer as SQLite does. The `contract` tests
 ask both the same questions. Only they, the tests of `storage`, three
-tests of `wiring` and two of `programs` open a database. Mostly it is
+tests of `wiring` and four of `programs` open a database. Mostly it is
 `:memory:`, one without a file. Where a test uses a real file, the file is
 in a folder of its own.
 
