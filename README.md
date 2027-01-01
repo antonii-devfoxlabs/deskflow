@@ -152,6 +152,7 @@ with the same names in all three languages:
 | `delivery`   | Hands an email to the mail provider, and logs it  |
 | `storage`    | SQLite: its tables, the tickets and the customers |
 | `customer`   | Two stand-ins: a customer who waits, and a guard  |
+| `guard`      | A stand-in for any object, with a list of names   |
 | `templates`  | Calls that are ready, all but the address         |
 | `checklist`  | The steps for the agent, no step twice            |
 | `screens`    | What the support team reads: page, report, lists  |
