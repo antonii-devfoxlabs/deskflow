@@ -1,0 +1,46 @@
+// Who is at work, and who gets the tickets that nobody has.
+
+import assert from 'node:assert/strict';
+import { beforeEach, test } from 'node:test';
+
+import { Desk } from '../src/desk.js';
+import { FakeMail, MemoryCustomers, MemoryTickets } from '../src/memory.js';
+import { FakeClock } from './fakes.js';
+
+let tickets;
+let mail;
+let desk;
+
+beforeEach(() => {
+  tickets = new MemoryTickets();
+  mail = new FakeMail();
+  desk = new Desk(
+    tickets,
+    new MemoryCustomers(),
+    mail.send,
+    new FakeClock().read,
+  );
+});
+
+function refund() {
+  return desk.submit('ada@example.com', 'Refund, please', 'refund', 'high');
+}
+
+test('the agents get the tickets in turn', () => {
+  for (let i = 0; i < 4; i += 1) refund();
+  desk.assign(2, 'Mia');
+  assert.deepEqual(desk.distribute([]), [
+    [1, 'Grace'],
+    [3, 'Omar'],
+    [4, 'Mia'],
+  ]);
+});
+
+test('an agent who is away gets no new ticket', () => {
+  for (let i = 0; i < 3; i += 1) refund();
+  assert.deepEqual(desk.distribute(['Mia']), [
+    [1, 'Grace'],
+    [2, 'Omar'],
+    [3, 'Grace'],
+  ]);
+});

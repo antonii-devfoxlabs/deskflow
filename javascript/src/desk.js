@@ -113,6 +113,29 @@ export class Desk {
     this.#send(emails.assigned(ticket, address));
   }
 
+  // Give each ticket that nobody has to an agent who is at work.
+  distribute(away) {
+    const atWork = AGENTS;
+    for (const agent of away) {
+      if (!atWork.has(agent)) {
+        throw new DeskError(`no agent is called ${agent}`);
+      }
+      atWork.delete(agent);
+    }
+    const agents = [...atWork.keys()];
+    if (agents.length === 0) return [];
+    const active = this.#tickets.active();
+    const free = active.filter((ticket) => ticket.assignee === null);
+    const given = free.map((ticket, index) => [
+      ticket.id,
+      agents[index % agents.length],
+    ]);
+    for (const [number, agent] of given) {
+      this.assign(number, agent);
+    }
+    return given;
+  }
+
   // Send the agent's answer; the desk now waits for the customer.
   reply(number, text) {
     const ticket = find(this.#tickets, number);

@@ -2,6 +2,7 @@
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from itertools import cycle
 from typing import Any, Protocol
 
 from deskflow import emails, rules
@@ -118,6 +119,20 @@ class Desk:
         ticket = find(self._tickets, number)
         self._tickets.save({**ticket, "assignee": agent, "started": 1})
         self._send(emails.assigned(ticket, to=AGENTS[agent]))
+
+    def distribute(self, away: list[str]) -> list[tuple[int, str]]:
+        """Give each ticket that nobody has to an agent who is at work."""
+        at_work = AGENTS
+        for agent in away:
+            if agent not in at_work:
+                raise DeskError(f"no agent is called {agent}")
+            del at_work[agent]
+        active = self._tickets.active()
+        free = [row["id"] for row in active if row["assignee"] is None]
+        given = list(zip(free, cycle(at_work)))
+        for number, agent in given:
+            self.assign(number, agent)
+        return given
 
     def reply(self, number: int, text: str) -> None:
         """Send the agent's answer; the desk now waits for the customer."""

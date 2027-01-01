@@ -1,0 +1,47 @@
+"""Who is at work, and who gets the tickets that nobody has."""
+
+import pytest
+
+from deskflow.desk import Desk, TicketRepository
+from deskflow.memory import FakeMail, MemoryCustomers, MemoryTickets
+from fakes import FakeClock
+
+
+@pytest.fixture
+def tickets() -> TicketRepository:
+    return MemoryTickets()
+
+
+@pytest.fixture
+def mail() -> FakeMail:
+    return FakeMail()
+
+
+@pytest.fixture
+def desk(tickets: TicketRepository, mail: FakeMail) -> Desk:
+    return Desk(tickets, MemoryCustomers(), mail.send, FakeClock().read)
+
+
+def refund(desk: Desk) -> int:
+    return desk.submit("ada@example.com", "Refund, please", "refund", "high")
+
+
+def test_the_agents_get_the_tickets_in_turn(desk: Desk) -> None:
+    for _ in range(4):
+        refund(desk)
+    desk.assign(2, "Mia")
+    assert desk.distribute(away=[]) == [
+        (1, "Grace"),
+        (3, "Omar"),
+        (4, "Mia"),
+    ]
+
+
+def test_an_agent_who_is_away_gets_no_new_ticket(desk: Desk) -> None:
+    for _ in range(3):
+        refund(desk)
+    assert desk.distribute(away=["Mia"]) == [
+        (1, "Grace"),
+        (2, "Omar"),
+        (3, "Grace"),
+    ]

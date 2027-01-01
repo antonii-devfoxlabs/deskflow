@@ -1,4 +1,5 @@
-// Every morning, before the desk opens: `npm run daily`.
+// Every morning, before the desk opens: `npm run daily`. Name the
+// agents who are away: `node src/daily.ts Grace`.
 
 import * as morning from './morning.ts';
 import * as screens from './screens.ts';
@@ -7,6 +8,9 @@ import * as wiring from './wiring.ts';
 
 using factory = wiring.choose(process.env);
 const app = wiring.build(factory);
+for (const [number, agent] of app.desk.distribute(process.argv.slice(2))) {
+  console.log(`Ticket ${number}: ${agent}`);
+}
 for (const address of morning.remind(app.tickets, app.send)) {
   console.log(`Not sent: ${address}`);
 }
