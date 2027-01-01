@@ -20,3 +20,19 @@ def test_the_summary_counts_by_team() -> None:
         "  Billing: 2, late 1, soon 0",
         "  Technical: 1, late 0, soon 1",
     ]
+
+
+def test_an_agent_reads_every_category_under_its_team() -> None:
+    lines = screens.choices().splitlines()
+    start = lines.index("  Technical")
+    assert lines[:4] == [
+        "Categories",
+        "  Billing",
+        "    payments",
+        "      refund",
+    ]
+    assert lines[start + 4 : start + 7] == [
+        "    app",
+        "      crash",
+        "        startup",
+    ]

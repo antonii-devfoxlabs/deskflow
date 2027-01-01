@@ -1,4 +1,4 @@
-"""What the support team reads: a page, the report and the poster."""
+"""What the support team reads: a page, the report and two lists."""
 
 from collections.abc import Iterable
 from typing import Any
@@ -47,4 +47,18 @@ def poster() -> str:
     lines = ["Answer these first"]
     for row in rules.FIXED:
         lines.append(f"  {row.text}: {row.most} h")
+    return "\n".join(lines)
+
+
+def choices() -> str:
+    """For an agent: every category a ticket can have, under its team."""
+    lines = ["Categories"]
+    for team, categories in rules.TEAMS.items():
+        lines.append(f"  {team}")
+        for name, subcategories in categories.items():
+            lines.append(f"    {name}")
+            for subcategory, parts in subcategories.items():
+                lines.append(f"      {subcategory}")
+                for part in parts:
+                    lines.append(f"        {part}")
     return "\n".join(lines)

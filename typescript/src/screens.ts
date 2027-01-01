@@ -1,4 +1,4 @@
-// What the support team reads: a page, the report and the poster.
+// What the support team reads: a page, the report and two lists.
 
 import * as desk from './desk.ts';
 import * as rules from './rules.ts';
@@ -49,6 +49,24 @@ export function poster(): string {
   const lines = ['Answer these first'];
   for (const row of rules.FIXED) {
     lines.push(`  ${row.text}: ${row.most} h`);
+  }
+  return lines.join('\n');
+}
+
+// For an agent: every category a ticket can have, under its team.
+export function choices(): string {
+  const lines = ['Categories'];
+  for (const [team, categories] of Object.entries(rules.TEAMS)) {
+    lines.push(`  ${team}`);
+    for (const [name, subcategories] of Object.entries(categories)) {
+      lines.push(`    ${name}`);
+      for (const [subcategory, parts] of Object.entries(subcategories)) {
+        lines.push(`      ${subcategory}`);
+        for (const part of parts) {
+          lines.push(`        ${part}`);
+        }
+      }
+    }
   }
   return lines.join('\n');
 }

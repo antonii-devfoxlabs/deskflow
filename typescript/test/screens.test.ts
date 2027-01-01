@@ -24,3 +24,19 @@ test('the summary counts by team', () => {
     '  Technical: 1, late 0, soon 1',
   ]);
 });
+
+test('an agent reads every category under its team', () => {
+  const lines = screens.choices().split('\n');
+  const from = lines.indexOf('  Technical');
+  assert.deepEqual(lines.slice(0, 4), [
+    'Categories',
+    '  Billing',
+    '    payments',
+    '      refund',
+  ]);
+  assert.deepEqual(lines.slice(from + 4, from + 7), [
+    '    app',
+    '      crash',
+    '        startup',
+  ]);
+});

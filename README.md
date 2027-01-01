@@ -30,7 +30,7 @@ cd deskflow
 
 ## Run it
 
-Each version has five programs and a test suite. The demo takes one
+Each version has six programs and a test suite. The demo takes one
 ticket through the desk and prints it. The daily program gives the
 tickets that nobody has to the agents, sends each agent their open
 tickets and prints the report. Name the agents who are away, and they get
@@ -39,8 +39,9 @@ answers one ticket: give it the number of the ticket and your text.
 The new program opens a ticket for a customer who calls: give it the
 address, the subject, the category and the priority. The repeat program
 opens the same ticket for one customer or for many: give it the name of
-a template, or the number of a ticket, and then the addresses. All but
-the demo use the tickets that the demo left, so run the demo first.
+a template, or the number of a ticket, and then the addresses. These
+four use the tickets that the demo left, so run the demo first. The
+choices program prints every category that a new ticket can have.
 
 ### Python
 
@@ -52,6 +53,7 @@ uv run python -m deskflow
 uv run python -m deskflow.daily
 uv run python -m deskflow.daily Grace
 uv run python -m deskflow.answer 2 "Try it again now."
+uv run python -m deskflow.choices
 uv run python -m deskflow.new ada@example.com "The app is slow" slow normal
 uv run python -m deskflow.repeat password ada@example.com ben@example.com
 uv run pytest
@@ -71,6 +73,7 @@ python -m deskflow
 python -m deskflow.daily
 python -m deskflow.daily Grace
 python -m deskflow.answer 2 "Try it again now."
+python -m deskflow.choices
 python -m deskflow.new ada@example.com "The app is slow" slow normal
 python -m deskflow.repeat password ada@example.com ben@example.com
 pytest
@@ -87,6 +90,7 @@ npm start
 npm run daily
 node src/daily.js Grace
 node src/answer.js 2 "Try it again now."
+node src/choices.js
 node src/new.js ada@example.com "The app is slow" slow normal
 node src/repeat.js password ada@example.com ben@example.com
 npm test
@@ -101,6 +105,7 @@ npm start
 npm run daily
 node src/daily.ts Grace
 node src/answer.ts 2 "Try it again now."
+node src/choices.ts
 node src/new.ts ada@example.com "The app is slow" slow normal
 node src/repeat.ts password ada@example.com ben@example.com
 npm test
@@ -130,11 +135,12 @@ with the same names in all three languages:
 | `storage`   | SQLite: its tables, the tickets and the customers |
 | `templates` | Calls that are ready, all but the address         |
 | `checklist` | The steps for the agent, no step twice            |
-| `screens`   | What the support team reads: page, report, poster |
+| `screens`   | What the support team reads: page, report, lists  |
 | `memory`    | The same parts in memory: no file, no email       |
 | `wiring`    | One factory for each place, and how parts join    |
 | `daily`     | The morning's program: who does what today        |
 | `answer`    | An agent's program: answers one ticket            |
+| `choices`   | An agent's program: every category                |
 | `new`       | An agent's program: opens a ticket by hand        |
 | `repeat`    | An agent's program: one ticket for many           |
 

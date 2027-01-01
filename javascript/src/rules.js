@@ -1,14 +1,15 @@
 // The desk's rules: which team, how fast, and where a ticket is.
 
-// Each team's categories, and the sub-categories under each of them.
-const TEAMS = {
+// Each team's categories, the sub-categories under each of them, and the
+// parts of a sub-category. An empty list: it has no parts.
+export const TEAMS = {
   Billing: {
-    payments: ['refund', 'receipt'],
-    plans: ['upgrade', 'cancel'],
+    payments: { refund: [], receipt: [] },
+    plans: { upgrade: [], cancel: [] },
   },
   Technical: {
-    account: ['login', 'password'],
-    app: ['crash', 'slow'],
+    account: { login: [], password: [] },
+    app: { crash: ['startup', 'upload'], slow: [] },
   },
 };
 
@@ -22,9 +23,14 @@ export function route(category, priority) {
       if (category === name) {
         return team;
       }
-      for (const subcategory of subcategories) {
+      for (const [subcategory, parts] of Object.entries(subcategories)) {
         if (category === subcategory) {
           return team;
+        }
+        for (const part of parts) {
+          if (category === part) {
+            return team;
+          }
         }
       }
     }

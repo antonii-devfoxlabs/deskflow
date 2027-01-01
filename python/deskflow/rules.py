@@ -4,15 +4,16 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
-# Each team's categories, and the sub-categories under each of them.
-TEAMS = {
+# Each team's categories, the sub-categories under each of them, and the
+# parts of a sub-category. An empty list: it has no parts.
+TEAMS: dict[str, dict[str, dict[str, list[str]]]] = {
     "Billing": {
-        "payments": ["refund", "receipt"],
-        "plans": ["upgrade", "cancel"],
+        "payments": {"refund": [], "receipt": []},
+        "plans": {"upgrade": [], "cancel": []},
     },
     "Technical": {
-        "account": ["login", "password"],
-        "app": ["crash", "slow"],
+        "account": {"login": [], "password": []},
+        "app": {"crash": ["startup", "upload"], "slow": []},
     },
 }
 
@@ -25,9 +26,12 @@ def route(category: str, priority: str) -> str:
         for name, subcategories in categories.items():
             if category == name:
                 return team
-            for subcategory in subcategories:
+            for subcategory, parts in subcategories.items():
                 if category == subcategory:
                     return team
+                for part in parts:
+                    if category == part:
+                        return team
     return "General"
 
 
