@@ -9,6 +9,9 @@ import { Mailer } from './vendor/mailer.js';
 
 /** @import { CustomerRepository, Send, TicketRepository } from './desk.js' */
 
+// What a program may ask the tickets for, if it only shows something.
+const READS = ['get', 'active'];
+
 /**
  * Makes the parts that touch the world. They belong together, and all
  * of them see the same data.
@@ -27,9 +30,6 @@ import { Mailer } from './vendor/mailer.js';
  * calls.
  * @typedef {PartsFactory & Disposable & { reset: () => void }} ProgramFactory
  */
-
-// What a program may ask the tickets for, if it only shows something.
-const READS = ['get', 'active'];
 
 // Keeps the data in one SQLite file. Emails go out through the send
 // that it was given.

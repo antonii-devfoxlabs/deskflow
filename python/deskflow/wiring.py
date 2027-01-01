@@ -3,7 +3,7 @@
 import time
 from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Protocol, cast
+from typing import Protocol
 
 from deskflow import delivery, storage
 from deskflow.desk import (
@@ -95,7 +95,7 @@ def build(factory: PartsFactory) -> App:
 
 def reader(factory: PartsFactory) -> TicketRepository:
     """The tickets for a program that only shows something."""
-    return cast(TicketRepository, Guard(factory.tickets(), READS))
+    return Guard(factory.tickets(), READS)
 
 
 def choose(settings: Mapping[str, str]) -> ProgramFactory:
