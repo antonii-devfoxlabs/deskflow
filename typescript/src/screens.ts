@@ -3,21 +3,20 @@
 import * as categories from './categories.ts';
 import * as desk from './desk.ts';
 import * as rules from './rules.ts';
+import type { Ticket, TicketRow } from './ticket.ts';
 
 // All that the report's words need from a ticket.
 type Listed = rules.Due & { team: string };
 
 // What an agent sees when they open a ticket, and what to do.
 export function page(
-  tickets: desk.TicketRepository,
-  number: number,
+  ticket: Ticket | TicketRow,
   steps: Iterable<string> = [],
 ): string {
-  const ticket = desk.brief(tickets, number);
   const assignee = ticket.assignee;
   const answerIn = (ticket.due - ticket.opened) / 3_600;
   return [
-    `Ticket ${number}: ${ticket.subject}`,
+    `Ticket ${ticket.id}: ${ticket.subject}`,
     `  team      ${ticket.team}`,
     `  agent     ${assignee === null ? 'nobody yet' : assignee}`,
     `  answer    within ${answerIn} h`,
@@ -27,11 +26,8 @@ export function page(
 }
 
 // Who sent the ticket, for an agent who asks.
-export function contact(
-  tickets: desk.TicketRepository,
-  number: number,
-): string {
-  const { customer } = desk.find(tickets, number);
+export function contact(ticket: Ticket): string {
+  const { customer } = ticket;
   return `  customer  ${customer.name}, ${customer.email}`;
 }
 

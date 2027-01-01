@@ -7,15 +7,12 @@ from typing import Any
 from deskflow import categories, desk, rules
 
 
-def page(
-    tickets: desk.TicketRepository, number: int, steps: Iterable[str] = ()
-) -> str:
+def page(ticket: dict[str, Any], steps: Iterable[str] = ()) -> str:
     """What an agent sees when they open a ticket, and what to do."""
-    ticket = desk.brief(tickets, number)
     assignee = ticket["assignee"]
     answer_in = (ticket["due"] - ticket["opened"]) // 3_600
     lines = [
-        f"Ticket {number}: {ticket['subject']}",
+        f"Ticket {ticket['id']}: {ticket['subject']}",
         f"  team      {ticket['team']}",
         f"  agent     {'nobody yet' if assignee is None else assignee}",
         f"  answer    within {answer_in} h",
@@ -26,9 +23,9 @@ def page(
     return "\n".join(lines)
 
 
-def contact(tickets: desk.TicketRepository, number: int) -> str:
+def contact(ticket: dict[str, Any]) -> str:
     """Who sent the ticket, for an agent who asks."""
-    customer = desk.find(tickets, number)["customer"]
+    customer = ticket["customer"]
     return f"  customer  {customer['name']}, {customer['email']}"
 
 

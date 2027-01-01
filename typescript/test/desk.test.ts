@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 
 import { Checklist } from '../src/checklist.ts';
-import { Desk, find } from '../src/desk.ts';
+import { brief, Desk, find } from '../src/desk.ts';
+import * as emails from '../src/emails.ts';
 import { FakeMail, MemoryCustomers, MemoryTickets } from '../src/memory.ts';
 import * as rules from '../src/rules.ts';
 import * as screens from '../src/screens.ts';
@@ -46,7 +47,7 @@ test('an unknown address cannot open a ticket', () => {
 
 test('a missing ticket is refused', () => {
   assert.throws(() => find(tickets, 7), /no ticket 7/);
-  assert.throws(() => screens.page(tickets, 7), /no ticket 7/);
+  assert.throws(() => brief(tickets, 7), /no ticket 7/);
 });
 
 test('an assigned ticket is in progress', () => {
@@ -107,8 +108,20 @@ test('every email ends with the address', () => {
   }
 });
 
+test('an urgent email says who the customer is', () => {
+  const number = desk.submit(
+    'ada@example.com',
+    'It is down',
+    'crash',
+    'urgent',
+  );
+  const email = emails.assigned(find(tickets, number), 'grace@example.com');
+  assert.match(email.body, /^It is down\nCustomer: Ada, ada@example\.com\n/);
+});
+
 test('a page shows a ticket nobody has', () => {
-  assert.deepEqual(screens.page(tickets, refund(desk)).split('\n'), [
+  const ticket = brief(tickets, refund(desk));
+  assert.deepEqual(screens.page(ticket).split('\n'), [
     'Ticket 1: Refund, please',
     '  team      Billing',
     '  agent     nobody yet',
@@ -118,8 +131,8 @@ test('a page shows a ticket nobody has', () => {
 });
 
 test('the customer is shown to an agent who asks', () => {
-  const line = screens.contact(tickets, refund(desk));
-  assert.equal(line, '  customer  Ada, ada@example.com');
+  const ticket = find(tickets, refund(desk));
+  assert.equal(screens.contact(ticket), '  customer  Ada, ada@example.com');
 });
 
 test('the report counts the open tickets', () => {
@@ -228,7 +241,7 @@ test('a removed ticket is gone from the desk', () => {
   const duplicate = refund(desk);
   mail.sent.length = 0;
   desk.remove(duplicate);
-  assert.throws(() => screens.page(tickets, duplicate), {
+  assert.throws(() => find(tickets, duplicate), {
     message: 'there is no ticket 2',
   });
   assert.throws(() => desk.remove(duplicate), {

@@ -1,16 +1,14 @@
 // What the support team reads: pages, the report and three lists.
 
 import * as categories from './categories.js';
-import * as desk from './desk.js';
 import * as rules from './rules.js';
 
 // What an agent sees when they open a ticket, and what to do.
-export function page(tickets, number, steps = []) {
-  const ticket = desk.brief(tickets, number);
+export function page(ticket, steps = []) {
   const assignee = ticket.assignee;
   const answerIn = (ticket.due - ticket.opened) / 3_600;
   return [
-    `Ticket ${number}: ${ticket.subject}`,
+    `Ticket ${ticket.id}: ${ticket.subject}`,
     `  team      ${ticket.team}`,
     `  agent     ${assignee === null ? 'nobody yet' : assignee}`,
     `  answer    within ${answerIn} h`,
@@ -20,8 +18,8 @@ export function page(tickets, number, steps = []) {
 }
 
 // Who sent the ticket, for an agent who asks.
-export function contact(tickets, number) {
-  const { customer } = desk.find(tickets, number);
+export function contact(ticket) {
+  const { customer } = ticket;
   return `  customer  ${customer.name}, ${customer.email}`;
 }
 

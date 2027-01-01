@@ -10,6 +10,8 @@ import pytest
 
 from deskflow import desk, screens, storage
 from deskflow.checklist import Checklist
+from deskflow.memory import FakeMail
+from fakes import FakeClock
 
 
 @pytest.fixture
@@ -61,9 +63,23 @@ def test_a_page_asks_no_question_about_the_customer(
     [number] = tickets.add([draft])
     questions: list[str] = []
     database.set_trace_callback(questions.append)
-    screens.page(tickets, number)
+    screens.page(desk.brief(tickets, number))
     assert len(questions) == 1
     assert "FROM tickets" in questions[0]
+
+
+def test_taking_a_ticket_asks_no_question_about_the_customer(
+    tickets: desk.TicketRepository,
+    draft: dict[str, Any],
+    database: sqlite3.Connection,
+) -> None:
+    [number] = tickets.add([draft])
+    customers = storage.SqliteCustomers(database)
+    team = desk.Desk(tickets, customers, FakeMail().send, FakeClock().read)
+    questions: list[str] = []
+    database.set_trace_callback(questions.append)
+    team.assign(number, "Grace")
+    assert not [text for text in questions if "FROM customers" in text]
 
 
 def test_a_ticket_is_still_there_when_the_file_is_opened_again(

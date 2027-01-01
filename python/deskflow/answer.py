@@ -4,7 +4,7 @@ import os
 import sys
 from contextlib import closing
 
-from deskflow import screens, wiring
+from deskflow import desk, screens, wiring
 from deskflow.vendor.mailer import outbox
 
 
@@ -15,7 +15,7 @@ def main() -> None:
     with closing(wiring.choose(os.environ)) as factory:
         app = wiring.build(factory)
         app.desk.reply(number, text)
-        print(screens.page(app.tickets, number))
+        print(screens.page(desk.brief(app.tickets, number)))
         print(f"Emails sent: {len(outbox)}")
 
 

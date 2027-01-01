@@ -121,7 +121,10 @@ export class SqliteTickets implements TicketRepository {
     return Number(lastInsertRowid);
   }
 
-  save(ticket: Ticket): void {
+  save(ticket: Ticket | TicketRow): void {
+    const { customer } = ticket;
+    // In a brief ticket, the customer is the number already.
+    const id = typeof customer === 'number' ? customer : customer.id;
     this.#database
       .prepare(
         `UPDATE tickets SET
@@ -132,7 +135,7 @@ export class SqliteTickets implements TicketRepository {
           opened = :opened, due = :due
           WHERE id = :id`,
       )
-      .run({ ...ticket, customer: ticket.customer.id });
+      .run({ ...ticket, customer: id });
   }
 
   remove(number: number): void {

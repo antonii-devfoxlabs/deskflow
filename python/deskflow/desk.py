@@ -53,7 +53,7 @@ class TicketRepository(Protocol):
         """Add every new ticket or none, and return their numbers."""
 
     def save(self, ticket: dict[str, Any]) -> None:
-        """Keep a ticket that came from get, as it is now."""
+        """Keep a ticket that came from get or brief, as it is now."""
 
     def remove(self, number: int) -> None:
         """Hide a ticket from get, brief and active; it is not deleted.
@@ -124,7 +124,7 @@ class Desk:
         """Give a ticket to an agent, who starts work on it."""
         if agent not in AGENTS:
             raise DeskError(f"no agent is called {agent}")
-        ticket = find(self._tickets, number)
+        ticket = brief(self._tickets, number)
         self._tickets.save({**ticket, "assignee": agent, "started": 1})
         self._send(emails.assigned(ticket, to=AGENTS[agent]))
 

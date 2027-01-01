@@ -8,8 +8,10 @@ import { after, beforeEach, test, type TestContext } from 'node:test';
 
 import { Checklist } from '../src/checklist.ts';
 import * as desk from '../src/desk.ts';
+import { FakeMail } from '../src/memory.ts';
 import * as screens from '../src/screens.ts';
 import * as storage from '../src/storage.ts';
+import { FakeClock } from './fakes.ts';
 import type { NewTicket } from '../src/ticket.ts';
 
 const database = storage.connect(':memory:');
@@ -55,10 +57,20 @@ test('the database keeps a removed ticket', () => {
 test('a page asks no question about the customer', (t) => {
   const [number] = tickets.add([draft()]);
   const { mock } = t.mock.method(database, 'prepare');
-  screens.page(tickets, number!);
+  screens.page(desk.brief(tickets, number!));
   const questions = mock.calls.map((call) => call.arguments[0]);
   assert.equal(questions.length, 1);
   assert.match(questions[0]!, /FROM tickets/);
+});
+
+test('taking a ticket asks no question about the customer', (t) => {
+  const [number] = tickets.add([draft()]);
+  const send = new FakeMail().send;
+  const team = new desk.Desk(tickets, customers, send, new FakeClock().read);
+  const { mock } = t.mock.method(database, 'prepare');
+  team.assign(number!, 'Grace');
+  const questions = mock.calls.map((call) => call.arguments[0]);
+  assert.ok(!questions.some((text) => text.includes('FROM customers')));
 });
 
 test('a ticket is still there when the file is opened again', (t) => {

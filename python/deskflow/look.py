@@ -7,7 +7,7 @@ import os
 import sys
 from contextlib import closing
 
-from deskflow import screens, wiring
+from deskflow import desk, screens, wiring
 
 
 def main() -> None:
@@ -16,9 +16,12 @@ def main() -> None:
     number = int(sys.argv[1])
     with closing(wiring.choose(os.environ)) as factory:
         app = wiring.build(factory)
-        print(screens.page(app.tickets, number))
         if sys.argv[2:] == ["customer"]:
-            print(screens.contact(app.tickets, number))
+            ticket = desk.find(app.tickets, number)
+            print(screens.page(ticket))
+            print(screens.contact(ticket))
+        else:
+            print(screens.page(desk.brief(app.tickets, number)))
 
 
 if __name__ == "__main__":

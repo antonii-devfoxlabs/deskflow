@@ -116,6 +116,10 @@ class SqliteTickets:
         return number
 
     def save(self, ticket: dict[str, Any]) -> None:
+        customer = ticket["customer"]
+        # In a brief ticket, the customer is the number already.
+        if isinstance(customer, dict):
+            customer = customer["id"]
         self._database.execute(
             """
             UPDATE tickets SET
@@ -126,7 +130,7 @@ class SqliteTickets:
                 opened = :opened, due = :due
             WHERE id = :id
             """,
-            {**ticket, "customer": ticket["customer"]["id"]},
+            {**ticket, "customer": customer},
         )
 
     def remove(self, number: int) -> None:

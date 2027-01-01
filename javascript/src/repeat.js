@@ -24,6 +24,6 @@ for (const [index, call] of calls.entries()) {
   if (ticket.customer.plan === 'business') {
     call.steps.add('Call back in an hour');
   }
-  console.log(screens.page(app.tickets, ticket.id, call.steps));
+  console.log(screens.page(ticket, call.steps));
 }
 console.log(`Emails sent: ${outbox.length}`);

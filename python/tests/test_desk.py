@@ -2,9 +2,16 @@
 
 import pytest
 
-from deskflow import rules, screens
+from deskflow import emails, rules, screens
 from deskflow.checklist import Checklist
-from deskflow.desk import Call, Desk, DeskError, TicketRepository, find
+from deskflow.desk import (
+    Call,
+    Desk,
+    DeskError,
+    TicketRepository,
+    brief,
+    find,
+)
 from deskflow.memory import FakeMail, MemoryCustomers, MemoryTickets
 from fakes import FakeClock
 
@@ -55,7 +62,7 @@ def test_a_missing_ticket_is_refused(tickets: TicketRepository) -> None:
     with pytest.raises(DeskError, match="no ticket 7"):
         find(tickets, 7)
     with pytest.raises(DeskError, match="no ticket 7"):
-        screens.page(tickets, 7)
+        brief(tickets, 7)
 
 
 def test_an_assigned_ticket_is_in_progress(
@@ -116,10 +123,21 @@ def test_every_email_ends_with_the_address(
         assert email.body.endswith("\n\nDeskflow Ltd, 5 Mill Road, Leeds")
 
 
+def test_an_urgent_email_says_who_the_customer_is(
+    desk: Desk, tickets: TicketRepository
+) -> None:
+    number = desk.submit("ada@example.com", "It is down", "crash", "urgent")
+    email = emails.assigned(find(tickets, number), to="grace@example.com")
+    assert email.body.startswith(
+        "It is down\nCustomer: Ada, ada@example.com\n"
+    )
+
+
 def test_a_page_shows_a_ticket_nobody_has(
     desk: Desk, tickets: TicketRepository
 ) -> None:
-    assert screens.page(tickets, refund(desk)).splitlines() == [
+    ticket = brief(tickets, refund(desk))
+    assert screens.page(ticket).splitlines() == [
         "Ticket 1: Refund, please",
         "  team      Billing",
         "  agent     nobody yet",
@@ -131,8 +149,8 @@ def test_a_page_shows_a_ticket_nobody_has(
 def test_the_customer_is_shown_to_an_agent_who_asks(
     desk: Desk, tickets: TicketRepository
 ) -> None:
-    line = screens.contact(tickets, refund(desk))
-    assert line == "  customer  Ada, ada@example.com"
+    ticket = find(tickets, refund(desk))
+    assert screens.contact(ticket) == "  customer  Ada, ada@example.com"
 
 
 def test_the_report_counts_the_open_tickets(
@@ -249,7 +267,7 @@ def test_a_removed_ticket_is_gone_from_the_desk(
     mail.sent.clear()
     desk.remove(duplicate)
     with pytest.raises(DeskError, match="there is no ticket 2"):
-        screens.page(tickets, duplicate)
+        find(tickets, duplicate)
     with pytest.raises(DeskError, match="there is no ticket 2"):
         desk.remove(duplicate)
     assert (
