@@ -25,7 +25,9 @@ def tickets(database: sqlite3.Connection) -> desk.TicketRepository:
 
 @pytest.fixture
 def draft(database: sqlite3.Connection) -> dict[str, Any]:
-    call = desk.Call("ada@example.com", "Refund, please", "refund", "high")
+    call = desk.Call(
+        "ada@example.com", "Refund, please", "refund", "high", steps=[]
+    )
     return desk.draft(storage.SqliteCustomers(database), call, now=1_000)
 
 

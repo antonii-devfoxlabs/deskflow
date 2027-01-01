@@ -75,6 +75,7 @@ class Call:
     subject: str
     category: str
     priority: str
+    steps: list[str]
 
 
 class Desk:
@@ -96,7 +97,8 @@ class Desk:
         self, email: str, subject: str, category: str, priority: str
     ) -> int:
         """Open a ticket for a customer, and return its number."""
-        [number] = self.enter([Call(email, subject, category, priority)])
+        call = Call(email, subject, category, priority, steps=[])
+        [number] = self.enter([call])
         return number
 
     def enter(self, calls: list[Call]) -> list[int]:

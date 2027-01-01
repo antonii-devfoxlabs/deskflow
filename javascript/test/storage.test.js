@@ -23,6 +23,7 @@ function draft() {
     subject: 'Refund, please',
     category: 'refund',
     priority: 'high',
+    steps: [],
   };
   return desk.draft(customers, call, 1_000);
 }

@@ -27,6 +27,7 @@ function draft(priority = 'high') {
     subject: 'Refund, please',
     category: 'refund',
     priority,
+    steps: [],
   };
   return desk.draft(new MemoryCustomers(), call, 1_000);
 }

@@ -18,7 +18,12 @@ const template = /^\d+$/.test(source)
   ? templates.like(find(app.tickets, Number(source)))
   : templates.find(source);
 const calls = addresses.map((email) => templates.clone(template, email));
-for (const number of app.desk.enter(calls)) {
-  console.log(screens.page(app.tickets, number));
+const numbers = app.desk.enter(calls);
+for (const [index, call] of calls.entries()) {
+  const ticket = find(app.tickets, numbers[index]!);
+  if (ticket.customer.plan === 'business') {
+    call.steps.push('Call back in an hour');
+  }
+  console.log(screens.page(app.tickets, ticket.id, call.steps));
 }
 console.log(`Emails sent: ${outbox.length}`);

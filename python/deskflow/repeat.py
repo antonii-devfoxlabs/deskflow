@@ -24,8 +24,11 @@ def main() -> None:
         else:
             template = templates.find(source)
         calls = [templates.clone(template, address) for address in addresses]
-        for number in app.desk.enter(calls):
-            print(screens.page(app.tickets, number))
+        for number, call in zip(app.desk.enter(calls), calls, strict=True):
+            ticket = desk.find(app.tickets, number)
+            if ticket["customer"]["plan"] == "business":
+                call.steps.append("Call back in an hour")
+            print(screens.page(app.tickets, number, call.steps))
         print(f"Emails sent: {len(outbox)}")
 
 

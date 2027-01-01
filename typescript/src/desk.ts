@@ -84,7 +84,8 @@ export class Desk {
     category: string,
     priority: string,
   ): number {
-    const [number] = this.enter([{ email, subject, category, priority }]);
+    const call = { email, subject, category, priority, steps: [] };
+    const [number] = this.enter([call]);
     return number!;
   }
 

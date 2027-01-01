@@ -84,7 +84,8 @@ export class Desk {
 
   // Open a ticket for a customer, and return its number.
   submit(email, subject, category, priority) {
-    const [number] = this.enter([{ email, subject, category, priority }]);
+    const call = { email, subject, category, priority, steps: [] };
+    const [number] = this.enter([call]);
     return number;
   }
 

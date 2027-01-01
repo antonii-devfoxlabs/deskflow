@@ -1,25 +1,29 @@
 """What the support team reads: a page, the report and the poster."""
 
+from collections.abc import Iterable
 from typing import Any
 
 from deskflow import desk, rules
 
 
-def page(tickets: desk.TicketRepository, number: int) -> str:
-    """What an agent sees when they open a ticket."""
+def page(
+    tickets: desk.TicketRepository, number: int, steps: Iterable[str] = ()
+) -> str:
+    """What an agent sees when they open a ticket, and what to do."""
     ticket = desk.find(tickets, number)
     assignee = ticket["assignee"]
     answer_in = (ticket["due"] - ticket["opened"]) // 3_600
-    return "\n".join(
-        [
-            f"Ticket {number}: {ticket['subject']}",
-            f"  customer  {ticket['customer']['name']}",
-            f"  team      {ticket['team']}",
-            f"  agent     {'nobody yet' if assignee is None else assignee}",
-            f"  answer    within {answer_in} h",
-            f"  status    {rules.status(ticket)}",
-        ]
-    )
+    lines = [
+        f"Ticket {number}: {ticket['subject']}",
+        f"  customer  {ticket['customer']['name']}",
+        f"  team      {ticket['team']}",
+        f"  agent     {'nobody yet' if assignee is None else assignee}",
+        f"  answer    within {answer_in} h",
+        f"  status    {rules.status(ticket)}",
+    ]
+    for place, step in enumerate(steps, start=1):
+        lines.append(f"  step {place}    {step}")
+    return "\n".join(lines)
 
 
 def report(tickets: desk.TicketRepository, now: int) -> str:

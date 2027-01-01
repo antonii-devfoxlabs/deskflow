@@ -144,12 +144,14 @@ const weekend = [
     subject: 'The invoice is wrong',
     category: 'receipt',
     priority: 'normal',
+    steps: [],
   },
   {
     email: 'ben@example.com',
     subject: 'I cannot log in',
     category: 'login',
     priority: 'high',
+    steps: [],
   },
 ];
 
@@ -167,6 +169,7 @@ test('one wrong call on the list, and nothing is saved', () => {
     subject: 'The app is slow',
     category: 'slow',
     priority: 'normal',
+    steps: [],
   };
   assert.throws(() => desk.enter([...weekend, typo]), /bne@example\.com/);
   assert.equal(screens.report(tickets, clock.read()), 'Open tickets');

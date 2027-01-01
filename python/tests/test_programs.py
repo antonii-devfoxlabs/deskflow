@@ -73,3 +73,11 @@ def test_a_closed_ticket_is_repeated_as_a_new_one(tmp_path: Path) -> None:
     assert "Ticket 3: Refund for order 1042\n  customer  Ben" in page
     assert "agent     nobody yet" in page
     assert "status    open" in page
+
+
+def test_a_business_customer_gets_one_more_step(tmp_path: Path) -> None:
+    run(tmp_path, "practice", "deskflow")
+    both = ["ben@example.com", "ada@example.com"]
+    pages = run(tmp_path, "practice", "deskflow.repeat", "password", *both)
+    assert pages.count("Call back in an hour") == 1
+    assert "step 4    Call back in an hour\nEmails sent" in pages

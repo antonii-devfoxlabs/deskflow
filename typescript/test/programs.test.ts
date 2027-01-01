@@ -83,3 +83,12 @@ test('a closed ticket is repeated as a new one', (t) => {
   assert.match(page, /agent     nobody yet/);
   assert.match(page, /status    open/);
 });
+
+test('a business customer gets one more step', (t) => {
+  const folder = emptyFolder(t);
+  run(folder, 'practice', 'main.ts');
+  const both = ['ben@example.com', 'ada@example.com'];
+  const pages = run(folder, 'practice', 'repeat.ts', 'password', ...both);
+  assert.equal(pages.split('Call back in an hour').length, 2);
+  assert.match(pages, /step 4    Call back in an hour\nEmails sent/);
+});

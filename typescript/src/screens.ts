@@ -6,8 +6,12 @@ import * as rules from './rules.ts';
 // All that the report's words need from a ticket.
 type Listed = rules.Due & { team: string };
 
-// What an agent sees when they open a ticket.
-export function page(tickets: desk.TicketRepository, number: number): string {
+// What an agent sees when they open a ticket, and what to do.
+export function page(
+  tickets: desk.TicketRepository,
+  number: number,
+  steps: Iterable<string> = [],
+): string {
   const ticket = desk.find(tickets, number);
   const assignee = ticket.assignee;
   const answerIn = (ticket.due - ticket.opened) / 3_600;
@@ -18,6 +22,7 @@ export function page(tickets: desk.TicketRepository, number: number): string {
     `  agent     ${assignee === null ? 'nobody yet' : assignee}`,
     `  answer    within ${answerIn} h`,
     `  status    ${rules.status(ticket)}`,
+    ...[...steps].map((step, index) => `  step ${index + 1}    ${step}`),
   ].join('\n');
 }
 

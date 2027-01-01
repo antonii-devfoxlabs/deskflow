@@ -6,6 +6,7 @@ export type Call = {
   readonly subject: string;
   readonly category: string;
   readonly priority: string;
+  readonly steps: string[];
 };
 
 export type Customer = {

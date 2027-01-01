@@ -28,7 +28,9 @@ def tickets(
 
 
 def draft(priority: str = "high") -> dict[str, Any]:
-    call = desk.Call("ada@example.com", "Refund, please", "refund", priority)
+    call = desk.Call(
+        "ada@example.com", "Refund, please", "refund", priority, steps=[]
+    )
     return desk.draft(MemoryCustomers(), call, now=1_000)
 
 

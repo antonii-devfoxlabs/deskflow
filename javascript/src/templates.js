@@ -12,6 +12,7 @@ export const TEMPLATES = new Map([
       subject: 'I forgot my password',
       category: 'password',
       priority: 'normal',
+      steps: ['Ask for the name', 'Send the link', 'Wait for the answer'],
     }),
   ],
   [
@@ -21,6 +22,11 @@ export const TEMPLATES = new Map([
       subject: 'The app crashes',
       category: 'crash',
       priority: 'high',
+      steps: [
+        'Ask for the error',
+        'Tell the developers',
+        'Call back in an hour',
+      ],
     }),
   ],
   [
@@ -30,6 +36,7 @@ export const TEMPLATES = new Map([
       subject: 'I want my money back',
       category: 'refund',
       priority: 'normal',
+      steps: ['Ask for the order number', 'Send the money back'],
     }),
   ],
 ]);
@@ -51,5 +58,5 @@ export function clone(template, email) {
 // A template made from a ticket: what it asks for, nothing else.
 export function like(ticket) {
   const { subject, category, priority } = ticket;
-  return Object.freeze({ email: '', subject, category, priority });
+  return Object.freeze({ email: '', subject, category, priority, steps: [] });
 }
