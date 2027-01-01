@@ -1,9 +1,9 @@
 // One ticket through the whole desk: `npm start`.
 
+import * as delivery from './delivery.ts';
 import { find } from './desk.ts';
 import * as rules from './rules.ts';
 import * as screens from './screens.ts';
-import { outbox } from './vendor/mailer.ts';
 import * as wiring from './wiring.ts';
 
 using factory = wiring.choose(process.env);
@@ -34,4 +34,4 @@ console.log(`Grace closes it: ${rules.status(find(tickets, ticket))}`);
 
 console.log(screens.report(tickets, app.clock()));
 console.log(screens.poster());
-console.log(`Emails sent: ${outbox.length}`);
+console.log(delivery.sent());

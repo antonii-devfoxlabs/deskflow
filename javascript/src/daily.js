@@ -1,9 +1,9 @@
 // Every morning, before the desk opens: `npm run daily`. Name the
 // agents who are away: `node src/daily.js Grace`.
 
+import * as delivery from './delivery.js';
 import * as morning from './morning.js';
 import * as screens from './screens.js';
-import { outbox } from './vendor/mailer.js';
 import * as wiring from './wiring.js';
 
 using factory = wiring.choose(process.env);
@@ -15,4 +15,4 @@ for (const address of morning.remind(app.tickets, app.send)) {
   console.log(`Not sent: ${address}`);
 }
 console.log(screens.report(app.tickets, app.clock()));
-console.log(`Emails sent: ${outbox.length}`);
+console.log(delivery.sent());

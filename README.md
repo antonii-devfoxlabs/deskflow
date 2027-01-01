@@ -2,7 +2,7 @@
 
 A support desk: customers send tickets, each ticket goes to a team
 with a deadline, an agent answers it and closes it, and everyone it
-concerns gets an email. It is the project of **Design Patterns in
+concerns gets a message: by email, in a chat or by SMS. It is the project of **Design Patterns in
 Practice**, Level 2, on [devfoxlabs.com](https://www.devfoxlabs.com):
 every module of the level refactors it one pattern further.
 
@@ -17,9 +17,10 @@ one you chose in the course and work in its folder only:
 
 There is nothing to install beside the language and no account to
 make. Tickets are kept in SQLite, a database in a single file, which
-comes with Python and with Node.js. The one service the desk calls, a
-mail provider, is a small stand-in in each language's `vendor/`
-folder: it keeps every email in a list and sends nothing.
+comes with Python and with Node.js. The desk calls three services: a
+mail provider, a chat and an SMS provider. Each one is a small stand-in
+in each language's `vendor/` folder: it keeps everything in a list and
+sends nothing.
 
 ## Get it
 
@@ -137,8 +138,8 @@ A Node.js 24 older than 24.15 runs the desk too, and prints one
 
 ### What is where
 
-One file per person who asks for changes, one for the morning email,
-one at the edge for the mail provider, and one that joins them all,
+One file per person who asks for changes, one for the morning message,
+one at the edge for the providers, and one that joins them all,
 with the same names in all three languages:
 
 | File         | What it holds                                     |
@@ -147,16 +148,17 @@ with the same names in all three languages:
 | `rules`      | Which team, how fast, late or soon, the status    |
 | `categories` | Every team's categories, one inside another       |
 | `tree`       | The kinds of category, and what each one answers  |
-| `emails`     | The words of every email                          |
+| `messages`   | The words of every message, for every channel     |
+| `contacts`   | Which channel each person wants                   |
 | `morning`    | Every morning: each agent's open tickets          |
-| `delivery`   | Hands an email to the provider: a guard and a log |
+| `delivery`   | Hands a message to its provider: a guard, a log   |
 | `storage`    | SQLite: its tables, the tickets and the customers |
 | `customer`   | Two stand-ins: a customer who waits, and a guard  |
 | `guard`      | A stand-in for any object, with a list of names   |
 | `templates`  | Calls that are ready, all but the address         |
 | `checklist`  | The steps for the agent, no step twice            |
 | `screens`    | What the support team reads: page, report, lists  |
-| `memory`     | The same parts in memory: no file, no email       |
+| `memory`     | The same parts in memory: no file, no message     |
 | `wiring`     | One factory for each place, and how parts join    |
 | `daily`      | The morning's program: who does what today        |
 | `answer`     | An agent's program: answers one ticket            |
@@ -186,16 +188,16 @@ Open tickets
 Answer these first
   A vip ticket: 1 h
   A customer who cannot log in: 4 h
-Emails sent: 7
+Sent: email 3, chat 3, SMS 1
 ```
 
 Then the daily program prints this. It also names every address whose
-email the provider refused:
+message the provider refused:
 
 ```text
 Open tickets
   Technical: 1, late 0, soon 0
-Emails sent: 1
+Sent: email 1, chat 0, SMS 0
 ```
 
 ### Templates
@@ -247,22 +249,27 @@ a guard, from the file `guard`. Its list is short: `get` and `active`. Any
 other name stops the program with an error, and so does a new method that
 nobody thought of. The guard works in front of any object.
 
-### Addresses that get no email
+### Channels
 
-Sometimes an address must get no email for a while, because somebody
+Ada reads the desk in the chat, and Ben on his phone. Everyone else gets
+an email. The list is in the file `contacts`.
+
+### Addresses that get no message
+
+Sometimes an address must get no message for a while, because somebody
 else may read the mailbox. Put it into the setting `DESKFLOW_STOPPED`. For
 more than one address, put a space between them.
 
 Two functions in `delivery` stand in front of the send, and each has one
 job. `guarded` refuses a stopped address with the error `NotSent`.
-`logged` writes one line for every email, and adds `(not sent)` if it was
+`logged` writes one line for every message, and adds `(not sent)` if it was
 refused. `wiring` joins them, with the log on the outside. So the log
 also sees what the guard refuses. You can take the log out, and the guard
 still works.
 
 A wrong letter in the setting stops nobody. So check the daily program:
 it prints `Not sent` and the address if this agent has open tickets. The
-desk saves before it writes an email. If you give a ticket to an agent
+desk saves before it sends a message. If you give a ticket to an agent
 with a stopped address, the ticket is theirs, and then the program stops
 with the error. So name this agent when you start the daily program. Then
 they get no new ticket.
@@ -270,7 +277,7 @@ they get no new ticket.
 ### Where the files go
 
 The programs keep the tickets in `deskflow.db`, and write a line to
-`emails.log` for every email. Both files are in the
+`messages.log` for every message. Both files are in the
 folder you run the programs from. The demo starts the tickets again
 on every run. The log only grows; delete it when you like.
 
@@ -280,11 +287,11 @@ when a program opens it. Its tickets stay.
 There are two settings. `DESKFLOW_STOPPED` is described above.
 `DESKFLOW_MODE` says where the program runs:
 
-| `DESKFLOW_MODE` | For           | Tickets       | Emails                  |
-| --------------- | ------------- | ------------- | ----------------------- |
-| `real`          | The real desk | `deskflow.db` | Leave, and `emails.log` |
-| `practice`      | Your laptop   | `practice.db` | Only to `practice.log`  |
-| `test`          | The tests     | In memory     | Only in memory          |
+| `DESKFLOW_MODE` | For           | Tickets       | Messages                  |
+| --------------- | ------------- | ------------- | ------------------------- |
+| `real`          | The real desk | `deskflow.db` | Leave, and `messages.log` |
+| `practice`      | Your laptop   | `practice.db` | Only to `practice.log`    |
+| `test`          | The tests     | In memory     | Only in memory            |
 
 Without this setting, the mode is `real`. Any other word is an error. In
 the mode `test`, the tickets are gone when the program ends. So the daily
@@ -292,10 +299,10 @@ program finds nothing there, and the answer program stops with an error.
 
 `wiring` is the only file that reads the settings. It makes one factory
 from them, and the factory brings every part that touches the world: the
-tickets, the customers and the way out for the emails. So nobody can join
-the real tickets with the emails of a practice.
+tickets, the customers and the way out for the messages. So nobody can join
+the real tickets with the messages of a practice.
 
-The tests bring parts of their own. The file `memory` holds emails that
+The tests bring parts of their own. The file `memory` holds messages that
 are only kept in a list and a storage in memory, and a factory that makes
 them as one family. So the tests of the desk need no database. The clock
 that a test can move on is in `fakes`, beside the tests.

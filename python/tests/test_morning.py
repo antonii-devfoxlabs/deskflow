@@ -1,10 +1,9 @@
-"""The morning email, tested without a database."""
+"""The morning message, tested without a database."""
 
 import pytest
 
 from deskflow import morning
 from deskflow.desk import AGENTS, Desk, TicketRepository
-from deskflow.emails import Message
 from deskflow.memory import FakeMail, MemoryCustomers, MemoryTickets
 from fakes import FakeClock
 
@@ -37,15 +36,14 @@ def test_an_agent_gets_a_list_of_their_open_tickets(
     desk.reply(second, "It is on its way.")
     mail.sent.clear()
     morning.remind(tickets, mail.send)
-    assert mail.sent == [
-        Message(
-            "grace@example.com",
-            "Your open tickets",
-            "Ticket 1: Refund, please, in progress\n"
-            "Ticket 2: Refund, please, waiting for the customer\n\n"
-            "Deskflow Ltd, 5 Mill Road, Leeds",
-        )
-    ]
+    [message] = mail.sent
+    assert message.to == "grace@example.com"
+    assert message.subject == "Your open tickets"
+    assert message.body == (
+        "Ticket 1: Refund, please, in progress\n"
+        "Ticket 2: Refund, please, waiting for the customer\n\n"
+        "Deskflow Ltd, 5 Mill Road, Leeds"
+    )
 
 
 def test_an_agent_without_open_tickets_gets_no_list(
@@ -66,10 +64,10 @@ def test_every_agent_of_the_desk_gets_a_list(
         desk.assign(refund(desk), agent)
     mail.sent.clear()
     morning.remind(tickets, mail.send)
-    assert [email.to for email in mail.sent] == list(AGENTS.values())
+    assert [message.to for message in mail.sent] == list(AGENTS.values())
 
 
-def test_one_refused_email_does_not_stop_the_others(
+def test_one_refused_message_does_not_stop_the_others(
     desk: Desk, tickets: TicketRepository, mail: FakeMail
 ) -> None:
     for agent in AGENTS:
@@ -77,7 +75,7 @@ def test_one_refused_email_does_not_stop_the_others(
     mail.sent.clear()
     mail.refuse("grace@example.com")
     assert morning.remind(tickets, mail.send) == ["grace@example.com"]
-    assert [email.to for email in mail.sent] == [
+    assert [message.to for message in mail.sent] == [
         "omar@example.com",
         "mia@example.com",
     ]
@@ -105,6 +103,6 @@ def test_a_removed_ticket_is_in_no_list(
     desk.remove(duplicate)
     mail.sent.clear()
     morning.remind(tickets, mail.send)
-    lists = "\n".join(email.body for email in mail.sent)
+    lists = "\n".join(message.body for message in mail.sent)
     assert "Ticket 1" in lists
     assert "Ticket 2" not in lists

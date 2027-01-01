@@ -116,7 +116,7 @@ const steps = {
 };
 
 for (const [name, step] of Object.entries(steps)) {
-  test(`${name}: nothing is saved without its email`, (t) => {
+  test(`${name}: nothing is saved without its message`, (t) => {
     const urgent = { ...draft(), priority: 'urgent', assignee: 'Grace' };
     const [number] = tickets.add([urgent]);
     const send = new FakeMail().send;

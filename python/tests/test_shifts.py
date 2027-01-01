@@ -55,7 +55,7 @@ def test_an_agent_who_is_away_still_gets_the_morning_list(
     desk.distribute(away=["Omar"])
     mail.sent.clear()
     morning.remind(tickets, mail.send)
-    assert [email.to for email in mail.sent] == ["omar@example.com"]
+    assert [message.to for message in mail.sent] == ["omar@example.com"]
 
 
 def test_if_nobody_is_at_work_the_tickets_wait(desk: Desk) -> None:

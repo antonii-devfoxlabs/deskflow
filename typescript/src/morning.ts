@@ -1,7 +1,7 @@
-// Every morning: one email to each agent, with their open tickets.
+// Every morning: one message to each agent, with their open tickets.
 
 import * as desk from './desk.ts';
-import * as emails from './emails.ts';
+import * as messages from './messages.ts';
 import * as rules from './rules.ts';
 import type { TicketRow } from './ticket.ts';
 
@@ -20,7 +20,7 @@ export function remind(
         rules.status(ticket),
       ]);
       try {
-        send(emails.reminded(listed, address));
+        send(messages.reminded(listed, address));
       } catch (error) {
         if (!(error instanceof desk.NotSent)) throw error;
         refused.push(address);

@@ -8,8 +8,7 @@ import os
 import sys
 from contextlib import closing
 
-from deskflow import desk, screens, templates, wiring
-from deskflow.vendor.mailer import outbox
+from deskflow import delivery, desk, screens, templates, wiring
 
 
 def main() -> None:
@@ -29,7 +28,7 @@ def main() -> None:
             if ticket["customer"]["plan"] == "business":
                 call.steps.add("Call back in an hour")
             print(screens.page(ticket, call.steps))
-        print(f"Emails sent: {len(outbox)}")
+        print(delivery.sent())
 
 
 if __name__ == "__main__":

@@ -6,9 +6,9 @@ from pathlib import Path
 import pytest
 
 from deskflow import delivery, desk, morning, wiring
-from deskflow.emails import Message
 from deskflow.guard import NotOpen
 from deskflow.memory import MemoryFactory
+from deskflow.messages import Message
 from deskflow.vendor.mailer import outbox
 
 
@@ -20,14 +20,14 @@ def test_the_desk_and_the_morning_use_the_same_parts() -> None:
     )
     app.desk.assign(number, "Grace")
     morning.remind(app.tickets, app.send)
-    assert [(email.to, email.subject) for email in factory.mail.sent] == [
-        ("ada@example.com", "Ticket 1: Refund, please"),
+    assert [(each.to, each.subject) for each in factory.mail.sent] == [
+        ("@ada", "Ticket 1: Refund, please"),
         ("grace@example.com", "Ticket 1 is yours"),
         ("grace@example.com", "Your open tickets"),
     ]
 
 
-def test_a_closed_ticket_is_in_no_morning_email() -> None:
+def test_a_closed_ticket_is_in_no_morning_message() -> None:
     factory = MemoryFactory()
     app = wiring.build(factory)
     number = app.desk.submit(
@@ -53,7 +53,7 @@ def test_a_practice_touches_nothing_of_the_real_desk(
     files = sorted(file.name for file in tmp_path.iterdir())
     assert files == ["practice.db", "practice.log"]
     log = Path("practice.log").read_text(encoding="utf-8")
-    assert log == "ada@example.com: Ticket 1: Refund, please\n"
+    assert log == "@ada: Ticket 1: Refund, please\n"
 
 
 @pytest.mark.parametrize("mode", ["real", "practice"])
@@ -82,7 +82,7 @@ def test_an_old_setting_moves_no_file(
         app = wiring.build(factory)
         app.desk.submit("ada@example.com", "Refund, please", "refund", "high")
     files = sorted(file.name for file in tmp_path.iterdir())
-    assert files == ["deskflow.db", "emails.log"]
+    assert files == ["deskflow.db", "messages.log"]
 
 
 def test_reset_empties_a_desk_that_is_already_built() -> None:

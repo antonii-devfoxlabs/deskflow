@@ -10,6 +10,7 @@ import * as delivery from '../src/delivery.ts';
 import { find, NotSent } from '../src/desk.ts';
 import { NotOpen } from '../src/guard.ts';
 import { MemoryFactory } from '../src/memory.ts';
+import { Message } from '../src/messages.ts';
 import * as morning from '../src/morning.ts';
 import { outbox } from '../src/vendor/mailer.ts';
 import * as wiring from '../src/wiring.ts';
@@ -26,16 +27,16 @@ test('the desk and the morning use the same parts', () => {
   app.desk.assign(number, 'Grace');
   morning.remind(app.tickets, app.send);
   assert.deepEqual(
-    factory.mail.sent.map((email) => [email.to, email.subject]),
+    factory.mail.sent.map((each) => [each.to, each.subject]),
     [
-      ['ada@example.com', 'Ticket 1: Refund, please'],
+      ['@ada', 'Ticket 1: Refund, please'],
       ['grace@example.com', 'Ticket 1 is yours'],
       ['grace@example.com', 'Your open tickets'],
     ],
   );
 });
 
-test('a closed ticket is in no morning email', () => {
+test('a closed ticket is in no morning message', () => {
   const factory = new MemoryFactory();
   const app = wiring.build(factory);
   const number = app.desk.submit(
@@ -74,7 +75,7 @@ test('a practice touches nothing of the real desk', (t) => {
   const files = readdirSync(folder).sort();
   assert.deepEqual(files, ['practice.db', 'practice.log']);
   const log = readFileSync('practice.log', 'utf8');
-  assert.equal(log, 'ada@example.com: Ticket 1: Refund, please\n');
+  assert.equal(log, '@ada: Ticket 1: Refund, please\n');
 });
 
 for (const mode of ['real', 'practice']) {
@@ -87,12 +88,10 @@ for (const mode of ['real', 'practice']) {
     const send = factory.send();
     for (const name of ['omar', 'mia']) {
       const to = `${name}@example.com`;
-      assert.throws(
-        () => send({ to, subject: 'Hello', body: 'Hello' }),
-        NotSent,
-      );
+      const hello = new Message(to, 'Hello', 'Hello');
+      assert.throws(() => send(hello), NotSent);
     }
-    send({ to: 'grace@example.com', subject: 'Hello', body: 'Hello' });
+    send(new Message('grace@example.com', 'Hello', 'Hello'));
   });
 }
 
@@ -103,7 +102,7 @@ test('an old setting moves no file', (t) => {
   const app = wiring.build(factory);
   app.desk.submit('ada@example.com', 'Refund, please', 'refund', 'high');
   const files = readdirSync(folder).sort();
-  assert.deepEqual(files, ['deskflow.db', 'emails.log']);
+  assert.deepEqual(files, ['deskflow.db', 'messages.log']);
 });
 
 test('reset empties a desk that is already built', () => {

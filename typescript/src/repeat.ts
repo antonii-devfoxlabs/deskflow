@@ -2,10 +2,10 @@
 // first word is a template, or the number of a ticket to repeat:
 // `node src/repeat.ts password ada@example.com ben@example.com`.
 
+import * as delivery from './delivery.ts';
 import { find } from './desk.ts';
 import * as screens from './screens.ts';
 import * as templates from './templates.ts';
-import { outbox } from './vendor/mailer.ts';
 import * as wiring from './wiring.ts';
 
 const [source, ...addresses] = process.argv.slice(2);
@@ -26,4 +26,4 @@ for (const [index, call] of calls.entries()) {
   }
   console.log(screens.page(ticket, call.steps));
 }
-console.log(`Emails sent: ${outbox.length}`);
+console.log(delivery.sent());

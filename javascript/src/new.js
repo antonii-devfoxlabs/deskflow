@@ -1,9 +1,9 @@
 // An agent opens a ticket for a customer who calls:
 // `node src/new.js ada@example.com "The app is slow" slow normal`.
 
+import * as delivery from './delivery.js';
 import { find } from './desk.js';
 import * as screens from './screens.js';
-import { outbox } from './vendor/mailer.js';
 import * as wiring from './wiring.js';
 
 const [email, subject, category, priority] = process.argv.slice(2);
@@ -14,4 +14,4 @@ using factory = wiring.choose(process.env);
 const app = wiring.build(factory);
 const number = app.desk.submit(email, subject, category, priority);
 console.log(screens.page(find(app.tickets, number)));
-console.log(`Emails sent: ${outbox.length}`);
+console.log(delivery.sent());

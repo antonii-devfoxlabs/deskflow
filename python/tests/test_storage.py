@@ -72,7 +72,7 @@ def test_a_page_asks_no_question_about_the_customer(
 @pytest.mark.parametrize(
     ("priority", "expected"), [("high", 0), ("urgent", 1)]
 )
-def test_only_an_urgent_email_asks_a_question_about_the_customer(
+def test_only_an_urgent_message_asks_a_question_about_the_customer(
     tickets: desk.TicketRepository,
     draft: dict[str, Any],
     database: sqlite3.Connection,
@@ -118,7 +118,7 @@ def test_a_page_is_still_there_when_its_customer_is_gone(
 
 
 @pytest.mark.parametrize("step", ["assign", "reply", "close"])
-def test_no_step_is_saved_without_its_email(
+def test_no_step_is_saved_without_its_message(
     tickets: desk.TicketRepository,
     draft: dict[str, Any],
     database: sqlite3.Connection,

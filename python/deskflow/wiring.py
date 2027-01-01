@@ -15,7 +15,9 @@ from deskflow.desk import (
 )
 from deskflow.guard import Guard
 from deskflow.memory import MemoryFactory
+from deskflow.vendor.chat import Chat
 from deskflow.vendor.mailer import Mailer
+from deskflow.vendor.sms import Sms
 
 # What a program may ask the tickets for, if it only shows something.
 READS = ["get", "active"]
@@ -44,7 +46,7 @@ class PartsFactory(Protocol):
         """The customers that the tickets belong to."""
 
     def send(self) -> Send:
-        """The way out for every email."""
+        """The way out for every message."""
 
 
 class ProgramFactory(PartsFactory, Protocol):
@@ -60,7 +62,7 @@ class ProgramFactory(PartsFactory, Protocol):
 class SqliteFactory:
     """Keeps the data in one SQLite file.
 
-    Emails go out through the send that it was given.
+    Messages go out through the send that it was given.
     """
 
     def __init__(self, path: str, send: Send) -> None:
@@ -103,11 +105,13 @@ def choose(settings: Mapping[str, str]) -> ProgramFactory:
     mode = settings.get("DESKFLOW_MODE", "real")
     stopped = settings.get("DESKFLOW_STOPPED", "").split()
     if mode == "real":
-        mail = delivery.through(Mailer("deskflow"))
-        allowed = delivery.guarded(mail, stopped)
+        provided = delivery.through(
+            Mailer("deskflow"), Chat("deskflow"), Sms("deskflow")
+        )
+        allowed = delivery.guarded(provided, stopped)
         return SqliteFactory(
             path="deskflow.db",
-            send=delivery.logged(allowed, "emails.log"),
+            send=delivery.logged(allowed, "messages.log"),
         )
     if mode == "practice":
         allowed = delivery.guarded(delivery.pretend, stopped)

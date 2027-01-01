@@ -6,22 +6,22 @@ import {
   type Send,
   type TicketRepository,
 } from './desk.ts';
-import type { Message } from './emails.ts';
+import type { Message } from './messages.ts';
 import type { Customer, NewTicket, Ticket, TicketRow } from './ticket.ts';
 import type { ProgramFactory } from './wiring.ts';
 
-// Keeps every email it gets. Nothing leaves the program.
+// Keeps every message it gets. Nothing leaves the program.
 export class FakeMail {
-  // Every email that was not refused, oldest first.
+  // Every message that was not refused, oldest first.
   readonly sent: Message[] = [];
   readonly #refused = new Set<string>();
 
-  // From now on, refuse every email to this address.
+  // From now on, refuse every message to this address.
   refuse(address: string): void {
     this.#refused.add(address);
   }
 
-  // Keep one email, or refuse it as the real send does. It is an arrow
+  // Keep one message, or refuse it as the real send does. It is an arrow
   // function, so that it can be handed over without its object.
   readonly send: Send = (message) => {
     if (this.#refused.has(message.to)) {
@@ -98,7 +98,7 @@ export class MemoryCustomers implements CustomerRepository {
   }
 }
 
-// Keeps everything in memory: no file, and no email leaves.
+// Keeps everything in memory: no file, and no message leaves.
 export class MemoryFactory implements ProgramFactory {
   // A test reads here what was sent.
   readonly mail = new FakeMail();

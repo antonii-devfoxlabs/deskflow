@@ -1,11 +1,11 @@
-// The support desk: a ticket, from the first email to the last.
+// The support desk: a ticket, from the first message to the last.
 
 import { Checklist } from './checklist.js';
 import { GuardedCustomer } from './customer.js';
-import * as emails from './emails.js';
+import * as messages from './messages.js';
 import * as rules from './rules.js';
 
-/** @import { Message } from './emails.js' */
+/** @import { Message } from './messages.js' */
 
 /**
  * The whole program shares this list, so nobody may change it. Whoever
@@ -19,8 +19,8 @@ export const AGENTS = new Map([
 ]);
 
 /**
- * Send hands one email over for delivery. If it comes back without an
- * error, the email is on its way. If the email is refused, it throws
+ * Send hands one message over for delivery. If it comes back without an
+ * error, the message is on its way. If the message is refused, it throws
  * NotSent.
  * @callback Send
  * @param {Message} message
@@ -65,7 +65,7 @@ export class DeskError extends Error {
   name = 'DeskError';
 }
 
-// An email was refused, so it is not on its way.
+// A message was refused, so it is not on its way.
 export class NotSent extends Error {
   name = 'NotSent';
 }
@@ -106,7 +106,7 @@ export class Desk {
     const drafts = calls.map((call) => draft(this.#customers, call, now));
     const numbers = this.#tickets.add(drafts);
     for (const number of numbers) {
-      this.#send(emails.opened(find(this.#tickets, number)));
+      this.#send(messages.opened(find(this.#tickets, number)));
     }
     return numbers;
   }
@@ -118,9 +118,9 @@ export class Desk {
       throw new DeskError(`no agent is called ${agent}`);
     }
     const ticket = find(this.#tickets, number);
-    const email = emails.assigned(ticket, address);
+    const message = messages.assigned(ticket, address);
     this.#tickets.save({ ...ticket, assignee: agent, started: 1 });
-    this.#send(email);
+    this.#send(message);
   }
 
   // Give each ticket that nobody has to an agent who is at work.
@@ -152,9 +152,9 @@ export class Desk {
     if (ticket.assignee === null) {
       throw new DeskError(`nobody has ticket ${number} yet`);
     }
-    const email = emails.answered(ticket, text);
+    const message = messages.answered(ticket, text);
     this.#tickets.save({ ...ticket, waiting: 1 });
-    this.#send(email);
+    this.#send(message);
   }
 
   // Close a ticket, and tell everyone who worked on it.
@@ -166,7 +166,7 @@ export class Desk {
     }
     this.#tickets.save({ ...ticket, closed: 1 });
     for (const recipient of recipients) {
-      this.#send(emails.closed(ticket, recipient));
+      this.#send(messages.closed(ticket, recipient));
     }
   }
 

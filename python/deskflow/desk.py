@@ -1,4 +1,4 @@
-"""The support desk: a ticket, from the first email to the last."""
+"""The support desk: a ticket, from the first message to the last."""
 
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
@@ -6,7 +6,7 @@ from itertools import cycle
 from types import MappingProxyType
 from typing import Any, Protocol
 
-from deskflow import emails, rules
+from deskflow import messages, rules
 from deskflow.checklist import Checklist
 from deskflow.customer import GuardedCustomer
 
@@ -20,10 +20,10 @@ AGENTS: Mapping[str, str] = MappingProxyType(
     }
 )
 
-# Send hands one email over for delivery. If it comes back without an
-# error, the email is on its way. If the email is refused, it raises
+# Send hands one message over for delivery. If it comes back without an
+# error, the message is on its way. If the message is refused, it raises
 # NotSent.
-Send = Callable[[emails.Message], None]
+Send = Callable[[messages.Message], None]
 
 # Clock answers with the time at this moment, in seconds since 1970.
 Clock = Callable[[], int]
@@ -73,7 +73,7 @@ class DeskError(Exception):
 
 
 class NotSent(Exception):
-    """An email was refused, so it is not on its way."""
+    """A message was refused, so it is not on its way."""
 
 
 @dataclass(frozen=True)
@@ -120,7 +120,7 @@ class Desk:
         drafts = [draft(self._customers, call, now) for call in calls]
         numbers = self._tickets.add(drafts)
         for number in numbers:
-            self._send(emails.opened(find(self._tickets, number)))
+            self._send(messages.opened(find(self._tickets, number)))
         return numbers
 
     def assign(self, number: int, agent: str) -> None:
@@ -128,9 +128,9 @@ class Desk:
         if agent not in AGENTS:
             raise DeskError(f"no agent is called {agent}")
         ticket = find(self._tickets, number)
-        email = emails.assigned(ticket, to=AGENTS[agent])
+        message = messages.assigned(ticket, to=AGENTS[agent])
         self._tickets.save({**ticket, "assignee": agent, "started": 1})
-        self._send(email)
+        self._send(message)
 
     def distribute(self, away: list[str]) -> list[tuple[int, str]]:
         """Give each ticket that nobody has to an agent who is at work."""
@@ -151,9 +151,9 @@ class Desk:
         ticket = find(self._tickets, number)
         if ticket["assignee"] is None:
             raise DeskError(f"nobody has ticket {number} yet")
-        email = emails.answered(ticket, text)
+        message = messages.answered(ticket, text)
         self._tickets.save({**ticket, "waiting": 1})
-        self._send(email)
+        self._send(message)
 
     def close(self, number: int) -> None:
         """Close a ticket, and tell everyone who worked on it."""
@@ -163,7 +163,7 @@ class Desk:
             recipients.append(AGENTS[ticket["assignee"]])
         self._tickets.save({**ticket, "closed": 1})
         for recipient in recipients:
-            self._send(emails.closed(ticket, to=recipient))
+            self._send(messages.closed(ticket, to=recipient))
 
     def remove(self, number: int) -> None:
         """Remove a ticket that was opened by mistake; nobody is told."""

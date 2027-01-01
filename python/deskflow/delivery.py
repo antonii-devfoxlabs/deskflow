@@ -1,33 +1,45 @@
-"""The edge: hands the desk's emails to the mail provider."""
+"""The edge: hands the desk's messages to the providers."""
 
 from collections.abc import Collection
 
 from deskflow.desk import NotSent, Send
-from deskflow.emails import Message
-from deskflow.vendor.mailer import Mailer, Refused
+from deskflow.messages import Message
+from deskflow.vendor.chat import Chat, Unknown, posts
+from deskflow.vendor.mailer import Mailer, Refused, outbox
+from deskflow.vendor.sms import Rejected, Sms, texts
 
 DESK_EMAIL = "desk@example.com"
 
 
-def through(mailer: Mailer) -> Send:
-    """Make the send that hands every email to this mailer."""
+def through(mailer: Mailer, chat: Chat, sms: Sms) -> Send:
+    """Make the send that hands every message to its provider."""
 
     def deliver(message: Message) -> None:
         try:
-            mailer.send(
-                sender=DESK_EMAIL,
-                to=[message.to],
-                subject=message.subject,
-                text=message.body,
-            )
-        except Refused as error:
+            if message.channel == "chat":
+                chat.post(message.to, message.body)
+            elif message.channel == "sms":
+                sms.text(message.to, message.body)
+            else:
+                mailer.send(
+                    sender=DESK_EMAIL,
+                    to=[message.to],
+                    subject=message.subject,
+                    text=message.body,
+                )
+        except (Refused, Unknown, Rejected) as error:
             raise NotSent(str(error)) from error
 
     return deliver
 
 
+def sent() -> str:
+    """How many messages the providers got since the program started."""
+    return f"Sent: email {len(outbox)}, chat {len(posts)}, SMS {len(texts)}"
+
+
 def pretend(message: Message) -> None:
-    """Take an email as a send does, and send it to nobody."""
+    """Take a message as a send does, and send it to nobody."""
 
 
 def guarded(send: Send, stopped: Collection[str]) -> Send:
@@ -35,16 +47,16 @@ def guarded(send: Send, stopped: Collection[str]) -> Send:
 
     def send_or_refuse(message: Message) -> None:
         if message.to in stopped:
-            raise NotSent(f"emails to {message.to} are stopped")
+            raise NotSent(f"messages to {message.to} are stopped")
         send(message)
 
     return send_or_refuse
 
 
 def logged(send: Send, path: str) -> Send:
-    """Wrap a send, so that every email also gets a line in this file.
+    """Wrap a send, so that every message also gets a line in this file.
 
-    A refused email gets a line too. The caller still hears the refusal.
+    A refused message gets a line too. The caller still hears the refusal.
     """
 
     def write(line: str) -> None:

@@ -1,8 +1,8 @@
 // An agent answers a ticket: `node src/answer.ts 2 "Your text"`.
 
+import * as delivery from './delivery.ts';
 import { find } from './desk.ts';
 import * as screens from './screens.ts';
-import { outbox } from './vendor/mailer.ts';
 import * as wiring from './wiring.ts';
 
 const [number, text] = process.argv.slice(2);
@@ -13,4 +13,4 @@ using factory = wiring.choose(process.env);
 const app = wiring.build(factory);
 app.desk.reply(Number(number), text);
 console.log(screens.page(find(app.tickets, Number(number))));
-console.log(`Emails sent: ${outbox.length}`);
+console.log(delivery.sent());

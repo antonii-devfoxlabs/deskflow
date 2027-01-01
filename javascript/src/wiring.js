@@ -5,7 +5,9 @@ import { Desk } from './desk.js';
 import { guard } from './guard.js';
 import { MemoryFactory } from './memory.js';
 import * as storage from './storage.js';
+import { Chat } from './vendor/chat.js';
 import { Mailer } from './vendor/mailer.js';
+import { Sms } from './vendor/sms.js';
 
 /** @import { CustomerRepository, Send, TicketRepository } from './desk.js' */
 
@@ -21,7 +23,7 @@ const READS = ['get', 'active'];
  * @property {() => CustomerRepository} customers
  *   The customers that the tickets belong to.
  * @property {() => Send} send
- *   The way out for every email.
+ *   The way out for every message.
  */
 
 /**
@@ -31,7 +33,7 @@ const READS = ['get', 'active'];
  * @typedef {PartsFactory & Disposable & { reset: () => void }} ProgramFactory
  */
 
-// Keeps the data in one SQLite file. Emails go out through the send
+// Keeps the data in one SQLite file. Messages go out through the send
 // that it was given.
 export class SqliteFactory {
   #database;
@@ -94,11 +96,15 @@ export function choose(settings) {
   const mode = settings.DESKFLOW_MODE ?? 'real';
   const stopped = (settings.DESKFLOW_STOPPED ?? '').split(' ');
   if (mode === 'real') {
-    const mail = delivery.through(new Mailer('deskflow'));
-    const allowed = delivery.guarded(mail, stopped);
+    const provided = delivery.through(
+      new Mailer('deskflow'),
+      new Chat('deskflow'),
+      new Sms('deskflow'),
+    );
+    const allowed = delivery.guarded(provided, stopped);
     return new SqliteFactory(
       'deskflow.db',
-      delivery.logged(allowed, 'emails.log'),
+      delivery.logged(allowed, 'messages.log'),
     );
   }
   if (mode === 'practice') {

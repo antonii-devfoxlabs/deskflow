@@ -1,4 +1,4 @@
-// The edge, tested against the mail provider's stand-in.
+// The edge, tested against the providers' stand-ins.
 
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
@@ -9,16 +9,23 @@ import { test } from 'node:test';
 import * as delivery from '../src/delivery.js';
 import { NotSent } from '../src/desk.js';
 import { FakeMail } from '../src/memory.js';
+import { Message } from '../src/messages.js';
+import { Chat, posts } from '../src/vendor/chat.js';
 import { Mailer, outbox } from '../src/vendor/mailer.js';
+import { Sms, texts } from '../src/vendor/sms.js';
 
-test('every email goes to the mailer that was passed in', () => {
+// The real send, with a stand-in for every provider.
+function providers() {
+  return delivery.through(
+    new Mailer('deskflow'),
+    new Chat('deskflow'),
+    new Sms('deskflow'),
+  );
+}
+
+test('every email goes to the mailer', () => {
   outbox.length = 0;
-  const send = delivery.through(new Mailer('deskflow'));
-  send({
-    to: 'ada@example.com',
-    subject: 'Ticket 1',
-    body: 'Hello Ada',
-  });
+  providers()(new Message('ada@example.com', 'Ticket 1', 'Hello Ada'));
   assert.deepEqual(outbox, [
     {
       from: 'desk@example.com',
@@ -29,11 +36,31 @@ test('every email goes to the mailer that was passed in', () => {
   ]);
 });
 
+test('every post goes to the chat', () => {
+  posts.length = 0;
+  providers()(new Message('@ada', 'Ticket 1', 'Hello Ada', 'chat'));
+  assert.deepEqual(posts, [{ name: '@ada', text: 'Hello Ada' }]);
+});
+
+test('every SMS goes to the phone', () => {
+  texts.length = 0;
+  const number = '+44 7700 900456';
+  providers()(new Message(number, 'Ticket 2', 'Hello Ben', 'sms'));
+  assert.deepEqual(texts, [{ number, words: 'Hello Ben' }]);
+});
+
+for (const channel of ['email', 'chat', 'sms']) {
+  test(`${channel}: a refusal is heard as not sent`, () => {
+    const hello = new Message('nobody', 'Ticket 1', 'Hello', channel);
+    assert.throws(() => providers()(hello), NotSent);
+  });
+}
+
 test('the real send and the fake refuse in the same way', () => {
   const mail = new FakeMail();
   mail.refuse('grace');
-  const hello = { to: 'grace', subject: 'Ticket 1', body: 'Hello Grace' };
-  for (const send of [delivery.through(new Mailer('deskflow')), mail.send]) {
+  const hello = new Message('grace', 'Ticket 1', 'Hello Grace');
+  for (const send of [providers(), mail.send]) {
     assert.throws(() => send(hello), NotSent);
   }
 });
@@ -41,23 +68,23 @@ test('the real send and the fake refuse in the same way', () => {
 test('a guarded send refuses a stopped address', () => {
   const mail = new FakeMail();
   const send = delivery.guarded(mail.send, ['omar@example.com']);
-  const yours = {
-    to: 'omar@example.com',
-    subject: 'Ticket 2 is yours',
-    body: 'Hello Omar',
-  };
+  const yours = new Message(
+    'omar@example.com',
+    'Ticket 2 is yours',
+    'Hello Omar',
+  );
   assert.throws(() => send(yours), NotSent);
   assert.deepEqual(mail.sent, []);
 });
 
-test('a guarded send hands on every other email', () => {
+test('a guarded send hands on every other message', () => {
   const mail = new FakeMail();
   const send = delivery.guarded(mail.send, ['omar@example.com']);
-  const yours = {
-    to: 'grace@example.com',
-    subject: 'Ticket 1 is yours',
-    body: 'Hello Grace',
-  };
+  const yours = new Message(
+    'grace@example.com',
+    'Ticket 1 is yours',
+    'Hello Grace',
+  );
   send(yours);
   assert.deepEqual(mail.sent, [yours]);
 });
@@ -65,14 +92,10 @@ test('a guarded send hands on every other email', () => {
 test('a logged send sends, and writes a line', (t) => {
   const folder = mkdtempSync(join(tmpdir(), 'deskflow-'));
   t.after(() => rmSync(folder, { recursive: true }));
-  const log = join(folder, 'emails.log');
+  const log = join(folder, 'messages.log');
   const mail = new FakeMail();
   const send = delivery.logged(mail.send, log);
-  const hello = {
-    to: 'ada@example.com',
-    subject: 'Ticket 1',
-    body: 'Hello Ada',
-  };
+  const hello = new Message('ada@example.com', 'Ticket 1', 'Hello Ada');
   send(hello);
   send(hello);
   assert.deepEqual(mail.sent, [hello, hello]);
@@ -82,17 +105,17 @@ test('a logged send sends, and writes a line', (t) => {
   );
 });
 
-test('a logged send shows a refused email, and hands on the no', (t) => {
+test('a logged send shows a refused message, and hands on the no', (t) => {
   const folder = mkdtempSync(join(tmpdir(), 'deskflow-'));
   t.after(() => rmSync(folder, { recursive: true }));
-  const log = join(folder, 'emails.log');
+  const log = join(folder, 'messages.log');
   const guarded = delivery.guarded(new FakeMail().send, ['omar@example.com']);
   const send = delivery.logged(guarded, log);
-  const yours = {
-    to: 'omar@example.com',
-    subject: 'Ticket 2 is yours',
-    body: 'Hello Omar',
-  };
+  const yours = new Message(
+    'omar@example.com',
+    'Ticket 2 is yours',
+    'Hello Omar',
+  );
   assert.throws(() => send(yours), NotSent);
   assert.equal(
     readFileSync(log, 'utf8'),

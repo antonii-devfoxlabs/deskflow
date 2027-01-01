@@ -1,6 +1,6 @@
-"""Every morning: one email to each agent, with their open tickets."""
+"""Every morning: one message to each agent, with their open tickets."""
 
-from deskflow import desk, emails, rules
+from deskflow import desk, messages, rules
 
 
 def remind(tickets: desk.TicketRepository, send: desk.Send) -> list[str]:
@@ -12,7 +12,7 @@ def remind(tickets: desk.TicketRepository, send: desk.Send) -> list[str]:
         if mine:
             listed = [(ticket, rules.status(ticket)) for ticket in mine]
             try:
-                send(emails.reminded(listed, to=address))
+                send(messages.reminded(listed, to=address))
             except desk.NotSent:
                 refused.append(address)
     return refused

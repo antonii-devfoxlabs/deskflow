@@ -7,8 +7,7 @@ import os
 import sys
 from contextlib import closing
 
-from deskflow import desk, screens, wiring
-from deskflow.vendor.mailer import outbox
+from deskflow import delivery, desk, screens, wiring
 
 
 def main() -> None:
@@ -19,7 +18,7 @@ def main() -> None:
         app = wiring.build(factory)
         number = app.desk.submit(email, subject, category, priority)
         print(screens.page(desk.find(app.tickets, number)))
-        print(f"Emails sent: {len(outbox)}")
+        print(delivery.sent())
 
 
 if __name__ == "__main__":

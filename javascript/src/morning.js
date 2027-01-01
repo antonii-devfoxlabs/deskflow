@@ -1,7 +1,7 @@
-// Every morning: one email to each agent, with their open tickets.
+// Every morning: one message to each agent, with their open tickets.
 
 import * as desk from './desk.js';
-import * as emails from './emails.js';
+import * as messages from './messages.js';
 import * as rules from './rules.js';
 
 /** @import { Send, TicketRepository } from './desk.js' */
@@ -20,7 +20,7 @@ export function remind(tickets, send) {
     if (mine.length > 0) {
       const listed = mine.map((ticket) => [ticket, rules.status(ticket)]);
       try {
-        send(emails.reminded(listed, address));
+        send(messages.reminded(listed, address));
       } catch (error) {
         if (!(error instanceof desk.NotSent)) throw error;
         refused.push(address);

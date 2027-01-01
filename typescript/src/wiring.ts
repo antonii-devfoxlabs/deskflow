@@ -13,7 +13,9 @@ import {
 import { guard } from './guard.ts';
 import { MemoryFactory } from './memory.ts';
 import * as storage from './storage.ts';
+import { Chat } from './vendor/chat.ts';
 import { Mailer } from './vendor/mailer.ts';
+import { Sms } from './vendor/sms.ts';
 
 // What a program may ask the tickets for, if it only shows something.
 const READS: (keyof TicketRepository)[] = ['get', 'active'];
@@ -33,7 +35,7 @@ export interface PartsFactory {
   tickets(): TicketRepository;
   // The customers that the tickets belong to.
   customers(): CustomerRepository;
-  // The way out for every email.
+  // The way out for every message.
   send(): Send;
 }
 
@@ -46,7 +48,7 @@ export interface ProgramFactory extends PartsFactory, Disposable {
 
 type Settings = Record<string, string | undefined>;
 
-// Keeps the data in one SQLite file. Emails go out through the send
+// Keeps the data in one SQLite file. Messages go out through the send
 // that it was given.
 export class SqliteFactory implements ProgramFactory {
   readonly #database: DatabaseSync;
@@ -99,11 +101,15 @@ export function choose(settings: Settings): ProgramFactory {
   const mode = settings.DESKFLOW_MODE ?? 'real';
   const stopped = (settings.DESKFLOW_STOPPED ?? '').split(' ');
   if (mode === 'real') {
-    const mail = delivery.through(new Mailer('deskflow'));
-    const allowed = delivery.guarded(mail, stopped);
+    const provided = delivery.through(
+      new Mailer('deskflow'),
+      new Chat('deskflow'),
+      new Sms('deskflow'),
+    );
+    const allowed = delivery.guarded(provided, stopped);
     return new SqliteFactory(
       'deskflow.db',
-      delivery.logged(allowed, 'emails.log'),
+      delivery.logged(allowed, 'messages.log'),
     );
   }
   if (mode === 'practice') {

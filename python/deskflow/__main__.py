@@ -3,9 +3,8 @@
 import os
 from contextlib import closing
 
-from deskflow import rules, screens, wiring
+from deskflow import delivery, rules, screens, wiring
 from deskflow.desk import find
-from deskflow.vendor.mailer import outbox
 
 
 def main() -> None:
@@ -31,7 +30,7 @@ def main() -> None:
 
         print(screens.report(tickets, now=app.clock()))
         print(screens.poster())
-        print(f"Emails sent: {len(outbox)}")
+        print(delivery.sent())
 
 
 if __name__ == "__main__":

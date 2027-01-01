@@ -52,7 +52,7 @@ test('an agent who is away still gets the morning list', () => {
   mail.sent.length = 0;
   morning.remind(tickets, mail.send);
   assert.deepEqual(
-    mail.sent.map((email) => email.to),
+    mail.sent.map((message) => message.to),
     ['omar@example.com'],
   );
 });

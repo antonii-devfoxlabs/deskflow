@@ -1,4 +1,4 @@
-// The morning email, tested without a database.
+// The morning message, tested without a database.
 
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
@@ -34,18 +34,15 @@ test('an agent gets a list of their open tickets', () => {
   desk.reply(second, 'It is on its way.');
   mail.sent.length = 0;
   morning.remind(tickets, mail.send);
-  assert.deepEqual(mail.sent, [
-    {
-      to: 'grace@example.com',
-      subject: 'Your open tickets',
-      body: [
-        'Ticket 1: Refund, please, in progress',
-        'Ticket 2: Refund, please, waiting for the customer',
-        '',
-        'Deskflow Ltd, 5 Mill Road, Leeds',
-      ].join('\n'),
-    },
-  ]);
+  assert.equal(mail.sent.length, 1);
+  const { to, subject, body } = mail.sent[0]!;
+  assert.deepEqual([to, subject], ['grace@example.com', 'Your open tickets']);
+  assert.equal(
+    body,
+    'Ticket 1: Refund, please, in progress\n' +
+      'Ticket 2: Refund, please, waiting for the customer\n\n' +
+      'Deskflow Ltd, 5 Mill Road, Leeds',
+  );
 });
 
 test('an agent without open tickets gets no list', () => {
@@ -64,12 +61,12 @@ test('every agent of the desk gets a list', () => {
   mail.sent.length = 0;
   morning.remind(tickets, mail.send);
   assert.deepEqual(
-    mail.sent.map((email) => email.to),
+    mail.sent.map((message) => message.to),
     [...AGENTS.values()],
   );
 });
 
-test('one refused email does not stop the others', () => {
+test('one refused message does not stop the others', () => {
   for (const agent of AGENTS.keys()) {
     desk.assign(refund(), agent);
   }
@@ -77,7 +74,7 @@ test('one refused email does not stop the others', () => {
   mail.refuse('grace@example.com');
   assert.deepEqual(morning.remind(tickets, mail.send), ['grace@example.com']);
   assert.deepEqual(
-    mail.sent.map((email) => email.to),
+    mail.sent.map((message) => message.to),
     ['omar@example.com', 'mia@example.com'],
   );
 });
@@ -100,7 +97,7 @@ test('a removed ticket is in no list', () => {
   desk.remove(duplicate);
   mail.sent.length = 0;
   morning.remind(tickets, mail.send);
-  const lists = mail.sent.map((email) => email.body).join('\n');
+  const lists = mail.sent.map((message) => message.body).join('\n');
   assert.match(lists, /Ticket 1/);
   assert.doesNotMatch(lists, /Ticket 2/);
 });

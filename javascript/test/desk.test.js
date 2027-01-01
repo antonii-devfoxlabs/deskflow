@@ -26,12 +26,12 @@ function refund(desk) {
   return desk.submit('ada@example.com', 'Refund, please', 'refund', 'high');
 }
 
-test('a new ticket is open and its customer gets an email', () => {
+test('a new ticket is open and its customer gets a message', () => {
   const number = refund(desk);
   assert.equal(rules.status(find(tickets, number)), 'open');
   assert.deepEqual(
-    mail.sent.map((email) => [email.to, email.subject]),
-    [['ada@example.com', 'Ticket 1: Refund, please']],
+    mail.sent.map((each) => [each.to, each.subject]),
+    [['@ada', 'Ticket 1: Refund, please']],
   );
 });
 
@@ -68,10 +68,10 @@ test('a reply waits for the customer', () => {
     rules.status(find(tickets, number)),
     'waiting for the customer',
   );
-  assert.equal(mail.sent.at(-1)?.to, 'ada@example.com');
+  assert.equal(mail.sent.at(-1)?.to, '@ada');
   assert.match(
     mail.sent.at(-1)?.body ?? '',
-    /^It is on its way\.\n\nGrace\n/,
+    /\nIt is on its way\.\n\nGrace$/,
   );
 });
 
@@ -90,8 +90,8 @@ test('closing tells the customer and the agent', () => {
   desk.close(number);
   assert.equal(rules.status(find(tickets, number)), 'closed');
   assert.deepEqual(
-    mail.sent.map((email) => email.to),
-    ['ada@example.com', 'grace@example.com'],
+    mail.sent.map((message) => message.to),
+    ['@ada', 'grace@example.com'],
   );
 });
 
@@ -100,13 +100,14 @@ test('every email ends with the address', () => {
   desk.assign(number, 'Grace');
   desk.reply(number, 'It is on its way.');
   desk.close(number);
-  assert.equal(mail.sent.length, 5);
-  for (const email of mail.sent) {
+  const emails = mail.sent.filter((each) => each.channel === 'email');
+  assert.equal(emails.length, 2);
+  for (const email of emails) {
     assert.match(email.body, /\n\nDeskflow Ltd, 5 Mill Road, Leeds$/);
   }
 });
 
-test('an urgent email says who the customer is', () => {
+test('an urgent message says who the customer is', () => {
   const number = desk.submit(
     'ada@example.com',
     'It is down',
@@ -179,8 +180,8 @@ const weekend = [
 test('a list of calls opens a ticket for each one', () => {
   assert.deepEqual(desk.enter(weekend), [1, 2]);
   assert.deepEqual(
-    mail.sent.map((email) => email.to),
-    ['ada@example.com', 'ben@example.com'],
+    mail.sent.map((message) => message.to),
+    ['@ada', '+44 7700 900456'],
   );
 });
 
@@ -220,7 +221,7 @@ test('a ticket is due soon, and then late', () => {
   );
 });
 
-test('a practice desk has its own tickets and emails', () => {
+test('a practice desk has its own tickets and messages', () => {
   const printed = new FakeMail();
   const practice = new Desk(
     new MemoryTickets(),
@@ -230,8 +231,8 @@ test('a practice desk has its own tickets and emails', () => {
   );
   practice.assign(refund(practice), 'Mia');
   assert.deepEqual(
-    printed.sent.map((email) => email.to),
-    ['ada@example.com', 'mia@example.com'],
+    printed.sent.map((message) => message.to),
+    ['@ada', 'mia@example.com'],
   );
   assert.equal(screens.report(tickets, clock.read()), 'Open tickets');
   assert.deepEqual(mail.sent, []);
