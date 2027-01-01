@@ -1,6 +1,6 @@
 """What can stand in the list of categories, and what it must answer."""
 
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 from typing import Protocol
 
@@ -22,6 +22,9 @@ class Category(Protocol):
 
     def rows(self, numbers: Mapping[str, int], width: int) -> list[str]:
         """What the manager reads: each name, and its open tickets."""
+
+    def __iter__(self) -> Iterator[str]:
+        """The names an agent can choose, one after the other."""
 
 
 @dataclass(frozen=True)
@@ -45,6 +48,9 @@ class Single:
     def rows(self, numbers: Mapping[str, int], width: int) -> list[str]:
         return [f"{self.name.ljust(width)}  {numbers[self.name]}"]
 
+    def __iter__(self) -> Iterator[str]:
+        yield self.name
+
 
 @dataclass(frozen=True)
 class Retired:
@@ -66,6 +72,9 @@ class Retired:
 
     def rows(self, numbers: Mapping[str, int], width: int) -> list[str]:
         return []
+
+    def __iter__(self) -> Iterator[str]:
+        return iter(())
 
 
 @dataclass(frozen=True)
@@ -99,6 +108,11 @@ class Group:
             rows.extend(part.rows(numbers, width))
         return rows
 
+    def __iter__(self) -> Iterator[str]:
+        yield self.name
+        for part in self.inside:
+            yield from part
+
 
 @dataclass(frozen=True)
 class Codes:
@@ -126,3 +140,7 @@ class Codes:
             name = f"{self.letter}{number}"
             rows.append(f"{name.ljust(width)}  {numbers[name]}")
         return rows
+
+    def __iter__(self) -> Iterator[str]:
+        for number in range(1, self.last + 1):
+            yield f"{self.letter}{number}"

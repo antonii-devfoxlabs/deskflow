@@ -100,3 +100,19 @@ test('every category has a row with its tickets', () => {
   assert.deepEqual(new Retired('Gaul').rows(), []);
   assert.deepEqual(new Codes('E', 2).rows(numbers, 3), ['E1   0', 'E2   1']);
 });
+
+test('a group gives its own name, then the names inside it', () => {
+  assert.deepEqual(
+    [...EUROPE],
+    ['Europe', 'France', 'Paris', 'Montmartre', 'Bercy', 'Lyon', 'Malta'],
+  );
+});
+
+test('a single category gives one name, and a retired one gives none', () => {
+  assert.deepEqual([...new Single('slow')], ['slow']);
+  assert.deepEqual([...new Retired('Gaul')], []);
+});
+
+test('codes give every code', () => {
+  assert.deepEqual([...new Codes('E', 3)], ['E1', 'E2', 'E3']);
+});

@@ -210,7 +210,8 @@ Every kind answers the same five questions: `has` (is this name the
 category itself, or anywhere inside it?), `count` (how many categories
 can an agent choose here?), `lines` (what does an agent read?), `longest`
 (how long is the longest name?) and `rows` (how many open tickets has each
-category?). So no other code asks which kind it has. To split a category into smaller ones,
+category?). So no other code asks which kind it has. A loop over a
+category gives the names that an agent can choose, one after the other. To split a category into smaller ones,
 change only the data. A new kind is one more class in `tree`.
 
 ### Where the files go

@@ -1,7 +1,8 @@
 // What can stand in the list of categories, and what it must answer.
 
-// Anything that can stand in the list of categories.
-export interface Category {
+// Anything that can stand in the list of categories. A loop over it gives
+// the names an agent can choose, one after the other.
+export interface Category extends Iterable<string> {
   // Is it the name of this category, or of one inside it?
   has(name: string): boolean;
   // How many categories can an agent choose here?
@@ -41,6 +42,10 @@ export class Single implements Category {
   rows(numbers: ReadonlyMap<string, number>, width: number): string[] {
     return [`${this.name.padEnd(width)}  ${numbers.get(this.name) ?? 0}`];
   }
+
+  *[Symbol.iterator](): Generator<string> {
+    yield this.name;
+  }
 }
 
 // Nobody chooses it any more, but old tickets still have it.
@@ -70,6 +75,8 @@ export class Retired implements Category {
   rows(): string[] {
     return [];
   }
+
+  *[Symbol.iterator](): Generator<string> {}
 }
 
 // A category with more categories inside it.
@@ -109,6 +116,13 @@ export class Group implements Category {
       rows.push(...part.rows(numbers, width));
     }
     return rows;
+  }
+
+  *[Symbol.iterator](): Generator<string> {
+    yield this.name;
+    for (const part of this.inside) {
+      yield* part;
+    }
   }
 }
 
@@ -150,5 +164,11 @@ export class Codes implements Category {
       rows.push(`${name.padEnd(width)}  ${numbers.get(name) ?? 0}`);
     }
     return rows;
+  }
+
+  *[Symbol.iterator](): Generator<string> {
+    for (let number = 1; number <= this.last; number += 1) {
+      yield `${this.letter}${number}`;
+    }
   }
 }

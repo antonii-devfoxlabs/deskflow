@@ -1,7 +1,8 @@
 // What can stand in the list of categories, and what it must answer.
 
 /**
- * Anything that can stand in the list of categories.
+ * Anything that can stand in the list of categories. A loop over it gives
+ * the names an agent can choose, one after the other.
  * @typedef {object} Category
  * @property {(name: string) => boolean} has
  *   Is it the name of this category, or of one inside it?
@@ -40,6 +41,10 @@ export class Single {
   rows(numbers, width) {
     return [`${this.name.padEnd(width)}  ${numbers.get(this.name) ?? 0}`];
   }
+
+  *[Symbol.iterator]() {
+    yield this.name;
+  }
 }
 
 // Nobody chooses it any more, but old tickets still have it.
@@ -67,6 +72,8 @@ export class Retired {
   rows() {
     return [];
   }
+
+  *[Symbol.iterator]() {}
 }
 
 // A category with more categories inside it.
@@ -108,6 +115,13 @@ export class Group {
     }
     return rows;
   }
+
+  *[Symbol.iterator]() {
+    yield this.name;
+    for (const part of this.inside) {
+      yield* part;
+    }
+  }
 }
 
 // The error codes of the app: a letter and a number, from 1 up.
@@ -145,5 +159,11 @@ export class Codes {
       rows.push(`${name.padEnd(width)}  ${numbers.get(name) ?? 0}`);
     }
     return rows;
+  }
+
+  *[Symbol.iterator]() {
+    for (let number = 1; number <= this.last; number += 1) {
+      yield `${this.letter}${number}`;
+    }
   }
 }

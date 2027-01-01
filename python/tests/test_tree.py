@@ -85,3 +85,24 @@ def test_every_category_has_a_row_with_its_tickets() -> None:
     ]
     assert Retired("Gaul").rows(numbers, 10) == []
     assert Codes("E", 2).rows(numbers, 3) == ["E1   0", "E2   1"]
+
+
+def test_a_group_gives_its_own_name_then_the_names_inside_it() -> None:
+    assert list(EUROPE) == [
+        "Europe",
+        "France",
+        "Paris",
+        "Montmartre",
+        "Bercy",
+        "Lyon",
+        "Malta",
+    ]
+
+
+def test_a_single_category_gives_one_name_a_retired_one_none() -> None:
+    assert list(Single("slow")) == ["slow"]
+    assert list(Retired("Gaul")) == []
+
+
+def test_codes_give_every_code() -> None:
+    assert list(Codes("E", 3)) == ["E1", "E2", "E3"]
