@@ -4,10 +4,11 @@ import * as desk from './desk.js';
 import * as emails from './emails.js';
 import * as rules from './rules.js';
 
-/** @import { Send } from './desk.js' */
+/** @import { Send, TicketRepository } from './desk.js' */
 
 /**
  * Send each agent their open tickets; return the refused addresses.
+ * @param {TicketRepository} tickets
  * @param {Send} send
  * @returns {string[]}
  */
