@@ -53,3 +53,8 @@ def test_the_overview_has_the_tickets_of_every_category() -> None:
 def test_the_overview_counts_a_ticket_with_the_name_of_a_group() -> None:
     lines = screens.overview([{"category": "crash"}]).splitlines()
     assert "    crash     1" in lines
+
+
+def test_the_overview_ends_with_everything_inside_crash() -> None:
+    tickets = [{"category": name} for name in ["crash", "photo", "slow"]]
+    assert screens.overview(tickets).endswith("\n  All crashes: 2")

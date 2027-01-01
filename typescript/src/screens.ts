@@ -82,5 +82,10 @@ export function overview(tickets: readonly { category: string }[]): string {
       lines.push(`    ${name.padEnd(width)}  ${numbers.get(name) ?? 0}`);
     }
   }
+  let crashes = 0;
+  for (const name of categories.CRASH) {
+    crashes += numbers.get(name) ?? 0;
+  }
+  lines.push(`  All crashes: ${crashes}`);
   return lines.join('\n');
 }

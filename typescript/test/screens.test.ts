@@ -60,3 +60,10 @@ test('the overview counts a ticket with the name of a group', () => {
   const lines = screens.overview([{ category: 'crash' }]).split('\n');
   assert.ok(lines.includes('    crash     1'));
 });
+
+test('the overview ends with everything inside crash', () => {
+  const tickets = ['crash', 'photo', 'slow'].map((category) => ({
+    category,
+  }));
+  assert.ok(screens.overview(tickets).endsWith('\n  All crashes: 2'));
+});
