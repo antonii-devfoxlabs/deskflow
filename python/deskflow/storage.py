@@ -15,7 +15,19 @@ TICKETS = """
 def connect(path: str) -> sqlite3.Connection:
     database = sqlite3.connect(path, autocommit=True)
     database.row_factory = sqlite3.Row
+    _upgrade(database)
     return database
+
+
+def _upgrade(database: sqlite3.Connection) -> None:
+    """Give an older file the new name of a column; no ticket is lost."""
+    old = database.execute(
+        "SELECT 1 FROM pragma_table_info('tickets') WHERE name = 'assignee'"
+    ).fetchone()
+    if old is not None:
+        database.execute(
+            "ALTER TABLE tickets RENAME COLUMN assignee TO agent_name"
+        )
 
 
 def reset(database: sqlite3.Connection) -> None:

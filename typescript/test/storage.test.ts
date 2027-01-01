@@ -1,7 +1,10 @@
 // What only the SQLite storage can show.
 
 import assert from 'node:assert/strict';
-import { after, beforeEach, test } from 'node:test';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { after, beforeEach, test, type TestContext } from 'node:test';
 
 import * as desk from '../src/desk.ts';
 import * as storage from '../src/storage.ts';
@@ -25,6 +28,13 @@ function draft(): NewTicket {
   return desk.draft(customers, call, 1_000);
 }
 
+// The name of a file in a folder that is gone after the test.
+function newFile(t: TestContext): string {
+  const folder = mkdtempSync(join(tmpdir(), 'deskflow-'));
+  t.after(() => rmSync(folder, { recursive: true }));
+  return join(folder, 'deskflow.db');
+}
+
 test('one broken draft, and no ticket is added', () => {
   const broken = { ...draft(), subject: null as unknown as string };
   assert.throws(() => tickets.add([draft(), broken]), /NOT NULL/);
@@ -37,4 +47,31 @@ test('the database keeps a removed ticket', () => {
   assert.equal(tickets.get(number!), undefined);
   assert.deepEqual(tickets.active(), []);
   assert.equal(database.prepare('SELECT id FROM tickets').all().length, 1);
+});
+
+test('a ticket is still there when the file is opened again', (t) => {
+  const path = newFile(t);
+  const today = storage.connect(path);
+  storage.reset(today);
+  const [number] = new storage.SqliteTickets(today).add([draft()]);
+  today.close();
+  const tomorrow = storage.connect(path);
+  const ticket = desk.find(new storage.SqliteTickets(tomorrow), number!);
+  tomorrow.close();
+  assert.equal(ticket.subject, 'Refund, please');
+});
+
+test('an older file gets the new name, and keeps its ticket', (t) => {
+  const path = newFile(t);
+  const older = storage.connect(path);
+  storage.reset(older);
+  const taken = { ...draft(), assignee: 'Grace' };
+  const [number] = new storage.SqliteTickets(older).add([taken]);
+  // Back to the name that the column had before.
+  older.exec('ALTER TABLE tickets RENAME COLUMN agent_name TO assignee');
+  older.close();
+  const database = storage.connect(path);
+  const ticket = desk.find(new storage.SqliteTickets(database), number!);
+  database.close();
+  assert.equal(ticket.assignee, 'Grace');
 });

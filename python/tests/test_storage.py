@@ -3,6 +3,7 @@
 import sqlite3
 from collections.abc import Iterator
 from contextlib import closing
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -47,3 +48,32 @@ def test_the_database_keeps_a_removed_ticket(
     assert tickets.get(number) is None
     assert tickets.active() == []
     assert len(database.execute("SELECT id FROM tickets").fetchall()) == 1
+
+
+def test_a_ticket_is_still_there_when_the_file_is_opened_again(
+    tmp_path: Path, draft: dict[str, Any]
+) -> None:
+    path = str(tmp_path / "deskflow.db")
+    with closing(storage.connect(path)) as today:
+        storage.reset(today)
+        [number] = storage.SqliteTickets(today).add([draft])
+    with closing(storage.connect(path)) as tomorrow:
+        ticket = desk.find(storage.SqliteTickets(tomorrow), number)
+    assert ticket["subject"] == "Refund, please"
+
+
+def test_an_older_file_gets_the_new_name_and_keeps_its_ticket(
+    tmp_path: Path, draft: dict[str, Any]
+) -> None:
+    path = str(tmp_path / "deskflow.db")
+    with closing(storage.connect(path)) as older:
+        storage.reset(older)
+        taken = {**draft, "assignee": "Grace"}
+        [number] = storage.SqliteTickets(older).add([taken])
+        # Back to the name that the column had before.
+        older.execute(
+            "ALTER TABLE tickets RENAME COLUMN agent_name TO assignee"
+        )
+    with closing(storage.connect(path)) as database:
+        ticket = desk.find(storage.SqliteTickets(database), number)
+    assert ticket["assignee"] == "Grace"

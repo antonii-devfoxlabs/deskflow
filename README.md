@@ -149,6 +149,9 @@ Both programs keep the tickets in `deskflow.db`, and write a line to
 folder you run the programs from. The demo starts the tickets again
 on every run. The log only grows; delete it when you like.
 
+A `deskflow.db` from before the column `agent_name` gets the new name
+when a program opens it. Its tickets stay.
+
 | Set this       | To keep this somewhere else |
 | -------------- | --------------------------- |
 | `DESKFLOW_DB`  | The tickets                 |
@@ -161,8 +164,9 @@ memory. So the tests of the desk need no database.
 
 The storage in memory has to answer as SQLite does. The `contract` tests
 ask both the same questions. Only they, the tests of `storage` and the
-test of `wiring` open a database, and it is `:memory:`, one without a
-file.
+test of `wiring` open a database. Mostly it is `:memory:`, one without
+a file. Two tests of `storage` use a real file, in a folder of their
+own, to open it a second time.
 
 ## The course's tags
 

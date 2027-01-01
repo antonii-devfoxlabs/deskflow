@@ -11,7 +11,21 @@ const TICKETS = `
 `;
 
 export function connect(path) {
-  return new DatabaseSync(path);
+  const database = new DatabaseSync(path);
+  upgrade(database);
+  return database;
+}
+
+// Give an older file the new name of a column; no ticket is lost.
+function upgrade(database) {
+  const old = database
+    .prepare(
+      "SELECT 1 FROM pragma_table_info('tickets') WHERE name = 'assignee'",
+    )
+    .get();
+  if (old !== undefined) {
+    database.exec('ALTER TABLE tickets RENAME COLUMN assignee TO agent_name');
+  }
 }
 
 // Start again: two customers and no tickets.
