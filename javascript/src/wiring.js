@@ -5,10 +5,13 @@ import { Desk } from './desk.js';
 import * as storage from './storage.js';
 import { Mailer } from './vendor/mailer.js';
 
-// Make every part, after the parts that it needs.
-export function build(settings) {
+// Make every part, after the parts that it needs. A test passes its own
+// deliver, so that no real email leaves.
+export function build(
+  settings,
+  deliver = delivery.through(new Mailer('deskflow')),
+) {
   const database = storage.connect(settings.DESKFLOW_DB ?? 'deskflow.db');
-  const deliver = delivery.through(new Mailer('deskflow'));
   const send = delivery.logged(
     deliver,
     settings.DESKFLOW_LOG ?? 'emails.log',

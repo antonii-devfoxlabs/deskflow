@@ -20,10 +20,14 @@ class App:
     desk: Desk
 
 
-def build(settings: Mapping[str, str]) -> App:
-    """Make every part, after the parts that it needs."""
+def build(settings: Mapping[str, str], deliver: Send | None = None) -> App:
+    """Make every part, after the parts that it needs.
+
+    A test passes its own deliver, so that no real email leaves.
+    """
     database = storage.connect(settings.get("DESKFLOW_DB", "deskflow.db"))
-    deliver = delivery.through(Mailer("deskflow"))
+    if deliver is None:
+        deliver = delivery.through(Mailer("deskflow"))
     send = delivery.logged(
         deliver, settings.get("DESKFLOW_LOG", "emails.log")
     )

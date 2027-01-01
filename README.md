@@ -133,7 +133,8 @@ Answer these first
 Emails sent: 7
 ```
 
-Then the daily program prints:
+Then the daily program prints this. It also names every address whose
+email the provider refused:
 
 ```text
 Open tickets
@@ -154,7 +155,9 @@ on every run. The log only grows; delete it when you like.
 | `DESKFLOW_LOG` | The log of the emails       |
 
 `wiring` is the only file that reads these two settings. The tests use
-`:memory:`, a database without a file.
+`:memory:`, a database without a file. They also bring their own emails
+and their own clock, from the file `fakes` beside them, so a test sends
+nothing and can move the time on.
 
 ## The course's tags
 

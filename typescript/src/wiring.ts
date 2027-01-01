@@ -17,10 +17,13 @@ export type App = {
 
 type Settings = Record<string, string | undefined>;
 
-// Make every part, after the parts that it needs.
-export function build(settings: Settings): App {
+// Make every part, after the parts that it needs. A test passes its own
+// deliver, so that no real email leaves.
+export function build(
+  settings: Settings,
+  deliver: Send = delivery.through(new Mailer('deskflow')),
+): App {
   const database = storage.connect(settings.DESKFLOW_DB ?? 'deskflow.db');
-  const deliver = delivery.through(new Mailer('deskflow'));
   const send = delivery.logged(
     deliver,
     settings.DESKFLOW_LOG ?? 'emails.log',
