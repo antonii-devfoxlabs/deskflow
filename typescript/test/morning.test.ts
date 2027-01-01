@@ -1,26 +1,31 @@
-// The morning email, tested through a real database, kept in memory.
+// The morning email, tested without a database.
 
 import assert from 'node:assert/strict';
-import { after, beforeEach, test } from 'node:test';
+import { beforeEach, test } from 'node:test';
 
 import { AGENTS, Desk } from '../src/desk.ts';
 import * as morning from '../src/morning.ts';
-import * as storage from '../src/storage.ts';
-import { FakeClock, FakeMail } from './fakes.ts';
+import {
+  FakeClock,
+  FakeMail,
+  MemoryCustomers,
+  MemoryTickets,
+} from './fakes.ts';
 
-const database = storage.connect(':memory:');
-const tickets = new storage.SqliteTickets(database);
-const customers = new storage.SqliteCustomers(database);
+let tickets: MemoryTickets;
 let mail: FakeMail;
 let desk: Desk;
 
 beforeEach(() => {
-  storage.reset(database);
+  tickets = new MemoryTickets();
   mail = new FakeMail();
-  desk = new Desk(tickets, customers, mail.send, new FakeClock().read);
+  desk = new Desk(
+    tickets,
+    new MemoryCustomers(),
+    mail.send,
+    new FakeClock().read,
+  );
 });
-
-after(() => database.close());
 
 function refund(): number {
   return desk.submit('ada@example.com', 'Refund, please', 'refund', 'high');

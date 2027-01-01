@@ -1,30 +1,30 @@
-// The desk, tested through a real database, kept in memory.
+// The desk, tested without a database.
 
 import assert from 'node:assert/strict';
-import { after, beforeEach, test } from 'node:test';
+import { beforeEach, test } from 'node:test';
 
 import { Desk, find } from '../src/desk.ts';
 import * as rules from '../src/rules.ts';
 import * as screens from '../src/screens.ts';
-import * as storage from '../src/storage.ts';
 import type { Call } from '../src/ticket.ts';
-import { FakeClock, FakeMail } from './fakes.ts';
+import {
+  FakeClock,
+  FakeMail,
+  MemoryCustomers,
+  MemoryTickets,
+} from './fakes.ts';
 
-const database = storage.connect(':memory:');
-const tickets = new storage.SqliteTickets(database);
-const customers = new storage.SqliteCustomers(database);
+let tickets: MemoryTickets;
 let mail: FakeMail;
 let clock: FakeClock;
 let desk: Desk;
 
 beforeEach(() => {
-  storage.reset(database);
+  tickets = new MemoryTickets();
   mail = new FakeMail();
   clock = new FakeClock();
-  desk = new Desk(tickets, customers, mail.send, clock.read);
+  desk = new Desk(tickets, new MemoryCustomers(), mail.send, clock.read);
 });
-
-after(() => database.close());
 
 function refund(desk: Desk): number {
   return desk.submit('ada@example.com', 'Refund, please', 'refund', 'high');
@@ -203,11 +203,9 @@ test('a ticket is due soon, and then late', () => {
 
 test('a practice desk has its own tickets and emails', () => {
   const printed = new FakeMail();
-  using memory = storage.connect(':memory:');
-  storage.reset(memory);
   const practice = new Desk(
-    new storage.SqliteTickets(memory),
-    new storage.SqliteCustomers(memory),
+    new MemoryTickets(),
+    new MemoryCustomers(),
     printed.send,
     clock.read,
   );

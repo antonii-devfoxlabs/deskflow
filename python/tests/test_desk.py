@@ -1,26 +1,15 @@
-"""The desk, tested through a real database, kept in memory."""
-
-import sqlite3
-from collections.abc import Iterator
-from contextlib import closing
+"""The desk, tested without a database."""
 
 import pytest
 
-from deskflow import rules, screens, storage
+from deskflow import rules, screens
 from deskflow.desk import Call, Desk, DeskError, TicketRepository, find
-from fakes import FakeClock, FakeMail
+from fakes import FakeClock, FakeMail, MemoryCustomers, MemoryTickets
 
 
 @pytest.fixture
-def database() -> Iterator[sqlite3.Connection]:
-    with closing(storage.connect(":memory:")) as database:
-        storage.reset(database)
-        yield database
-
-
-@pytest.fixture
-def tickets(database: sqlite3.Connection) -> TicketRepository:
-    return storage.SqliteTickets(database)
+def tickets() -> TicketRepository:
+    return MemoryTickets()
 
 
 @pytest.fixture
@@ -34,14 +23,8 @@ def clock() -> FakeClock:
 
 
 @pytest.fixture
-def desk(
-    database: sqlite3.Connection,
-    tickets: TicketRepository,
-    mail: FakeMail,
-    clock: FakeClock,
-) -> Desk:
-    customers = storage.SqliteCustomers(database)
-    return Desk(tickets, customers, mail.send, clock.read)
+def desk(tickets: TicketRepository, mail: FakeMail, clock: FakeClock) -> Desk:
+    return Desk(tickets, MemoryCustomers(), mail.send, clock.read)
 
 
 def refund(desk: Desk) -> int:
@@ -226,15 +209,10 @@ def test_a_practice_desk_has_its_own_tickets_and_emails(
     desk: Desk, tickets: TicketRepository, mail: FakeMail, clock: FakeClock
 ) -> None:
     printed = FakeMail()
-    with closing(storage.connect(":memory:")) as memory:
-        storage.reset(memory)
-        practice = Desk(
-            storage.SqliteTickets(memory),
-            storage.SqliteCustomers(memory),
-            printed.send,
-            clock.read,
-        )
-        practice.assign(refund(practice), "Mia")
+    practice = Desk(
+        MemoryTickets(), MemoryCustomers(), printed.send, clock.read
+    )
+    practice.assign(refund(practice), "Mia")
     assert [email.to for email in printed.sent] == [
         "ada@example.com",
         "mia@example.com",

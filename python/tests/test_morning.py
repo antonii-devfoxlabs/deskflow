@@ -1,27 +1,16 @@
-"""The morning email, tested through a real database."""
-
-import sqlite3
-from collections.abc import Iterator
-from contextlib import closing
+"""The morning email, tested without a database."""
 
 import pytest
 
-from deskflow import morning, storage
+from deskflow import morning
 from deskflow.desk import AGENTS, Desk, TicketRepository
 from deskflow.emails import Message
-from fakes import FakeClock, FakeMail
+from fakes import FakeClock, FakeMail, MemoryCustomers, MemoryTickets
 
 
 @pytest.fixture
-def database() -> Iterator[sqlite3.Connection]:
-    with closing(storage.connect(":memory:")) as database:
-        storage.reset(database)
-        yield database
-
-
-@pytest.fixture
-def tickets(database: sqlite3.Connection) -> TicketRepository:
-    return storage.SqliteTickets(database)
+def tickets() -> TicketRepository:
+    return MemoryTickets()
 
 
 @pytest.fixture
@@ -30,11 +19,8 @@ def mail() -> FakeMail:
 
 
 @pytest.fixture
-def desk(
-    database: sqlite3.Connection, tickets: TicketRepository, mail: FakeMail
-) -> Desk:
-    customers = storage.SqliteCustomers(database)
-    return Desk(tickets, customers, mail.send, FakeClock().read)
+def desk(tickets: TicketRepository, mail: FakeMail) -> Desk:
+    return Desk(tickets, MemoryCustomers(), mail.send, FakeClock().read)
 
 
 def refund(desk: Desk) -> int:
