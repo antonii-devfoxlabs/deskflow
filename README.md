@@ -30,20 +30,21 @@ cd deskflow
 
 ## Run it
 
-Each version has seven programs and a test suite. The demo takes one
+Each version has eight programs and a test suite. The demo takes one
 ticket through the desk and prints it. The daily program gives the
 tickets that nobody has to the agents, sends each agent their open
 tickets and prints the report. Name the agents who are away, and they get
 no new ticket. The answer program
 answers one ticket: give it the number of the ticket and your text.
-The new program opens a ticket for a customer who calls: give it the
-address, the subject, the category and the priority. The repeat program
-opens the same ticket for one customer or for many: give it the name of
-a template, or the number of a ticket, and then the addresses. The
-overview program prints how many open tickets each category has. These
-five use the tickets that the demo left, so run the demo first. The
-choices program prints every category that a new ticket can have, and
-how many each team has.
+The look program shows the page of one ticket: give it the number, and
+the word `customer` if you need to know who sent it. The new program
+opens a ticket for a customer who calls: give it the address, the
+subject, the category and the priority. The repeat program opens the same
+ticket for one customer or for many: give it the name of a template, or
+the number of a ticket, and then the addresses. The overview program
+prints how many open tickets each category has. These six use the tickets
+that the demo left, so run the demo first. The choices program prints
+every category that a new ticket can have, and how many each team has.
 
 ### Python
 
@@ -55,6 +56,8 @@ uv run python -m deskflow
 uv run python -m deskflow.daily
 uv run python -m deskflow.daily Grace
 uv run python -m deskflow.answer 2 "Try it again now."
+uv run python -m deskflow.look 2
+uv run python -m deskflow.look 2 customer
 uv run python -m deskflow.choices
 uv run python -m deskflow.overview
 uv run python -m deskflow.new ada@example.com "The app is slow" slow normal
@@ -76,6 +79,8 @@ python -m deskflow
 python -m deskflow.daily
 python -m deskflow.daily Grace
 python -m deskflow.answer 2 "Try it again now."
+python -m deskflow.look 2
+python -m deskflow.look 2 customer
 python -m deskflow.choices
 python -m deskflow.overview
 python -m deskflow.new ada@example.com "The app is slow" slow normal
@@ -94,6 +99,8 @@ npm start
 npm run daily
 node src/daily.js Grace
 node src/answer.js 2 "Try it again now."
+node src/look.js 2
+node src/look.js 2 customer
 node src/choices.js
 node src/overview.js
 node src/new.js ada@example.com "The app is slow" slow normal
@@ -110,6 +117,8 @@ npm start
 npm run daily
 node src/daily.ts Grace
 node src/answer.ts 2 "Try it again now."
+node src/look.ts 2
+node src/look.ts 2 customer
 node src/choices.ts
 node src/overview.ts
 node src/new.ts ada@example.com "The app is slow" slow normal
@@ -148,6 +157,7 @@ with the same names in all three languages:
 | `wiring`     | One factory for each place, and how parts join    |
 | `daily`      | The morning's program: who does what today        |
 | `answer`     | An agent's program: answers one ticket            |
+| `look`       | An agent's program: the page of one ticket        |
 | `choices`    | An agent's program: every category                |
 | `overview`   | The manager's program: tickets by category        |
 | `new`        | An agent's program: opens a ticket by hand        |
@@ -161,7 +171,6 @@ The same in all three languages:
 
 ```text
 Ticket 1: Refund for order 1042
-  customer  Ada
   team      Billing
   agent     nobody yet
   answer    within 4 h
@@ -251,8 +260,8 @@ the demo in the mode `test`, and all of them, one after another, in the
 mode `practice`.
 
 The storage in memory has to answer as SQLite does. The `contract` tests
-ask both the same questions. Only they, the tests of `storage`, three
-tests of `wiring` and four of `programs` open a database. Mostly it is
+ask both the same questions. Only they, the tests of `storage`, and some
+tests of `wiring` and `programs` open a database. Mostly it is
 `:memory:`, one without a file. Where a test uses a real file, the file is
 in a folder of its own.
 

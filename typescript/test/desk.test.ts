@@ -109,12 +109,16 @@ test('every email ends with the address', () => {
 test('a page shows a ticket nobody has', () => {
   assert.deepEqual(screens.page(tickets, refund(desk)).split('\n'), [
     'Ticket 1: Refund, please',
-    '  customer  Ada',
     '  team      Billing',
     '  agent     nobody yet',
     '  answer    within 4 h',
     '  status    open',
   ]);
+});
+
+test('the customer is shown to an agent who asks', () => {
+  const line = screens.contact(tickets, refund(desk));
+  assert.equal(line, '  customer  Ada, ada@example.com');
 });
 
 test('the report counts the open tickets', () => {

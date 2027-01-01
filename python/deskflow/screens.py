@@ -1,4 +1,4 @@
-"""What the support team reads: a page, the report and three lists."""
+"""What the support team reads: pages, the report and three lists."""
 
 from collections import Counter
 from collections.abc import Iterable
@@ -16,7 +16,6 @@ def page(
     answer_in = (ticket["due"] - ticket["opened"]) // 3_600
     lines = [
         f"Ticket {number}: {ticket['subject']}",
-        f"  customer  {ticket['customer']['name']}",
         f"  team      {ticket['team']}",
         f"  agent     {'nobody yet' if assignee is None else assignee}",
         f"  answer    within {answer_in} h",
@@ -25,6 +24,12 @@ def page(
     for place, step in enumerate(steps, start=1):
         lines.append(f"  step {place}    {step}")
     return "\n".join(lines)
+
+
+def contact(tickets: desk.TicketRepository, number: int) -> str:
+    """Who sent the ticket, for an agent who asks."""
+    customer = desk.find(tickets, number)["customer"]
+    return f"  customer  {customer['name']}, {customer['email']}"
 
 
 def report(tickets: desk.TicketRepository, now: int) -> str:

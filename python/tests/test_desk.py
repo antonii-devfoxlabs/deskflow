@@ -119,12 +119,18 @@ def test_a_page_shows_a_ticket_nobody_has(
 ) -> None:
     assert screens.page(tickets, refund(desk)).splitlines() == [
         "Ticket 1: Refund, please",
-        "  customer  Ada",
         "  team      Billing",
         "  agent     nobody yet",
         "  answer    within 4 h",
         "  status    open",
     ]
+
+
+def test_the_customer_is_shown_to_an_agent_who_asks(
+    desk: Desk, tickets: TicketRepository
+) -> None:
+    line = screens.contact(tickets, refund(desk))
+    assert line == "  customer  Ada, ada@example.com"
 
 
 def test_the_report_counts_the_open_tickets(

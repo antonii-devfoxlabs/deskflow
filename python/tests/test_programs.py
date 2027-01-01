@@ -61,8 +61,12 @@ def test_a_template_opens_a_ticket_for_every_address(tmp_path: Path) -> None:
     run(tmp_path, "practice", "deskflow")
     both = ["ben@example.com", "ada@example.com"]
     pages = run(tmp_path, "practice", "deskflow.repeat", "password", *both)
-    assert "Ticket 3: I forgot my password\n  customer  Ben" in pages
-    assert "Ticket 4: I forgot my password\n  customer  Ada" in pages
+    assert "Ticket 3: I forgot my password\n" in pages
+    assert "Ticket 4: I forgot my password\n" in pages
+    third = run(tmp_path, "practice", "deskflow.look", "3", "customer")
+    fourth = run(tmp_path, "practice", "deskflow.look", "4", "customer")
+    assert third.endswith("  customer  Ben, ben@example.com\n")
+    assert fourth.endswith("  customer  Ada, ada@example.com\n")
 
 
 def test_a_closed_ticket_is_repeated_as_a_new_one(tmp_path: Path) -> None:
@@ -70,7 +74,7 @@ def test_a_closed_ticket_is_repeated_as_a_new_one(tmp_path: Path) -> None:
     page = run(
         tmp_path, "practice", "deskflow.repeat", "1", "ben@example.com"
     )
-    assert "Ticket 3: Refund for order 1042\n  customer  Ben" in page
+    assert "Ticket 3: Refund for order 1042\n" in page
     assert "agent     nobody yet" in page
     assert "status    open" in page
 
@@ -87,3 +91,12 @@ def test_the_overview_reads_the_tickets_of_the_desk(tmp_path: Path) -> None:
     run(tmp_path, "practice", "deskflow")
     printed = run(tmp_path, "practice", "deskflow.overview")
     assert "    slow      1\n" in printed
+
+
+def test_a_page_names_the_customer_only_on_request(tmp_path: Path) -> None:
+    run(tmp_path, "practice", "deskflow")
+    page = run(tmp_path, "practice", "deskflow.look", "2")
+    assert page.startswith("Ticket 2: The app is slow\n")
+    assert "Ben" not in page
+    more = run(tmp_path, "practice", "deskflow.look", "2", "customer")
+    assert more == page + "  customer  Ben, ben@example.com\n"

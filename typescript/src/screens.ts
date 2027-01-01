@@ -1,4 +1,4 @@
-// What the support team reads: a page, the report and three lists.
+// What the support team reads: pages, the report and three lists.
 
 import * as categories from './categories.ts';
 import * as desk from './desk.ts';
@@ -18,13 +18,21 @@ export function page(
   const answerIn = (ticket.due - ticket.opened) / 3_600;
   return [
     `Ticket ${number}: ${ticket.subject}`,
-    `  customer  ${ticket.customer.name}`,
     `  team      ${ticket.team}`,
     `  agent     ${assignee === null ? 'nobody yet' : assignee}`,
     `  answer    within ${answerIn} h`,
     `  status    ${rules.status(ticket)}`,
     ...[...steps].map((step, index) => `  step ${index + 1}    ${step}`),
   ].join('\n');
+}
+
+// Who sent the ticket, for an agent who asks.
+export function contact(
+  tickets: desk.TicketRepository,
+  number: number,
+): string {
+  const { customer } = desk.find(tickets, number);
+  return `  customer  ${customer.name}, ${customer.email}`;
 }
 
 // The support manager's list: open tickets by team, late and due soon.

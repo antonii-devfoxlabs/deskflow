@@ -66,15 +66,19 @@ test('a template opens a ticket for every address', (t) => {
   run(folder, 'practice', 'main.js');
   const both = ['ben@example.com', 'ada@example.com'];
   const pages = run(folder, 'practice', 'repeat.js', 'password', ...both);
-  assert.match(pages, /Ticket 3: I forgot my password\n  customer  Ben/);
-  assert.match(pages, /Ticket 4: I forgot my password\n  customer  Ada/);
+  assert.match(pages, /Ticket 3: I forgot my password\n/);
+  assert.match(pages, /Ticket 4: I forgot my password\n/);
+  const third = run(folder, 'practice', 'look.js', '3', 'customer');
+  const fourth = run(folder, 'practice', 'look.js', '4', 'customer');
+  assert.match(third, /  customer  Ben, ben@example\.com\n$/);
+  assert.match(fourth, /  customer  Ada, ada@example\.com\n$/);
 });
 
 test('a closed ticket is repeated as a new one', (t) => {
   const folder = emptyFolder(t);
   run(folder, 'practice', 'main.js');
   const page = run(folder, 'practice', 'repeat.js', '1', 'ben@example.com');
-  assert.match(page, /Ticket 3: Refund for order 1042\n  customer  Ben/);
+  assert.match(page, /Ticket 3: Refund for order 1042\n/);
   assert.match(page, /agent     nobody yet/);
   assert.match(page, /status    open/);
 });
@@ -93,4 +97,14 @@ test('the overview reads the tickets of the desk', (t) => {
   run(folder, 'practice', 'main.js');
   const printed = run(folder, 'practice', 'overview.js');
   assert.match(printed, /    slow      1\n/);
+});
+
+test('a page names the customer only on request', (t) => {
+  const folder = emptyFolder(t);
+  run(folder, 'practice', 'main.js');
+  const page = run(folder, 'practice', 'look.js', '2');
+  assert.match(page, /^Ticket 2: The app is slow\n/);
+  assert.doesNotMatch(page, /Ben/);
+  const more = run(folder, 'practice', 'look.js', '2', 'customer');
+  assert.equal(more, `${page}  customer  Ben, ben@example.com\n`);
 });
