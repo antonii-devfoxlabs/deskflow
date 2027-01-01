@@ -42,10 +42,10 @@ export function chat(provider: Chat): Send {
   };
 }
 
-// A long text goes out in parts, and no word is lost.
+// An SMS says who writes. A long text goes out in parts.
 export function sms(provider: Sms): Send {
   return (message) => {
-    const words = `${message.subject}. ${message.body}`;
+    const words = `Deskflow: ${message.subject}. ${message.body}`;
     try {
       for (const part of parts(words)) {
         provider.text(message.to, part);

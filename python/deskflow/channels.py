@@ -43,10 +43,10 @@ def chat(provider: Chat) -> Send:
 
 
 def sms(provider: Sms) -> Send:
-    """A long text goes out in parts, and no word is lost."""
+    """An SMS says who writes. A long text goes out in parts."""
 
     def deliver(message: Message) -> None:
-        words = f"{message.subject}. {message.body}"
+        words = f"Deskflow: {message.subject}. {message.body}"
         try:
             for part in textwrap.wrap(words, LIMIT, replace_whitespace=False):
                 provider.text(message.to, part)

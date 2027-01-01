@@ -37,11 +37,13 @@ test('a post starts with the subject in bold', () => {
   assert.deepEqual(posts, [{ name: '@ada', text: '*Ticket 1*\nHello Ada' }]);
 });
 
-test('a short text is one SMS', () => {
+test('an SMS starts with our name', () => {
   texts.length = 0;
   const send = channels.sms(new Sms('deskflow'));
   send(message(BEN, 'Ticket 2', 'Hello Ben'));
-  assert.deepEqual(texts, [{ number: BEN, words: 'Ticket 2. Hello Ben' }]);
+  assert.deepEqual(texts, [
+    { number: BEN, words: 'Deskflow: Ticket 2. Hello Ben' },
+  ]);
 });
 
 test('a long text goes out in parts, and no word is lost', () => {
@@ -51,7 +53,7 @@ test('a long text goes out in parts, and no word is lost', () => {
   channels.sms(new Sms('deskflow'))(message(BEN, 'Ticket 2', body));
   const parts = texts.map((text) => text.words);
   assert.equal(parts.length, 3);
-  assert.equal(parts.join(' '), `Ticket 2. ${body}`);
+  assert.equal(parts.join(' '), `Deskflow: Ticket 2. ${body}`);
 });
 
 test('a very long word is cut too', () => {

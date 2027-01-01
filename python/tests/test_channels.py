@@ -32,10 +32,12 @@ def test_a_post_starts_with_the_subject_in_bold() -> None:
     assert posts == [{"name": "@ada", "text": "*Ticket 1*\nHello Ada"}]
 
 
-def test_a_short_text_is_one_sms() -> None:
+def test_an_sms_starts_with_our_name() -> None:
     texts.clear()
     channels.sms(Sms("deskflow"))(Message(BEN, "Ticket 2", "Hello Ben"))
-    assert texts == [{"number": BEN, "words": "Ticket 2. Hello Ben"}]
+    assert texts == [
+        {"number": BEN, "words": "Deskflow: Ticket 2. Hello Ben"}
+    ]
 
 
 def test_a_long_text_goes_out_in_parts_and_no_word_is_lost() -> None:
@@ -44,7 +46,7 @@ def test_a_long_text_goes_out_in_parts_and_no_word_is_lost() -> None:
     channels.sms(Sms("deskflow"))(Message(BEN, "Ticket 2", body))
     parts = [text["words"] for text in texts]
     assert len(parts) == 3
-    assert " ".join(parts) == f"Ticket 2. {body}"
+    assert " ".join(parts) == f"Deskflow: Ticket 2. {body}"
 
 
 def test_a_very_long_word_is_cut_too() -> None:
