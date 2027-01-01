@@ -229,7 +229,7 @@ def test_a_practice_desk_has_its_own_tickets_and_emails(
     assert mail.sent == []
 
 
-def test_a_removed_ticket_is_gone_from_the_desk_but_not_from_the_database(
+def test_a_removed_ticket_is_gone_from_the_desk_not_from_the_database(
     desk: Desk, database: sqlite3.Connection, mail: FakeMail, clock: FakeClock
 ) -> None:
     refund(desk)

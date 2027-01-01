@@ -213,7 +213,7 @@ test('a practice desk has its own tickets and emails', () => {
   assert.deepEqual(mail.sent, []);
 });
 
-test('a removed ticket is gone from the desk, but not from the database', () => {
+test('a removed ticket is gone from the desk, not from the database', () => {
   refund(desk);
   const duplicate = refund(desk);
   mail.sent.length = 0;
