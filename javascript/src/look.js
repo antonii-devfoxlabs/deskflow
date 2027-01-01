@@ -2,7 +2,8 @@
 // `node src/look.js 2`, `node src/look.js 2 customer Omar` or
 // `node src/look.js 2 greeting Omar`.
 
-import { find } from './desk.js';
+import { NotAllowed } from './customer.js';
+import { findFor } from './desk.js';
 import * as screens from './screens.js';
 import * as wiring from './wiring.js';
 
@@ -14,11 +15,22 @@ if (![1, 3].includes(words.length) || !known) {
 }
 using factory = wiring.choose(process.env);
 const app = wiring.build(factory);
-const ticket = find(app.tickets, Number(number));
+const ticket = findFor(app.tickets, Number(number), agent);
 console.log(screens.page(ticket));
-if (word === 'customer') {
-  console.log(screens.contact(ticket, agent));
+if (word !== '') {
+  console.log(more(ticket, word));
 }
-if (word === 'greeting') {
-  console.log(screens.greeting(ticket));
+
+// The line that the agent asked for, or why there is none.
+function more(ticket, word) {
+  try {
+    return word === 'customer'
+      ? screens.contact(ticket)
+      : screens.greeting(ticket);
+  } catch (error) {
+    if (error instanceof NotAllowed) {
+      return `  ${word}  ${error.message}`;
+    }
+    throw error;
+  }
 }

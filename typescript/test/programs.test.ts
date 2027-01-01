@@ -115,13 +115,16 @@ test('a page names the customer only on request', (t) => {
   assert.equal(more, `${page}  customer  Ben, ben@example.com\n`);
 });
 
-test('another agent may not see the customer', (t) => {
-  const folder = emptyFolder(t);
-  run(folder, 'practice', 'main.ts');
-  const printed = run(folder, 'practice', 'look.ts', '2', 'customer', 'Mia');
-  assert.match(printed, /  customer  you may not see this customer\n$/);
-  assert.doesNotMatch(printed, /Ben/);
-});
+for (const word of ['customer', 'greeting']) {
+  test(`another agent gets no ${word}`, (t) => {
+    const folder = emptyFolder(t);
+    run(folder, 'practice', 'main.ts');
+    const printed = run(folder, 'practice', 'look.ts', '2', word, 'Mia');
+    const refused = `  ${word}  you may not see this customer\n`;
+    assert.ok(printed.endsWith(refused), printed);
+    assert.doesNotMatch(printed, /Ben/);
+  });
+}
 
 test('an agent gets the first words of an answer', (t) => {
   const folder = emptyFolder(t);

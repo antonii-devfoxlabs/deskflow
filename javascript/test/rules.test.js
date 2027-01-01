@@ -78,6 +78,13 @@ test('every limit keeps the contract', () => {
 
 const dueAt = (due) => ({ due, waiting: 0, closed: 0 });
 
+test('only the agent who has the ticket may see the customer', () => {
+  assert.equal(rules.maySee({ assignee: 'Omar' }, 'Omar'), true);
+  assert.equal(rules.maySee({ assignee: 'Omar' }, 'Mia'), false);
+  assert.equal(rules.maySee({ assignee: null }, 'Mia'), false);
+  assert.equal(rules.maySee({ assignee: null }, ''), false);
+});
+
 test('a ticket is late after its deadline', () => {
   assert.equal(rules.late(dueAt(1_000), 1_000), false);
   assert.equal(rules.late(dueAt(1_000), 1_001), true);

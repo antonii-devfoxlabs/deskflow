@@ -8,6 +8,7 @@ from typing import Any, Protocol
 
 from deskflow import emails, rules
 from deskflow.checklist import Checklist
+from deskflow.customer import GuardedCustomer
 
 # The whole program shares this list, so nobody may change it. Whoever
 # needs another list makes a copy.
@@ -193,3 +194,13 @@ def find(tickets: TicketRepository, number: int) -> dict[str, Any]:
     if ticket is None:
         raise DeskError(f"there is no ticket {number}")
     return ticket
+
+
+def find_for(
+    tickets: TicketRepository, number: int, agent: str
+) -> dict[str, Any]:
+    """A ticket for one agent: a guard stands before its customer."""
+    ticket = find(tickets, number)
+    allowed = rules.may_see(ticket, agent)
+    customer = GuardedCustomer(ticket["customer"], allowed)
+    return {**ticket, "customer": customer}

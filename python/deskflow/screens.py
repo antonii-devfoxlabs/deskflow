@@ -23,10 +23,8 @@ def page(ticket: dict[str, Any], steps: Iterable[str] = ()) -> str:
     return "\n".join(lines)
 
 
-def contact(ticket: dict[str, Any], agent: str) -> str:
-    """Who sent the ticket, only for the agent who has it."""
-    if ticket["assignee"] != agent:
-        return "  customer  you may not see this customer"
+def contact(ticket: dict[str, Any]) -> str:
+    """Who sent the ticket, for an agent who asks."""
     customer = ticket["customer"]
     return f"  customer  {customer['name']}, {customer['email']}"
 

@@ -112,6 +112,11 @@ export function status(ticket) {
   return 'open';
 }
 
+// Only the agent who has the ticket may see its customer.
+export function maySee(ticket, agent) {
+  return ticket.assignee === agent;
+}
+
 // The desk still has to answer, and the deadline has passed.
 export function late(ticket, now) {
   return needsAnAnswer(ticket) && ticket.due < now;

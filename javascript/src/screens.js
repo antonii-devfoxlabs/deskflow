@@ -17,11 +17,8 @@ export function page(ticket, steps = []) {
   ].join('\n');
 }
 
-// Who sent the ticket, only for the agent who has it.
-export function contact(ticket, agent) {
-  if (ticket.assignee !== agent) {
-    return '  customer  you may not see this customer';
-  }
+// Who sent the ticket, for an agent who asks.
+export function contact(ticket) {
   const { customer } = ticket;
   return `  customer  ${customer.name}, ${customer.email}`;
 }

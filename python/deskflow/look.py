@@ -7,8 +7,10 @@ or `python -m deskflow.look 2 greeting Omar`
 import os
 import sys
 from contextlib import closing
+from typing import Any
 
 from deskflow import desk, screens, wiring
+from deskflow.customer import NotAllowed
 
 
 def main() -> None:
@@ -20,12 +22,20 @@ def main() -> None:
     number, word, agent = words
     with closing(wiring.choose(os.environ)) as factory:
         app = wiring.build(factory)
-        ticket = desk.find(app.tickets, int(number))
+        ticket = desk.find_for(app.tickets, int(number), agent)
         print(screens.page(ticket))
+        if word:
+            print(more(ticket, word))
+
+
+def more(ticket: dict[str, Any], word: str) -> str:
+    """The line that the agent asked for, or why there is none."""
+    try:
         if word == "customer":
-            print(screens.contact(ticket, agent))
-        if word == "greeting":
-            print(screens.greeting(ticket))
+            return screens.contact(ticket)
+        return screens.greeting(ticket)
+    except NotAllowed as problem:
+        return f"  {word}  {problem}"
 
 
 if __name__ == "__main__":

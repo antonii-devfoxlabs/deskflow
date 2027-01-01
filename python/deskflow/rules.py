@@ -95,6 +95,11 @@ def status(ticket: dict[str, Any]) -> str:
     return "open"
 
 
+def may_see(ticket: dict[str, Any], agent: str) -> bool:
+    """Only the agent who has the ticket may see its customer."""
+    return ticket["assignee"] == agent
+
+
 def late(ticket: dict[str, Any], now: int) -> bool:
     """The desk still has to answer, and the deadline has passed."""
     return _needs_an_answer(ticket) and ticket["due"] < now

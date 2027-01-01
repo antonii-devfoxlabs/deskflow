@@ -1,6 +1,7 @@
 // The support desk: a ticket, from the first email to the last.
 
 import { Checklist } from './checklist.js';
+import { GuardedCustomer } from './customer.js';
 import * as emails from './emails.js';
 import * as rules from './rules.js';
 
@@ -202,4 +203,12 @@ export function find(tickets, number) {
     throw new DeskError(`there is no ticket ${number}`);
   }
   return ticket;
+}
+
+// A ticket for one agent: a guard stands before its customer.
+export function findFor(tickets, number, agent) {
+  const ticket = find(tickets, number);
+  const allowed = rules.maySee(ticket, agent);
+  const customer = new GuardedCustomer(ticket.customer, allowed);
+  return { ...ticket, customer };
 }

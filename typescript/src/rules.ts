@@ -91,6 +91,14 @@ export function status(ticket: Ticket | TicketRow): string {
   return 'open';
 }
 
+// Only the agent who has the ticket may see its customer.
+export function maySee(
+  ticket: { assignee: string | null },
+  agent: string,
+): boolean {
+  return ticket.assignee === agent;
+}
+
 // All that a rule about the deadline looks at.
 export type Due = { due: number; waiting: number; closed: number };
 

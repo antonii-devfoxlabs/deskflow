@@ -22,11 +22,8 @@ export function page(ticket: Ticket, steps: Iterable<string> = []): string {
   ].join('\n');
 }
 
-// Who sent the ticket, only for the agent who has it.
-export function contact(ticket: Ticket, agent: string): string {
-  if (ticket.assignee !== agent) {
-    return '  customer  you may not see this customer';
-  }
+// Who sent the ticket, for an agent who asks.
+export function contact(ticket: Ticket): string {
   const { customer } = ticket;
   return `  customer  ${customer.name}, ${customer.email}`;
 }

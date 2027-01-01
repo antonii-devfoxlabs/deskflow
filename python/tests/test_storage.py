@@ -10,6 +10,7 @@ import pytest
 
 from deskflow import desk, screens, storage
 from deskflow.checklist import Checklist
+from deskflow.customer import NotAllowed
 from deskflow.memory import FakeMail
 from fakes import FakeClock
 
@@ -86,6 +87,21 @@ def test_only_an_urgent_email_asks_a_question_about_the_customer(
     team.assign(number, "Grace")
     about = [text for text in questions if "FROM customers" in text]
     assert len(about) == expected
+
+
+def test_a_refused_look_asks_no_question_about_the_customer(
+    tickets: desk.TicketRepository,
+    draft: dict[str, Any],
+    database: sqlite3.Connection,
+) -> None:
+    [number] = tickets.add([{**draft, "assignee": "Omar"}])
+    questions: list[str] = []
+    database.set_trace_callback(questions.append)
+    ticket = desk.find_for(tickets, number, "Mia")
+    with pytest.raises(NotAllowed):
+        screens.contact(ticket)
+    assert len(questions) == 1
+    assert "FROM tickets" in questions[0]
 
 
 def test_a_ticket_is_still_there_when_the_file_is_opened_again(

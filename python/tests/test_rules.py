@@ -71,6 +71,13 @@ def test_every_limit_keeps_the_contract() -> None:
             assert answer is None or answer > 0, facts
 
 
+def test_only_the_agent_who_has_the_ticket_may_see_the_customer() -> None:
+    assert rules.may_see({"assignee": "Omar"}, "Omar")
+    assert not rules.may_see({"assignee": "Omar"}, "Mia")
+    assert not rules.may_see({"assignee": None}, "Mia")
+    assert not rules.may_see({"assignee": None}, "")
+
+
 def due_at(due: int, waiting: int = 0, closed: int = 0) -> dict[str, int]:
     return {"due": due, "waiting": waiting, "closed": closed}
 

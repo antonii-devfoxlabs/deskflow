@@ -5,6 +5,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 PROJECT = Path(__file__).parents[1]
 
 
@@ -107,12 +109,13 @@ def test_a_page_names_the_customer_only_on_request(tmp_path: Path) -> None:
     assert more == page + "  customer  Ben, ben@example.com\n"
 
 
-def test_another_agent_may_not_see_the_customer(tmp_path: Path) -> None:
+@pytest.mark.parametrize("word", ["customer", "greeting"])
+def test_another_agent_may_not_see_the_customer(
+    tmp_path: Path, word: str
+) -> None:
     run(tmp_path, "practice", "deskflow")
-    printed = run(
-        tmp_path, "practice", "deskflow.look", "2", "customer", "Mia"
-    )
-    assert printed.endswith("  customer  you may not see this customer\n")
+    printed = run(tmp_path, "practice", "deskflow.look", "2", word, "Mia")
+    assert printed.endswith(f"  {word}  you may not see this customer\n")
     assert "Ben" not in printed
 
 

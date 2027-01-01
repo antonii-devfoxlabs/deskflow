@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 
 import { Checklist } from '../src/checklist.ts';
-import { Desk, find } from '../src/desk.ts';
+import { Desk, find, findFor } from '../src/desk.ts';
 import { FakeMail, MemoryCustomers, MemoryTickets } from '../src/memory.ts';
 import * as rules from '../src/rules.ts';
 import * as screens from '../src/screens.ts';
@@ -133,8 +133,8 @@ test('a page shows a ticket nobody has', () => {
 test('the customer is shown to the agent who has the ticket', () => {
   const number = refund(desk);
   desk.assign(number, 'Grace');
-  const line = screens.contact(find(tickets, number), 'Grace');
-  assert.equal(line, '  customer  Ada, ada@example.com');
+  const ticket = findFor(tickets, number, 'Grace');
+  assert.equal(screens.contact(ticket), '  customer  Ada, ada@example.com');
 });
 
 test('the report counts the open tickets', () => {

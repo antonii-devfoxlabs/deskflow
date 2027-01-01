@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { after, beforeEach, test } from 'node:test';
 
 import { Checklist } from '../src/checklist.js';
+import { NotAllowed } from '../src/customer.js';
 import * as desk from '../src/desk.js';
 import { FakeMail } from '../src/memory.js';
 import * as screens from '../src/screens.js';
@@ -82,6 +83,16 @@ for (const [priority, expected] of [
     assert.equal(about.length, expected);
   });
 }
+
+test('a refused look asks no question about the customer', (t) => {
+  const [number] = tickets.add([{ ...draft(), assignee: 'Omar' }]);
+  const { mock } = t.mock.method(database, 'prepare');
+  const ticket = desk.findFor(tickets, number, 'Mia');
+  assert.throws(() => screens.contact(ticket), NotAllowed);
+  const questions = mock.calls.map((call) => call.arguments[0]);
+  assert.equal(questions.length, 1);
+  assert.match(questions[0], /FROM tickets/);
+});
 
 test('a ticket is still there when the file is opened again', (t) => {
   const path = newFile(t);
