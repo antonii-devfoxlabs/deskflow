@@ -5,14 +5,19 @@ import sqlite3
 from deskflow import desk, emails, rules
 
 
-def remind(database: sqlite3.Connection, send: desk.Send) -> None:
-    """Send each agent the list of their open tickets."""
+def remind(database: sqlite3.Connection, send: desk.Send) -> list[str]:
+    """Send each agent their open tickets; return the refused addresses."""
+    refused = []
     for agent, address in desk.AGENTS.items():
         numbers = _open_tickets(database, agent)
         tickets = [desk.find(database, number) for number in numbers]
         if tickets:
             listed = [(ticket, rules.status(ticket)) for ticket in tickets]
-            send(emails.reminded(listed, to=address))
+            try:
+                send(emails.reminded(listed, to=address))
+            except desk.NotSent:
+                refused.append(address)
+    return refused
 
 
 def _open_tickets(database: sqlite3.Connection, agent: str) -> list[int]:

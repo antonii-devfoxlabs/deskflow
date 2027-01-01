@@ -75,3 +75,17 @@ def test_every_agent_of_the_desk_gets_a_list(
     mail.sent.clear()
     morning.remind(database, mail.send)
     assert [email.to for email in mail.sent] == list(AGENTS.values())
+
+
+def test_one_refused_email_does_not_stop_the_others(
+    desk: Desk, database: sqlite3.Connection, mail: FakeMail
+) -> None:
+    for agent in AGENTS:
+        desk.assign(refund(desk), agent)
+    mail.sent.clear()
+    mail.refuse("grace@example.com")
+    assert morning.remind(database, mail.send) == ["grace@example.com"]
+    assert [email.to for email in mail.sent] == [
+        "omar@example.com",
+        "mia@example.com",
+    ]

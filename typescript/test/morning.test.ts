@@ -68,3 +68,18 @@ test('every agent of the desk gets a list', () => {
     [...AGENTS.values()],
   );
 });
+
+test('one refused email does not stop the others', () => {
+  for (const agent of AGENTS.keys()) {
+    desk.assign(refund(), agent);
+  }
+  mail.sent.length = 0;
+  mail.refuse('grace@example.com');
+  assert.deepEqual(morning.remind(database, mail.send), [
+    'grace@example.com',
+  ]);
+  assert.deepEqual(
+    mail.sent.map((email) => email.to),
+    ['omar@example.com', 'mia@example.com'],
+  );
+});

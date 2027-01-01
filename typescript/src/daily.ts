@@ -7,6 +7,8 @@ import * as wiring from './wiring.ts';
 
 const app = wiring.build(process.env);
 using database = app.database;
-morning.remind(database, app.send);
+for (const address of morning.remind(database, app.send)) {
+  console.log(`Not sent: ${address}`);
+}
 console.log(screens.report(database, app.clock()));
 console.log(`Emails sent: ${outbox.length}`);
