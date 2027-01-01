@@ -231,7 +231,7 @@ one more class in `tree`.
 Only the agent who has a ticket may see its customer. The rule is in the
 file `rules`. For one agent, the desk gives out the ticket with
 `find_for` (`findFor` in JavaScript and TypeScript), and a guard stands
-before the customer. So a screen that gets its ticket there cannot
+in front of the customer. So a screen that gets its ticket there cannot
 forget the check. If the agent may not look, the database is not asked.
 The look program believes the name that you type: nobody signs in here.
 
