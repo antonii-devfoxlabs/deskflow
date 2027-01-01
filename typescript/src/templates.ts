@@ -53,7 +53,7 @@ export function find(name: string): Call {
 
 // The same call for this customer; the template stays as it is.
 export function clone(template: Call, email: string): Call {
-  return { ...template, email };
+  return { ...structuredClone(template), email };
 }
 
 // A template made from a ticket: what it asks for, nothing else.

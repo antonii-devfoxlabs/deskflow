@@ -19,6 +19,16 @@ test('a copy has an address and the template still has none', () => {
   assert.equal(template.email, '');
 });
 
+test('a step for one customer is in no other copy', () => {
+  const template = templates.find('password');
+  const ada = templates.clone(template, 'ada@example.com');
+  const ben = templates.clone(template, 'ben@example.com');
+  ada.steps.push('Call back in an hour');
+  assert.ok(ada.steps.includes('Call back in an hour'));
+  assert.ok(!ben.steps.includes('Call back in an hour'));
+  assert.ok(!template.steps.includes('Call back in an hour'));
+});
+
 test('every template goes to a team that knows it', () => {
   for (const { category, priority } of templates.TEMPLATES.values()) {
     assert.notEqual(rules.route(category, priority), 'General');

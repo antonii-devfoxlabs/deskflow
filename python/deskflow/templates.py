@@ -41,7 +41,7 @@ def find(name: str) -> Call:
 
 def clone(template: Call, email: str) -> Call:
     """The same call for this customer; the template stays as it is."""
-    return copy.replace(template, email=email)
+    return copy.replace(copy.deepcopy(template), email=email)
 
 
 def like(ticket: dict[str, Any]) -> Call:
