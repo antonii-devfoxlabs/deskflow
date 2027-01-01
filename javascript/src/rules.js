@@ -50,7 +50,8 @@ function business(facts) {
 
 // When the app crashes, a customer waits half as long.
 function crash(facts) {
-  return facts.category === 'crash' ? usual(facts) / 2 : null;
+  const aCrash = categories.has(categories.CRASH, facts.category);
+  return aCrash ? usual(facts) / 2 : null;
 }
 
 /**

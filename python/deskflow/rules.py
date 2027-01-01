@@ -46,7 +46,8 @@ def business(facts: Facts) -> int | None:
 
 def crash(facts: Facts) -> int | None:
     """When the app crashes, a customer waits half as long."""
-    return usual(facts) // 2 if facts.category == "crash" else None
+    a_crash = categories.has(categories.CRASH, facts.category)
+    return usual(facts) // 2 if a_crash else None
 
 
 @dataclass(frozen=True)

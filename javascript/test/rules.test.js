@@ -49,6 +49,11 @@ test('a crash halves the usual time on every plan', () => {
   assert.equal(within('normal', 'business', 'crash'), 12);
 });
 
+test('everything inside crash halves the usual time', () => {
+  assert.equal(within('high', 'basic', 'startup'), 4);
+  assert.equal(within('high', 'basic', 'app'), 8);
+});
+
 test('every limit keeps the contract', () => {
   const priorities = ['urgent', 'high', 'normal', 'low', 'vip', 'soon'];
   const everyKind = [];

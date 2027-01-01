@@ -42,7 +42,8 @@ function business(facts: Facts): number | null {
 
 // When the app crashes, a customer waits half as long.
 function crash(facts: Facts): number | null {
-  return facts.category === 'crash' ? usual(facts) / 2 : null;
+  const aCrash = categories.has(categories.CRASH, facts.category);
+  return aCrash ? usual(facts) / 2 : null;
 }
 
 // A limit with one number, the same for every ticket it is about.

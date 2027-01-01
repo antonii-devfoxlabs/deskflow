@@ -49,6 +49,11 @@ def test_a_crash_halves_the_usual_time_on_every_plan() -> None:
     assert within("normal", plan="business", category="crash") == 12
 
 
+def test_everything_inside_crash_halves_the_usual_time() -> None:
+    assert within("high", category="startup") == 4
+    assert within("high", category="app") == 8
+
+
 def test_every_limit_keeps_the_contract() -> None:
     every_kind = [
         rules.Facts(category, priority, plan)
