@@ -62,15 +62,26 @@ test('a page asks no question about the customer', (t) => {
   assert.match(questions[0], /FROM tickets/);
 });
 
-test('taking a ticket asks no question about the customer', (t) => {
-  const [number] = tickets.add([draft()]);
-  const send = new FakeMail().send;
-  const team = new desk.Desk(tickets, customers, send, new FakeClock().read);
-  const { mock } = t.mock.method(database, 'prepare');
-  team.assign(number, 'Grace');
-  const questions = mock.calls.map((call) => call.arguments[0]);
-  assert.ok(!questions.some((text) => text.includes('FROM customers')));
-});
+for (const [priority, expected] of [
+  ['high', 0],
+  ['urgent', 1],
+]) {
+  test(`${priority}: an email asks about the customer ${expected} times`, (t) => {
+    const [number] = tickets.add([{ ...draft(), priority }]);
+    const send = new FakeMail().send;
+    const team = new desk.Desk(
+      tickets,
+      customers,
+      send,
+      new FakeClock().read,
+    );
+    const { mock } = t.mock.method(database, 'prepare');
+    team.assign(number, 'Grace');
+    const questions = mock.calls.map((call) => call.arguments[0]);
+    const about = questions.filter((text) => text.includes('FROM customers'));
+    assert.equal(about.length, expected);
+  });
+}
 
 test('a ticket is still there when the file is opened again', (t) => {
   const path = newFile(t);

@@ -68,17 +68,8 @@ export class MemoryTickets implements TicketRepository {
     return id;
   }
 
-  save(ticket: Ticket | TicketRow): void {
-    const { customer } = ticket;
-    // A brief ticket has only a number, so the old customer stays.
-    const whole =
-      typeof customer === 'number'
-        ? this.#kept.get(ticket.id)!.customer
-        : customer;
-    this.#kept.set(
-      ticket.id,
-      structuredClone({ ...ticket, customer: whole }),
-    );
+  save(ticket: Ticket): void {
+    this.#kept.set(ticket.id, structuredClone(ticket));
   }
 
   remove(number: number): void {

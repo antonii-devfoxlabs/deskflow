@@ -3,6 +3,8 @@
 import sqlite3
 from typing import Any
 
+from deskflow.customer import LazyCustomer
+
 # Every question about tickets starts here, so none sees a removed one.
 # The table says agent_name, and a ticket says assignee.
 TICKETS = """
@@ -72,10 +74,14 @@ class SqliteTickets:
         row = self.brief(number)
         if row is None:
             return None
-        customer = self._database.execute(
-            "SELECT * FROM customers WHERE id = ?", (row["customer"],)
+        customer = LazyCustomer(row["customer"], self._customer)
+        return {**row, "customer": customer}
+
+    def _customer(self, number: int) -> dict[str, Any]:
+        row = self._database.execute(
+            "SELECT * FROM customers WHERE id = ?", (number,)
         ).fetchone()
-        return {**row, "customer": dict(customer)}
+        return dict(row)
 
     def brief(self, number: int) -> dict[str, Any] | None:
         row = self._database.execute(
@@ -116,10 +122,6 @@ class SqliteTickets:
         return number
 
     def save(self, ticket: dict[str, Any]) -> None:
-        customer = ticket["customer"]
-        # In a brief ticket, the customer is the number already.
-        if isinstance(customer, dict):
-            customer = customer["id"]
         self._database.execute(
             """
             UPDATE tickets SET
@@ -130,7 +132,7 @@ class SqliteTickets:
                 opened = :opened, due = :due
             WHERE id = :id
             """,
-            {**ticket, "customer": customer},
+            {**ticket, "customer": ticket["customer"]["id"]},
         )
 
     def remove(self, number: int) -> None:

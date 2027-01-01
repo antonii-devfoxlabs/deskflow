@@ -25,11 +25,10 @@ export function opened(ticket: Ticket): Message {
 }
 
 // If it is urgent, the agent also reads who the customer is.
-export function assigned(ticket: Ticket | TicketRow, to: string): Message {
+export function assigned(ticket: Ticket, to: string): Message {
   let body = ticket.subject;
-  const { customer } = ticket;
-  // In a brief ticket, the customer is only a number.
-  if (ticket.priority === 'urgent' && typeof customer !== 'number') {
+  if (ticket.priority === 'urgent') {
+    const { customer } = ticket;
     body += `\nCustomer: ${customer.name}, ${customer.email}`;
   }
   return message(to, `Ticket ${ticket.id} is yours`, body);

@@ -2,7 +2,7 @@
 
 import pytest
 
-from deskflow import emails, rules, screens
+from deskflow import rules, screens
 from deskflow.checklist import Checklist
 from deskflow.desk import (
     Call,
@@ -124,11 +124,11 @@ def test_every_email_ends_with_the_address(
 
 
 def test_an_urgent_email_says_who_the_customer_is(
-    desk: Desk, tickets: TicketRepository
+    desk: Desk, mail: FakeMail
 ) -> None:
     number = desk.submit("ada@example.com", "It is down", "crash", "urgent")
-    email = emails.assigned(find(tickets, number), to="grace@example.com")
-    assert email.body.startswith(
+    desk.assign(number, "Grace")
+    assert mail.sent[-1].body.startswith(
         "It is down\nCustomer: Ada, ada@example.com\n"
     )
 

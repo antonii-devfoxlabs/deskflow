@@ -61,16 +61,7 @@ export class MemoryTickets {
   }
 
   save(ticket) {
-    const { customer } = ticket;
-    // A brief ticket has only a number, so the old customer stays.
-    const whole =
-      typeof customer === 'number'
-        ? this.#kept.get(ticket.id).customer
-        : customer;
-    this.#kept.set(
-      ticket.id,
-      structuredClone({ ...ticket, customer: whole }),
-    );
+    this.#kept.set(ticket.id, structuredClone(ticket));
   }
 
   remove(number) {

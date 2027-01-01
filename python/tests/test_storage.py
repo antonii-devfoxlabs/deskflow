@@ -68,18 +68,24 @@ def test_a_page_asks_no_question_about_the_customer(
     assert "FROM tickets" in questions[0]
 
 
-def test_taking_a_ticket_asks_no_question_about_the_customer(
+@pytest.mark.parametrize(
+    ("priority", "expected"), [("high", 0), ("urgent", 1)]
+)
+def test_only_an_urgent_email_asks_a_question_about_the_customer(
     tickets: desk.TicketRepository,
     draft: dict[str, Any],
     database: sqlite3.Connection,
+    priority: str,
+    expected: int,
 ) -> None:
-    [number] = tickets.add([draft])
+    [number] = tickets.add([{**draft, "priority": priority}])
     customers = storage.SqliteCustomers(database)
     team = desk.Desk(tickets, customers, FakeMail().send, FakeClock().read)
     questions: list[str] = []
     database.set_trace_callback(questions.append)
     team.assign(number, "Grace")
-    assert not [text for text in questions if "FROM customers" in text]
+    about = [text for text in questions if "FROM customers" in text]
+    assert len(about) == expected
 
 
 def test_a_ticket_is_still_there_when_the_file_is_opened_again(

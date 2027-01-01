@@ -5,7 +5,6 @@ import { beforeEach, test } from 'node:test';
 
 import { Checklist } from '../src/checklist.js';
 import { brief, Desk, find } from '../src/desk.js';
-import * as emails from '../src/emails.js';
 import { FakeMail, MemoryCustomers, MemoryTickets } from '../src/memory.js';
 import * as rules from '../src/rules.js';
 import * as screens from '../src/screens.js';
@@ -114,8 +113,9 @@ test('an urgent email says who the customer is', () => {
     'crash',
     'urgent',
   );
-  const email = emails.assigned(find(tickets, number), 'grace@example.com');
-  assert.match(email.body, /^It is down\nCustomer: Ada, ada@example\.com\n/);
+  desk.assign(number, 'Grace');
+  const { body } = mail.sent.at(-1);
+  assert.match(body, /^It is down\nCustomer: Ada, ada@example\.com\n/);
 });
 
 test('a page shows a ticket nobody has', () => {

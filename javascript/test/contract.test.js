@@ -33,12 +33,19 @@ function draft(priority = 'high') {
   return desk.draft(new MemoryCustomers(), call, 1_000);
 }
 
+// A plain copy of a ticket. The customer is read field by field, because
+// a copy of a stand-in would have only the number.
+function plain({ customer, ...ticket }) {
+  const { id, name, email, plan } = customer;
+  return { ...ticket, customer: { id, name, email, plan } };
+}
+
 for (const { name, open } of storages) {
   test(`${name}: a ticket comes back as it was kept`, () => {
     const tickets = open();
     const [number] = tickets.add([draft()]);
     const added = { ...draft(), id: number };
-    assert.deepEqual(structuredClone(tickets.get(added.id)), added);
+    assert.deepEqual(plain(desk.find(tickets, added.id)), added);
     const changed = {
       ...added,
       subject: 'Refund for order 1042',
@@ -47,7 +54,7 @@ for (const { name, open } of storages) {
       due: 2_000,
     };
     tickets.save(changed);
-    assert.deepEqual(structuredClone(tickets.get(added.id)), changed);
+    assert.deepEqual(plain(desk.find(tickets, added.id)), changed);
   });
 
   test(`${name}: a brief ticket has only its customer's number`, () => {

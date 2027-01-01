@@ -32,9 +32,8 @@ def opened(ticket: dict[str, Any]) -> Message:
 def assigned(ticket: dict[str, Any], to: str) -> Message:
     """If it is urgent, the agent also reads who the customer is."""
     body = ticket["subject"]
-    customer = ticket["customer"]
-    # In a brief ticket, the customer is only a number.
-    if ticket["priority"] == "urgent" and isinstance(customer, dict):
+    if ticket["priority"] == "urgent":
+        customer = ticket["customer"]
         body += f"\nCustomer: {customer['name']}, {customer['email']}"
     return _message(
         to=to, subject=f"Ticket {ticket['id']} is yours", body=body

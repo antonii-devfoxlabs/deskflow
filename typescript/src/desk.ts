@@ -40,8 +40,8 @@ export interface TicketRepository {
   active(): TicketRow[];
   // Add every new ticket or none, and return their numbers.
   add(drafts: NewTicket[]): number[];
-  // Keep a ticket that came from get or brief, as it is now.
-  save(ticket: Ticket | TicketRow): void;
+  // Keep a ticket that came from get, as it is now.
+  save(ticket: Ticket): void;
   // Hide a ticket from get, brief and active; it is not deleted. Its number
   // stays taken.
   remove(number: number): void;
@@ -112,7 +112,7 @@ export class Desk {
     if (address === undefined) {
       throw new DeskError(`no agent is called ${agent}`);
     }
-    const ticket = brief(this.#tickets, number);
+    const ticket = find(this.#tickets, number);
     this.#tickets.save({ ...ticket, assignee: agent, started: 1 });
     this.#send(emails.assigned(ticket, address));
   }

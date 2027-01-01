@@ -66,11 +66,7 @@ class MemoryTickets:
         return number
 
     def save(self, ticket: dict[str, Any]) -> None:
-        kept = deepcopy(ticket)
-        # A brief ticket has only a number, so the old customer stays.
-        if not isinstance(kept["customer"], dict):
-            kept["customer"] = self._kept[ticket["id"]]["customer"]
-        self._kept[ticket["id"]] = kept
+        self._kept[ticket["id"]] = deepcopy(ticket)
 
     def remove(self, number: int) -> None:
         self._removed.add(number)
