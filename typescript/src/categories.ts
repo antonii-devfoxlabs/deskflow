@@ -9,9 +9,11 @@ export type Group = {
   readonly inside: readonly Category[];
 };
 
+const UPLOAD: Group = { name: 'upload', inside: ['photo', 'video'] };
+
 export const CRASH: Group = {
   name: 'crash',
-  inside: ['startup', 'upload'],
+  inside: ['startup', UPLOAD],
 };
 
 export const TEAMS: Record<string, Category[]> = {

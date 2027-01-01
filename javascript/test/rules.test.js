@@ -12,6 +12,7 @@ test('a category goes to its team', () => {
   assert.equal(rules.route('payments', 'normal'), 'Billing');
   assert.equal(rules.route('crash', 'normal'), 'Technical');
   assert.equal(rules.route('startup', 'normal'), 'Technical');
+  assert.equal(rules.route('photo', 'normal'), 'Technical');
 });
 
 test('an unknown category goes to General', () => {
@@ -51,6 +52,7 @@ test('a crash halves the usual time on every plan', () => {
 
 test('everything inside crash halves the usual time', () => {
   assert.equal(within('high', 'basic', 'startup'), 4);
+  assert.equal(within('high', 'basic', 'photo'), 4);
   assert.equal(within('high', 'basic', 'app'), 8);
 });
 

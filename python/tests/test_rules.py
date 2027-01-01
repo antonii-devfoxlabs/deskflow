@@ -13,6 +13,7 @@ def test_a_category_goes_to_its_team() -> None:
     assert rules.route("payments", "normal") == "Billing"
     assert rules.route("crash", "normal") == "Technical"
     assert rules.route("startup", "normal") == "Technical"
+    assert rules.route("photo", "normal") == "Technical"
 
 
 def test_an_unknown_category_goes_to_general() -> None:
@@ -51,6 +52,7 @@ def test_a_crash_halves_the_usual_time_on_every_plan() -> None:
 
 def test_everything_inside_crash_halves_the_usual_time() -> None:
     assert within("high", category="startup") == 4
+    assert within("high", category="photo") == 4
     assert within("high", category="app") == 8
 
 

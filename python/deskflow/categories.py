@@ -14,7 +14,8 @@ class Group:
 # A category is only a name, or it is a group.
 type Category = str | Group
 
-CRASH = Group("crash", ("startup", "upload"))
+UPLOAD = Group("upload", ("photo", "video"))
+CRASH = Group("crash", ("startup", UPLOAD))
 
 TEAMS: dict[str, tuple[Category, ...]] = {
     "Billing": (

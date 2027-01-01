@@ -13,9 +13,12 @@
  */
 
 /** @type {Group} */
+const UPLOAD = { name: 'upload', inside: ['photo', 'video'] };
+
+/** @type {Group} */
 export const CRASH = {
   name: 'crash',
-  inside: ['startup', 'upload'],
+  inside: ['startup', UPLOAD],
 };
 
 /** @type {Record<string, Category[]>} */
