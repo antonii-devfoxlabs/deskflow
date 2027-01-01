@@ -45,7 +45,7 @@ export function find(name: string): Call {
 }
 
 // The same call for this customer; the template stays as it is.
-export function copy(template: Call, email: string): Call {
+export function clone(template: Call, email: string): Call {
   return { ...template, email };
 }
 

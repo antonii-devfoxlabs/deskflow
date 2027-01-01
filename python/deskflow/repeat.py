@@ -23,7 +23,7 @@ def main() -> None:
             template = templates.like(ticket)
         else:
             template = templates.find(source)
-        calls = [templates.copy(template, address) for address in addresses]
+        calls = [templates.clone(template, address) for address in addresses]
         for number in app.desk.enter(calls):
             print(screens.page(app.tickets, number))
         print(f"Emails sent: {len(outbox)}")

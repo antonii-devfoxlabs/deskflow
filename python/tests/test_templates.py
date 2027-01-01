@@ -10,7 +10,7 @@ from fakes import FakeClock
 
 def test_a_copy_has_an_address_and_the_template_still_has_none() -> None:
     template = templates.find("password")
-    call = templates.copy(template, "ben@example.com")
+    call = templates.clone(template, "ben@example.com")
     assert (call.email, call.category) == ("ben@example.com", "password")
     assert template.email == ""
 

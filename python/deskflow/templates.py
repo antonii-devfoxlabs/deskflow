@@ -1,6 +1,6 @@
 """Templates: calls that are ready, all but the customer's address."""
 
-from dataclasses import replace
+import copy
 from typing import Any
 
 from deskflow.desk import Call, DeskError
@@ -21,9 +21,9 @@ def find(name: str) -> Call:
     return TEMPLATES[name]
 
 
-def copy(template: Call, email: str) -> Call:
+def clone(template: Call, email: str) -> Call:
     """The same call for this customer; the template stays as it is."""
-    return replace(template, email=email)
+    return copy.replace(template, email=email)
 
 
 def like(ticket: dict[str, Any]) -> Call:

@@ -17,7 +17,7 @@ const app = wiring.build(factory);
 const template = /^\d+$/.test(source)
   ? templates.like(find(app.tickets, Number(source)))
   : templates.find(source);
-const calls = addresses.map((email) => templates.copy(template, email));
+const calls = addresses.map((email) => templates.clone(template, email));
 for (const number of app.desk.enter(calls)) {
   console.log(screens.page(app.tickets, number));
 }

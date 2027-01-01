@@ -11,7 +11,7 @@ import { FakeClock } from './fakes.ts';
 
 test('a copy has an address and the template still has none', () => {
   const template = templates.find('password');
-  const call = templates.copy(template, 'ben@example.com');
+  const call = templates.clone(template, 'ben@example.com');
   assert.deepEqual(
     [call.email, call.category],
     ['ben@example.com', 'password'],
