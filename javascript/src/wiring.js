@@ -95,15 +95,17 @@ export function choose(settings) {
   const stopped = (settings.DESKFLOW_STOPPED ?? '').split(' ');
   if (mode === 'real') {
     const mail = delivery.through(new Mailer('deskflow'));
+    const allowed = delivery.guarded(mail, stopped);
     return new SqliteFactory(
       'deskflow.db',
-      delivery.logged(mail, 'emails.log', stopped),
+      delivery.logged(allowed, 'emails.log'),
     );
   }
   if (mode === 'practice') {
+    const allowed = delivery.guarded(delivery.pretend, stopped);
     return new SqliteFactory(
       'practice.db',
-      delivery.logged(delivery.pretend, 'practice.log', stopped),
+      delivery.logged(allowed, 'practice.log'),
     );
   }
   if (mode === 'test') {

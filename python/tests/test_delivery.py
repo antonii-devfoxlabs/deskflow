@@ -61,11 +61,3 @@ def test_a_logged_send_sends_and_writes_a_line(tmp_path: Path) -> None:
         "ada@example.com: Ticket 1",
         "ada@example.com: Ticket 1",
     ]
-
-
-def test_a_stopped_address_gets_no_email(tmp_path: Path) -> None:
-    mail = FakeMail()
-    log = tmp_path / "emails.log"
-    send = delivery.logged(mail.send, str(log), ["omar@example.com"])
-    send(Message("omar@example.com", "Ticket 2 is yours", "Hello Omar"))
-    assert mail.sent == []

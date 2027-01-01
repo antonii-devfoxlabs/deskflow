@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from deskflow import delivery, desk, morning, wiring
+from deskflow.emails import Message
 from deskflow.guard import NotOpen
 from deskflow.memory import MemoryFactory
 from deskflow.vendor.mailer import outbox
@@ -53,6 +54,23 @@ def test_a_practice_touches_nothing_of_the_real_desk(
     assert files == ["practice.db", "practice.log"]
     log = Path("practice.log").read_text(encoding="utf-8")
     assert log == "ada@example.com: Ticket 1: Refund, please\n"
+
+
+@pytest.mark.parametrize("mode", ["real", "practice"])
+def test_a_stopped_address_is_refused_in_both_modes(
+    mode: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    settings = {
+        "DESKFLOW_MODE": mode,
+        "DESKFLOW_STOPPED": "omar@example.com mia@example.com",
+    }
+    with closing(wiring.choose(settings)) as factory:
+        send = factory.send()
+        for name in ["omar", "mia"]:
+            with pytest.raises(desk.NotSent, match="stopped"):
+                send(Message(f"{name}@example.com", "Hello", "Hello"))
+        send(Message("grace@example.com", "Hello", "Hello"))
 
 
 def test_an_old_setting_moves_no_file(

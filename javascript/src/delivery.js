@@ -52,18 +52,14 @@ export function guarded(send, stopped) {
 }
 
 /**
- * Wrap a send, so that every email also gets a line in this file. No
- * email goes to a stopped address.
+ * Wrap a send, so that every email also gets a line in this file.
  * @param {Send} send
  * @param {string} path
- * @param {string[]} stopped
  * @returns {Send}
  */
-export function logged(send, path, stopped = []) {
+export function logged(send, path) {
   return (message) => {
-    if (!stopped.includes(message.to)) {
-      send(message);
-    }
+    send(message);
     appendFileSync(path, `${message.to}: ${message.subject}\n`);
   };
 }

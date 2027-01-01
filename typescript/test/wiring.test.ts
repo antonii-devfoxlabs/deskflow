@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { type TestContext, test } from 'node:test';
 
 import * as delivery from '../src/delivery.ts';
-import { find } from '../src/desk.ts';
+import { find, NotSent } from '../src/desk.ts';
 import { NotOpen } from '../src/guard.ts';
 import { MemoryFactory } from '../src/memory.ts';
 import * as morning from '../src/morning.ts';
@@ -76,6 +76,25 @@ test('a practice touches nothing of the real desk', (t) => {
   const log = readFileSync('practice.log', 'utf8');
   assert.equal(log, 'ada@example.com: Ticket 1: Refund, please\n');
 });
+
+for (const mode of ['real', 'practice']) {
+  test(`a stopped address is refused in the mode ${mode}`, (t) => {
+    enterEmptyFolder(t);
+    using factory = wiring.choose({
+      DESKFLOW_MODE: mode,
+      DESKFLOW_STOPPED: 'omar@example.com mia@example.com',
+    });
+    const send = factory.send();
+    for (const name of ['omar', 'mia']) {
+      const to = `${name}@example.com`;
+      assert.throws(
+        () => send({ to, subject: 'Hello', body: 'Hello' }),
+        NotSent,
+      );
+    }
+    send({ to: 'grace@example.com', subject: 'Hello', body: 'Hello' });
+  });
+}
 
 test('an old setting moves no file', (t) => {
   const folder = enterEmptyFolder(t);

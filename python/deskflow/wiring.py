@@ -104,14 +104,16 @@ def choose(settings: Mapping[str, str]) -> ProgramFactory:
     stopped = settings.get("DESKFLOW_STOPPED", "").split()
     if mode == "real":
         mail = delivery.through(Mailer("deskflow"))
+        allowed = delivery.guarded(mail, stopped)
         return SqliteFactory(
             path="deskflow.db",
-            send=delivery.logged(mail, "emails.log", stopped),
+            send=delivery.logged(allowed, "emails.log"),
         )
     if mode == "practice":
+        allowed = delivery.guarded(delivery.pretend, stopped)
         return SqliteFactory(
             path="practice.db",
-            send=delivery.logged(delivery.pretend, "practice.log", stopped),
+            send=delivery.logged(allowed, "practice.log"),
         )
     if mode == "test":
         return MemoryFactory()

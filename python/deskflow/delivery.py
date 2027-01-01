@@ -41,15 +41,11 @@ def guarded(send: Send, stopped: Collection[str]) -> Send:
     return send_or_refuse
 
 
-def logged(send: Send, path: str, stopped: Collection[str] = ()) -> Send:
-    """Wrap a send, so that every email also gets a line in this file.
-
-    No email goes to a stopped address.
-    """
+def logged(send: Send, path: str) -> Send:
+    """Wrap a send, so that every email also gets a line in this file."""
 
     def send_and_log(message: Message) -> None:
-        if message.to not in stopped:
-            send(message)
+        send(message)
         with open(path, "a", encoding="utf-8") as log:
             log.write(f"{message.to}: {message.subject}\n")
 
