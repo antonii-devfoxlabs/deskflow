@@ -149,7 +149,7 @@ with the same names in all three languages:
 | `tree`       | The kinds of category, and what each one answers  |
 | `emails`     | The words of every email                          |
 | `morning`    | Every morning: each agent's open tickets          |
-| `delivery`   | Hands an email to the mail provider, and logs it  |
+| `delivery`   | Hands an email to the provider: a guard and a log |
 | `storage`    | SQLite: its tables, the tickets and the customers |
 | `customer`   | Two stand-ins: a customer who waits, and a guard  |
 | `guard`      | A stand-in for any object, with a list of names   |
@@ -247,17 +247,38 @@ a guard, from the file `guard`. Its list is short: `get` and `active`. Any
 other name stops the program with an error, and so does a new method that
 nobody thought of. The guard works in front of any object.
 
+### Addresses that get no email
+
+Sometimes an address must get no email for a while, because somebody
+else may read the mailbox. Put it into the setting `DESKFLOW_STOPPED`. For
+more than one address, put a space between them.
+
+Two functions in `delivery` stand in front of the send, and each has one
+job. `guarded` refuses a stopped address with the error `NotSent`.
+`logged` writes one line for every email, and adds `(not sent)` if it was
+refused. `wiring` joins them, with the log on the outside. So the log
+also sees what the guard refuses. You can take the log out, and the guard
+still works.
+
+A wrong letter in the setting stops nobody. So check the daily program:
+it prints `Not sent` and the address if this agent has open tickets. The
+desk saves before it writes an email. If you give a ticket to an agent
+with a stopped address, the ticket is theirs, and then the program stops
+with the error. So name this agent when you start the daily program. Then
+they get no new ticket.
+
 ### Where the files go
 
 The programs keep the tickets in `deskflow.db`, and write a line to
-`emails.log` for every email that goes out. Both files are in the
+`emails.log` for every email. Both files are in the
 folder you run the programs from. The demo starts the tickets again
 on every run. The log only grows; delete it when you like.
 
 A `deskflow.db` from before the column `agent_name` gets the new name
 when a program opens it. Its tickets stay.
 
-There is one setting, `DESKFLOW_MODE`. It says where the program runs:
+There are two settings. `DESKFLOW_STOPPED` is described above.
+`DESKFLOW_MODE` says where the program runs:
 
 | `DESKFLOW_MODE` | For           | Tickets       | Emails                  |
 | --------------- | ------------- | ------------- | ----------------------- |
@@ -265,12 +286,12 @@ There is one setting, `DESKFLOW_MODE`. It says where the program runs:
 | `practice`      | Your laptop   | `practice.db` | Only to `practice.log`  |
 | `test`          | The tests     | In memory     | Only in memory          |
 
-Without the setting, the mode is `real`. Any other word is an error. In
+Without this setting, the mode is `real`. Any other word is an error. In
 the mode `test`, the tickets are gone when the program ends. So the daily
 program finds nothing there, and the answer program stops with an error.
 
-`wiring` is the only file that reads the setting. It makes one factory
-from it, and the factory brings every part that touches the world: the
+`wiring` is the only file that reads the settings. It makes one factory
+from them, and the factory brings every part that touches the world: the
 tickets, the customers and the way out for the emails. So nobody can join
 the real tickets with the emails of a practice.
 
