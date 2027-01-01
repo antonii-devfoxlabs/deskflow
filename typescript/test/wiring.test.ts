@@ -6,13 +6,16 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { type TestContext, test } from 'node:test';
 
+import { Checklist } from '../src/checklist.ts';
 import * as delivery from '../src/delivery.ts';
-import { find, NotSent } from '../src/desk.ts';
+import { draft, find, NotSent } from '../src/desk.ts';
 import { NotOpen } from '../src/guard.ts';
 import { MemoryFactory } from '../src/memory.ts';
-import { Message } from '../src/messages.ts';
+import * as messages from '../src/messages.ts';
 import * as morning from '../src/morning.ts';
+import { posts } from '../src/vendor/chat.ts';
 import { outbox } from '../src/vendor/mailer.ts';
+import { texts } from '../src/vendor/sms.ts';
 import * as wiring from '../src/wiring.ts';
 
 test('the desk and the morning use the same parts', () => {
@@ -29,7 +32,7 @@ test('the desk and the morning use the same parts', () => {
   assert.deepEqual(
     factory.mail.sent.map((each) => [each.to, each.subject]),
     [
-      ['@ada', 'Ticket 1: Refund, please'],
+      ['ada@example.com', 'Ticket 1: Refund, please'],
       ['grace@example.com', 'Ticket 1 is yours'],
       ['grace@example.com', 'Your open tickets'],
     ],
@@ -75,7 +78,7 @@ test('a practice touches nothing of the real desk', (t) => {
   const files = readdirSync(folder).sort();
   assert.deepEqual(files, ['practice.db', 'practice.log']);
   const log = readFileSync('practice.log', 'utf8');
-  assert.equal(log, '@ada: Ticket 1: Refund, please\n');
+  assert.equal(log, 'ada@example.com: Ticket 1: Refund, please\n');
 });
 
 for (const mode of ['real', 'practice']) {
@@ -88,12 +91,56 @@ for (const mode of ['real', 'practice']) {
     const send = factory.send();
     for (const name of ['omar', 'mia']) {
       const to = `${name}@example.com`;
-      const hello = new Message(to, 'Hello', 'Hello');
-      assert.throws(() => send(hello), NotSent);
+      assert.throws(
+        () => send({ to, subject: 'Hello', body: 'Hello' }),
+        NotSent,
+      );
     }
-    send(new Message('grace@example.com', 'Hello', 'Hello'));
+    send({ to: 'grace@example.com', subject: 'Hello', body: 'Hello' });
   });
 }
+
+test('a stopped person is reached on no channel', (t) => {
+  enterEmptyFolder(t);
+  texts.length = 0;
+  using factory = wiring.choose({ DESKFLOW_STOPPED: 'ben@example.com' });
+  const hello = { to: 'ben@example.com', subject: 'Hello', body: 'Hello' };
+  assert.throws(() => factory.send()(hello), NotSent);
+  assert.deepEqual(texts, []);
+});
+
+test('every kind of message goes out on every channel', (t) => {
+  enterEmptyFolder(t);
+  for (const provided of [outbox, posts, texts]) {
+    provided.length = 0;
+  }
+  using factory = wiring.choose({});
+  factory.reset();
+  const app = wiring.build(factory);
+  const call = {
+    email: 'ben@example.com',
+    subject: 'The app is slow',
+    category: 'slow',
+    priority: 'normal',
+    steps: new Checklist([]),
+  };
+  const ticket = {
+    ...draft(factory.customers(), call, 0),
+    id: 1,
+    assignee: 'Omar',
+  };
+  for (const name of ['grace', 'ada', 'ben']) {
+    const to = `${name}@example.com`;
+    const customer = { ...ticket.customer, email: to };
+    const sentTo = { ...ticket, customer };
+    app.send(messages.opened(sentTo));
+    app.send(messages.assigned(sentTo, to));
+    app.send(messages.answered(sentTo, 'Try it again now.'));
+    app.send(messages.closed(sentTo, to));
+    app.send(messages.reminded([[{ ...ticket, customer: 2 }, 'open']], to));
+  }
+  assert.deepEqual([outbox.length, posts.length, texts.length], [5, 5, 5]);
+});
 
 test('an old setting moves no file', (t) => {
   const folder = enterEmptyFolder(t);

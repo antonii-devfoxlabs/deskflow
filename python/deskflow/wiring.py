@@ -5,7 +5,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Protocol
 
-from deskflow import delivery, storage
+from deskflow import channels, delivery, storage
 from deskflow.desk import (
     Clock,
     CustomerRepository,
@@ -105,10 +105,14 @@ def choose(settings: Mapping[str, str]) -> ProgramFactory:
     mode = settings.get("DESKFLOW_MODE", "real")
     stopped = settings.get("DESKFLOW_STOPPED", "").split()
     if mode == "real":
-        provided = delivery.through(
-            Mailer("deskflow"), Chat("deskflow"), Sms("deskflow")
+        reached = delivery.reach(
+            {
+                "email": channels.email(Mailer("deskflow")),
+                "chat": channels.chat(Chat("deskflow")),
+                "sms": channels.sms(Sms("deskflow")),
+            }
         )
-        allowed = delivery.guarded(provided, stopped)
+        allowed = delivery.guarded(reached, stopped)
         return SqliteFactory(
             path="deskflow.db",
             send=delivery.logged(allowed, "messages.log"),

@@ -34,15 +34,16 @@ test('an agent gets a list of their open tickets', () => {
   desk.reply(second, 'It is on its way.');
   mail.sent.length = 0;
   morning.remind(tickets, mail.send);
-  assert.equal(mail.sent.length, 1);
-  const { to, subject, body } = mail.sent[0]!;
-  assert.deepEqual([to, subject], ['grace@example.com', 'Your open tickets']);
-  assert.equal(
-    body,
-    'Ticket 1: Refund, please, in progress\n' +
-      'Ticket 2: Refund, please, waiting for the customer\n\n' +
-      'Deskflow Ltd, 5 Mill Road, Leeds',
-  );
+  assert.deepEqual(mail.sent, [
+    {
+      to: 'grace@example.com',
+      subject: 'Your open tickets',
+      body: [
+        'Ticket 1: Refund, please, in progress',
+        'Ticket 2: Refund, please, waiting for the customer',
+      ].join('\n'),
+    },
+  ]);
 });
 
 test('an agent without open tickets gets no list', () => {

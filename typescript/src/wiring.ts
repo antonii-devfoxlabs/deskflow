@@ -2,6 +2,7 @@
 
 import type { DatabaseSync } from 'node:sqlite';
 
+import * as channels from './channels.ts';
 import * as delivery from './delivery.ts';
 import {
   type Clock,
@@ -101,12 +102,12 @@ export function choose(settings: Settings): ProgramFactory {
   const mode = settings.DESKFLOW_MODE ?? 'real';
   const stopped = (settings.DESKFLOW_STOPPED ?? '').split(' ');
   if (mode === 'real') {
-    const provided = delivery.through(
-      new Mailer('deskflow'),
-      new Chat('deskflow'),
-      new Sms('deskflow'),
-    );
-    const allowed = delivery.guarded(provided, stopped);
+    const reached = delivery.reach({
+      email: channels.email(new Mailer('deskflow')),
+      chat: channels.chat(new Chat('deskflow')),
+      sms: channels.sms(new Sms('deskflow')),
+    });
+    const allowed = delivery.guarded(reached, stopped);
     return new SqliteFactory(
       'deskflow.db',
       delivery.logged(allowed, 'messages.log'),

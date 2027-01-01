@@ -1,34 +1,23 @@
-"""The edge: hands the desk's messages to the providers."""
+"""The edge: the way of a message, from the desk to its channel."""
 
-from collections.abc import Collection
+from collections.abc import Collection, Mapping
+from dataclasses import replace
 
+from deskflow import contacts
 from deskflow.desk import NotSent, Send
 from deskflow.messages import Message
-from deskflow.vendor.chat import Chat, Unknown, posts
-from deskflow.vendor.mailer import Mailer, Refused, outbox
-from deskflow.vendor.sms import Rejected, Sms, texts
-
-DESK_EMAIL = "desk@example.com"
+from deskflow.vendor.chat import posts
+from deskflow.vendor.mailer import outbox
+from deskflow.vendor.sms import texts
 
 
-def through(mailer: Mailer, chat: Chat, sms: Sms) -> Send:
-    """Make the send that hands every message to its provider."""
+def reach(channels: Mapping[str, Send]) -> Send:
+    """Make the send that takes the channel each person wants."""
 
     def deliver(message: Message) -> None:
-        try:
-            if message.channel == "chat":
-                chat.post(message.to, message.body)
-            elif message.channel == "sms":
-                sms.text(message.to, message.body)
-            else:
-                mailer.send(
-                    sender=DESK_EMAIL,
-                    to=[message.to],
-                    subject=message.subject,
-                    text=message.body,
-                )
-        except (Refused, Unknown, Rejected) as error:
-            raise NotSent(str(error)) from error
+        contact = contacts.find(message.to)
+        send = channels[contact.channel]
+        send(replace(message, to=contact.to))
 
     return deliver
 

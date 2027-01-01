@@ -11,9 +11,9 @@ import { Sms, texts } from '../src/vendor/sms.ts';
 
 const BEN = '+44 7700 900456';
 
-// A message as the desk makes it, by whatever channel it will go.
+// A message as the desk makes it, for any channel.
 function message(to: string, subject: string, body: string) {
-  return { to, subject, body, channel: 'email' };
+  return { to, subject, body };
 }
 
 test('an email has a subject, and ends with the address', () => {

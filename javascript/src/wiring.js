@@ -1,5 +1,6 @@
 // The one place that makes every part and joins them.
 
+import * as channels from './channels.js';
 import * as delivery from './delivery.js';
 import { Desk } from './desk.js';
 import { guard } from './guard.js';
@@ -96,12 +97,12 @@ export function choose(settings) {
   const mode = settings.DESKFLOW_MODE ?? 'real';
   const stopped = (settings.DESKFLOW_STOPPED ?? '').split(' ');
   if (mode === 'real') {
-    const provided = delivery.through(
-      new Mailer('deskflow'),
-      new Chat('deskflow'),
-      new Sms('deskflow'),
-    );
-    const allowed = delivery.guarded(provided, stopped);
+    const reached = delivery.reach({
+      email: channels.email(new Mailer('deskflow')),
+      chat: channels.chat(new Chat('deskflow')),
+      sms: channels.sms(new Sms('deskflow')),
+    });
+    const allowed = delivery.guarded(reached, stopped);
     return new SqliteFactory(
       'deskflow.db',
       delivery.logged(allowed, 'messages.log'),

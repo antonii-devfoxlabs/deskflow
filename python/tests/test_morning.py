@@ -5,6 +5,7 @@ import pytest
 from deskflow import morning
 from deskflow.desk import AGENTS, Desk, TicketRepository
 from deskflow.memory import FakeMail, MemoryCustomers, MemoryTickets
+from deskflow.messages import Message
 from fakes import FakeClock
 
 
@@ -36,14 +37,14 @@ def test_an_agent_gets_a_list_of_their_open_tickets(
     desk.reply(second, "It is on its way.")
     mail.sent.clear()
     morning.remind(tickets, mail.send)
-    [message] = mail.sent
-    assert message.to == "grace@example.com"
-    assert message.subject == "Your open tickets"
-    assert message.body == (
-        "Ticket 1: Refund, please, in progress\n"
-        "Ticket 2: Refund, please, waiting for the customer\n\n"
-        "Deskflow Ltd, 5 Mill Road, Leeds"
-    )
+    assert mail.sent == [
+        Message(
+            "grace@example.com",
+            "Your open tickets",
+            "Ticket 1: Refund, please, in progress\n"
+            "Ticket 2: Refund, please, waiting for the customer",
+        )
+    ]
 
 
 def test_an_agent_without_open_tickets_gets_no_list(

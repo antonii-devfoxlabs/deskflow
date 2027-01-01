@@ -5,11 +5,18 @@ from pathlib import Path
 
 import pytest
 
-from deskflow import delivery, desk, morning, wiring
+from deskflow import delivery, desk, messages, morning, wiring
+from deskflow.checklist import Checklist
 from deskflow.guard import NotOpen
 from deskflow.memory import MemoryFactory
 from deskflow.messages import Message
+from deskflow.vendor.chat import posts
 from deskflow.vendor.mailer import outbox
+from deskflow.vendor.sms import texts
+
+CALL = desk.Call(
+    "ben@example.com", "The app is slow", "slow", "normal", Checklist([])
+)
 
 
 def test_the_desk_and_the_morning_use_the_same_parts() -> None:
@@ -21,7 +28,7 @@ def test_the_desk_and_the_morning_use_the_same_parts() -> None:
     app.desk.assign(number, "Grace")
     morning.remind(app.tickets, app.send)
     assert [(each.to, each.subject) for each in factory.mail.sent] == [
-        ("@ada", "Ticket 1: Refund, please"),
+        ("ada@example.com", "Ticket 1: Refund, please"),
         ("grace@example.com", "Ticket 1 is yours"),
         ("grace@example.com", "Your open tickets"),
     ]
@@ -53,7 +60,7 @@ def test_a_practice_touches_nothing_of_the_real_desk(
     files = sorted(file.name for file in tmp_path.iterdir())
     assert files == ["practice.db", "practice.log"]
     log = Path("practice.log").read_text(encoding="utf-8")
-    assert log == "@ada: Ticket 1: Refund, please\n"
+    assert log == "ada@example.com: Ticket 1: Refund, please\n"
 
 
 @pytest.mark.parametrize("mode", ["real", "practice"])
@@ -71,6 +78,47 @@ def test_a_stopped_address_is_refused_in_both_modes(
             with pytest.raises(desk.NotSent, match="stopped"):
                 send(Message(f"{name}@example.com", "Hello", "Hello"))
         send(Message("grace@example.com", "Hello", "Hello"))
+
+
+def test_a_stopped_person_is_reached_on_no_channel(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    texts.clear()
+    settings = {"DESKFLOW_STOPPED": "ben@example.com"}
+    hello = Message("ben@example.com", "Hello", "Hello")
+    with closing(wiring.choose(settings)) as factory:
+        send = factory.send()
+        with pytest.raises(desk.NotSent, match="stopped"):
+            send(hello)
+    assert texts == []
+
+
+def test_every_kind_of_message_goes_out_on_every_channel(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    for provided in [outbox, posts, texts]:
+        provided.clear()
+    with closing(wiring.choose({})) as factory:
+        factory.reset()
+        app = wiring.build(factory)
+        ticket = {
+            **desk.draft(factory.customers(), CALL, now=0),
+            "id": 1,
+            "assignee": "Omar",
+        }
+        for to in ["grace@example.com", "ada@example.com", "ben@example.com"]:
+            reader = {
+                **ticket,
+                "customer": {**ticket["customer"], "email": to},
+            }
+            app.send(messages.opened(reader))
+            app.send(messages.assigned(reader, to))
+            app.send(messages.answered(reader, "Try it again now."))
+            app.send(messages.closed(reader, to))
+            app.send(messages.reminded([(reader, "open")], to))
+    assert [len(outbox), len(posts), len(texts)] == [5, 5, 5]
 
 
 def test_an_old_setting_moves_no_file(

@@ -1,61 +1,32 @@
-"""The edge, tested against the providers' stand-ins."""
+"""The way of a message, from the desk to its channel."""
 
 from pathlib import Path
 
 import pytest
 
-from deskflow import delivery
-from deskflow.desk import NotSent, Send
+from deskflow import channels, delivery
+from deskflow.desk import NotSent
 from deskflow.memory import FakeMail
 from deskflow.messages import Message
-from deskflow.vendor.chat import Chat, posts
-from deskflow.vendor.mailer import Mailer, outbox
-from deskflow.vendor.sms import Sms, texts
+from deskflow.vendor.mailer import Mailer
 
 
-def providers() -> Send:
-    """The real send, with a stand-in for every provider."""
-    return delivery.through(
-        Mailer("deskflow"), Chat("deskflow"), Sms("deskflow")
-    )
-
-
-def test_every_email_goes_to_the_mailer() -> None:
-    outbox.clear()
-    send = providers()
-    send(Message("ada@example.com", "Ticket 1", "Hello Ada"))
-    assert outbox == [
-        {
-            "from": "desk@example.com",
-            "to": ["ada@example.com"],
-            "subject": "Ticket 1",
-            "text": "Hello Ada",
-        }
-    ]
-
-
-def test_every_post_goes_to_the_chat() -> None:
-    posts.clear()
-    providers()(Message("@ada", "Ticket 1", "Hello Ada", "chat"))
-    assert posts == [{"name": "@ada", "text": "Hello Ada"}]
-
-
-def test_every_sms_goes_to_the_phone() -> None:
-    texts.clear()
-    providers()(Message("+44 7700 900456", "Ticket 2", "Hello Ben", "sms"))
-    assert texts == [{"number": "+44 7700 900456", "words": "Hello Ben"}]
-
-
-@pytest.mark.parametrize("channel", ["email", "chat", "sms"])
-def test_a_provider_that_refuses_is_heard_as_not_sent(channel: str) -> None:
-    with pytest.raises(NotSent, match="nobody"):
-        providers()(Message("nobody", "Ticket 1", "Hello", channel))
+def test_every_person_is_reached_on_their_own_channel() -> None:
+    sends = {name: FakeMail() for name in ["email", "chat", "sms"]}
+    send = delivery.reach({name: fake.send for name, fake in sends.items()})
+    for person in ["ada", "ben", "grace"]:
+        send(Message(f"{person}@example.com", "Ticket 1", "Hello"))
+    assert {name: fake.sent for name, fake in sends.items()} == {
+        "chat": [Message("@ada", "Ticket 1", "Hello")],
+        "sms": [Message("+44 7700 900456", "Ticket 1", "Hello")],
+        "email": [Message("grace@example.com", "Ticket 1", "Hello")],
+    }
 
 
 def test_the_real_send_and_the_fake_refuse_in_the_same_way() -> None:
     mail = FakeMail()
     mail.refuse("grace")
-    for send in [providers(), mail.send]:
+    for send in [channels.email(Mailer("deskflow")), mail.send]:
         with pytest.raises(NotSent, match="grace"):
             send(Message("grace", "Ticket 1", "Hello Grace"))
 

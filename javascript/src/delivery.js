@@ -1,51 +1,26 @@
-// The edge: hands the desk's messages to the providers.
+// The edge: the way of a message, from the desk to its channel.
 
 import { appendFileSync } from 'node:fs';
 
+import * as contacts from './contacts.js';
 import { NotSent } from './desk.js';
-import { posts, Unknown } from './vendor/chat.js';
-import { outbox, Refused } from './vendor/mailer.js';
-import { Rejected, texts } from './vendor/sms.js';
+import { posts } from './vendor/chat.js';
+import { outbox } from './vendor/mailer.js';
+import { texts } from './vendor/sms.js';
 
+/** @import { Contact } from './contacts.js' */
 /** @import { Send } from './desk.js' */
-/** @import { Chat } from './vendor/chat.js' */
-/** @import { Mailer } from './vendor/mailer.js' */
-/** @import { Sms } from './vendor/sms.js' */
-
-const DESK_EMAIL = 'desk@example.com';
 
 /**
- * Make the send that hands every message to its provider.
- * @param {Mailer} mailer
- * @param {Chat} chat
- * @param {Sms} sms
+ * Make the send that takes the channel each person wants.
+ * @param {Record<Contact['channel'], Send>} channels
  * @returns {Send}
  */
-export function through(mailer, chat, sms) {
+export function reach(channels) {
   return (message) => {
-    try {
-      if (message.channel === 'chat') {
-        chat.post(message.to, message.body);
-      } else if (message.channel === 'sms') {
-        sms.text(message.to, message.body);
-      } else {
-        mailer.send({
-          from: DESK_EMAIL,
-          to: [message.to],
-          subject: message.subject,
-          text: message.body,
-        });
-      }
-    } catch (error) {
-      if (
-        error instanceof Refused ||
-        error instanceof Unknown ||
-        error instanceof Rejected
-      ) {
-        throw new NotSent(error.message, { cause: error });
-      }
-      throw error;
-    }
+    const { channel, to } = contacts.find(message.to);
+    const send = channels[channel];
+    send({ ...message, to });
   };
 }
 

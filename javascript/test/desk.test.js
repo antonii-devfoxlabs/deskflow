@@ -31,7 +31,7 @@ test('a new ticket is open and its customer gets a message', () => {
   assert.equal(rules.status(find(tickets, number)), 'open');
   assert.deepEqual(
     mail.sent.map((each) => [each.to, each.subject]),
-    [['@ada', 'Ticket 1: Refund, please']],
+    [['ada@example.com', 'Ticket 1: Refund, please']],
   );
 });
 
@@ -68,11 +68,8 @@ test('a reply waits for the customer', () => {
     rules.status(find(tickets, number)),
     'waiting for the customer',
   );
-  assert.equal(mail.sent.at(-1)?.to, '@ada');
-  assert.match(
-    mail.sent.at(-1)?.body ?? '',
-    /\nIt is on its way\.\n\nGrace$/,
-  );
+  assert.equal(mail.sent.at(-1)?.to, 'ada@example.com');
+  assert.equal(mail.sent.at(-1)?.body, 'It is on its way.\n\nGrace');
 });
 
 test('a ticket nobody has cannot be answered', () => {
@@ -91,20 +88,8 @@ test('closing tells the customer and the agent', () => {
   assert.equal(rules.status(find(tickets, number)), 'closed');
   assert.deepEqual(
     mail.sent.map((message) => message.to),
-    ['@ada', 'grace@example.com'],
+    ['ada@example.com', 'grace@example.com'],
   );
-});
-
-test('every email ends with the address', () => {
-  const number = refund(desk);
-  desk.assign(number, 'Grace');
-  desk.reply(number, 'It is on its way.');
-  desk.close(number);
-  const emails = mail.sent.filter((each) => each.channel === 'email');
-  assert.equal(emails.length, 2);
-  for (const email of emails) {
-    assert.match(email.body, /\n\nDeskflow Ltd, 5 Mill Road, Leeds$/);
-  }
 });
 
 test('an urgent message says who the customer is', () => {
@@ -116,7 +101,7 @@ test('an urgent message says who the customer is', () => {
   );
   desk.assign(number, 'Grace');
   const { body } = mail.sent.at(-1);
-  assert.match(body, /^It is down\nCustomer: Ada, ada@example\.com\n/);
+  assert.equal(body, 'It is down\nCustomer: Ada, ada@example.com');
 });
 
 test('a page shows a ticket nobody has', () => {
@@ -181,7 +166,7 @@ test('a list of calls opens a ticket for each one', () => {
   assert.deepEqual(desk.enter(weekend), [1, 2]);
   assert.deepEqual(
     mail.sent.map((message) => message.to),
-    ['@ada', '+44 7700 900456'],
+    ['ada@example.com', 'ben@example.com'],
   );
 });
 
@@ -232,7 +217,7 @@ test('a practice desk has its own tickets and messages', () => {
   practice.assign(refund(practice), 'Mia');
   assert.deepEqual(
     printed.sent.map((message) => message.to),
-    ['@ada', 'mia@example.com'],
+    ['ada@example.com', 'mia@example.com'],
   );
   assert.equal(screens.report(tickets, clock.read()), 'Open tickets');
   assert.deepEqual(mail.sent, []);

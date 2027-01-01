@@ -46,7 +46,7 @@ def test_a_new_ticket_is_open_and_its_customer_gets_a_message(
     number = refund(desk)
     assert rules.status(find(tickets, number)) == "open"
     assert [(each.to, each.subject) for each in mail.sent] == [
-        ("@ada", "Ticket 1: Refund, please")
+        ("ada@example.com", "Ticket 1: Refund, please")
     ]
 
 
@@ -89,8 +89,8 @@ def test_a_reply_waits_for_the_customer(
     desk.assign(number, "Grace")
     desk.reply(number, "It is on its way.")
     assert rules.status(find(tickets, number)) == "waiting for the customer"
-    assert mail.sent[-1].to == "@ada"
-    assert mail.sent[-1].body.endswith("\nIt is on its way.\n\nGrace")
+    assert mail.sent[-1].to == "ada@example.com"
+    assert mail.sent[-1].body == "It is on its way.\n\nGrace"
 
 
 def test_a_ticket_nobody_has_cannot_be_answered(desk: Desk) -> None:
@@ -108,22 +108,9 @@ def test_closing_tells_the_customer_and_the_agent(
     desk.close(number)
     assert rules.status(find(tickets, number)) == "closed"
     assert [message.to for message in mail.sent] == [
-        "@ada",
+        "ada@example.com",
         "grace@example.com",
     ]
-
-
-def test_every_email_ends_with_the_address(
-    desk: Desk, mail: FakeMail
-) -> None:
-    number = refund(desk)
-    desk.assign(number, "Grace")
-    desk.reply(number, "It is on its way.")
-    desk.close(number)
-    emails = [each for each in mail.sent if each.channel == "email"]
-    assert len(emails) == 2
-    for email in emails:
-        assert email.body.endswith("\n\nDeskflow Ltd, 5 Mill Road, Leeds")
 
 
 def test_an_urgent_message_says_who_the_customer_is(
@@ -131,8 +118,8 @@ def test_an_urgent_message_says_who_the_customer_is(
 ) -> None:
     number = desk.submit("ada@example.com", "It is down", "crash", "urgent")
     desk.assign(number, "Grace")
-    assert mail.sent[-1].body.startswith(
-        "It is down\nCustomer: Ada, ada@example.com\n"
+    assert mail.sent[-1].body == (
+        "It is down\nCustomer: Ada, ada@example.com"
     )
 
 
@@ -204,8 +191,8 @@ def test_a_list_of_calls_opens_a_ticket_for_each_one(
 ) -> None:
     assert desk.enter(WEEKEND) == [1, 2]
     assert [message.to for message in mail.sent] == [
-        "@ada",
-        "+44 7700 900456",
+        "ada@example.com",
+        "ben@example.com",
     ]
 
 
@@ -257,7 +244,7 @@ def test_a_practice_desk_has_its_own_tickets_and_messages(
     )
     practice.assign(refund(practice), "Mia")
     assert [message.to for message in printed.sent] == [
-        "@ada",
+        "ada@example.com",
         "mia@example.com",
     ]
     assert screens.report(tickets, clock.read()) == "Open tickets"
