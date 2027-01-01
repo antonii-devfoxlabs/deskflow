@@ -99,12 +99,12 @@ with the same names in all three languages:
 
 | File       | What it holds                                     |
 | ---------- | ------------------------------------------------- |
-| `desk`     | The steps: open, assign, answer, close            |
+| `desk`     | The steps of a ticket, and the slots they need    |
 | `rules`    | Which team, how fast, late or soon, the status    |
 | `emails`   | The words of every email                          |
 | `morning`  | Every morning: each agent's open tickets          |
 | `delivery` | Hands an email to the mail provider, and logs it  |
-| `storage`  | The database file, its tables, how to read them   |
+| `storage`  | SQLite: its tables, the tickets and the customers |
 | `screens`  | What the support team reads: page, report, poster |
 | `wiring`   | Makes every part and joins them, for each program |
 | `daily`    | The morning's program: the emails and the report  |

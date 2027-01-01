@@ -49,30 +49,6 @@ def reset(database: sqlite3.Connection) -> None:
     """)
 
 
-def get(database: sqlite3.Connection, number: int) -> dict[str, Any] | None:
-    """One ticket with the customer who sent it, or None."""
-    ticket = database.execute(f"{TICKETS} AND id = ?", (number,)).fetchone()
-    if ticket is None:
-        return None
-    customer = database.execute(
-        "SELECT * FROM customers WHERE id = ?", (ticket["customer"],)
-    ).fetchone()
-    return {**ticket, "customer": dict(customer)}
-
-
-def active(database: sqlite3.Connection) -> list[dict[str, Any]]:
-    """The tickets the desk still works on, the most urgent first."""
-    tickets = database.execute(
-        f"{TICKETS} AND closed = 0 ORDER BY due"
-    ).fetchall()
-    return [dict(ticket) for ticket in tickets]
-
-
-def remove(database: sqlite3.Connection, number: int) -> None:
-    """Hide a ticket from every question; the database keeps it."""
-    database.execute("UPDATE tickets SET removed = 1 WHERE id = ?", (number,))
-
-
 class SqliteTickets:
     """The desk's tickets, kept in the table tickets."""
 

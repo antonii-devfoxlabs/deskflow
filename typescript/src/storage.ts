@@ -48,35 +48,6 @@ export function reset(database: DatabaseSync): void {
   `);
 }
 
-// One ticket with the customer who sent it, or undefined.
-export function get(
-  database: DatabaseSync,
-  number: number,
-): Ticket | undefined {
-  const ticket = database.prepare(`${TICKETS} AND id = ?`).get(number) as
-    | TicketRow
-    | undefined;
-  if (ticket === undefined) {
-    return undefined;
-  }
-  const customer = database
-    .prepare('SELECT * FROM customers WHERE id = ?')
-    .get(ticket.customer) as Customer;
-  return { ...ticket, customer };
-}
-
-// The tickets the desk still works on, the most urgent first.
-export function active(database: DatabaseSync): TicketRow[] {
-  return database
-    .prepare(`${TICKETS} AND closed = 0 ORDER BY due`)
-    .all() as TicketRow[];
-}
-
-// Hide a ticket from every question; the database keeps it.
-export function remove(database: DatabaseSync, number: number): void {
-  database.prepare('UPDATE tickets SET removed = 1 WHERE id = ?').run(number);
-}
-
 // The desk's tickets, kept in the table tickets.
 export class SqliteTickets implements TicketRepository {
   readonly #database: DatabaseSync;
