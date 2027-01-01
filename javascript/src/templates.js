@@ -1,0 +1,49 @@
+// Templates: calls that are ready, all but the customer's address.
+
+import { DeskError } from './desk.js';
+
+// No customer has an empty address. So the desk refuses a template, and
+// takes only a copy that somebody gave an address.
+export const TEMPLATES = new Map([
+  [
+    'password',
+    Object.freeze({
+      email: '',
+      subject: 'I forgot my password',
+      category: 'password',
+      priority: 'normal',
+    }),
+  ],
+  [
+    'crash',
+    Object.freeze({
+      email: '',
+      subject: 'The app crashes',
+      category: 'crash',
+      priority: 'high',
+    }),
+  ],
+  [
+    'refund',
+    Object.freeze({
+      email: '',
+      subject: 'I want my money back',
+      category: 'refund',
+      priority: 'normal',
+    }),
+  ],
+]);
+
+// The template with this name.
+export function find(name) {
+  const template = TEMPLATES.get(name);
+  if (template === undefined) {
+    throw new DeskError(`no template is called ${name}`);
+  }
+  return template;
+}
+
+// The same call for this customer; the template stays as it is.
+export function copy(template, email) {
+  return { ...template, email };
+}

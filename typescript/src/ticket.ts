@@ -2,10 +2,10 @@
 
 // What a customer asks for, before it is a ticket.
 export type Call = {
-  email: string;
-  subject: string;
-  category: string;
-  priority: string;
+  readonly email: string;
+  readonly subject: string;
+  readonly category: string;
+  readonly priority: string;
 };
 
 export type Customer = {

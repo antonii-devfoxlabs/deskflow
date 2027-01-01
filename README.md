@@ -108,20 +108,21 @@ One file per person who asks for changes, one for the morning email,
 one at the edge for the mail provider, and one that joins them all,
 with the same names in all three languages:
 
-| File       | What it holds                                     |
-| ---------- | ------------------------------------------------- |
-| `desk`     | The steps of a ticket, and the slots they need    |
-| `rules`    | Which team, how fast, late or soon, the status    |
-| `emails`   | The words of every email                          |
-| `morning`  | Every morning: each agent's open tickets          |
-| `delivery` | Hands an email to the mail provider, and logs it  |
-| `storage`  | SQLite: its tables, the tickets and the customers |
-| `screens`  | What the support team reads: page, report, poster |
-| `memory`   | The same parts in memory: no file, no email       |
-| `wiring`   | One factory for each place, and how parts join    |
-| `daily`    | The morning's program: the emails and the report  |
-| `answer`   | An agent's program: answers one ticket            |
-| `new`      | An agent's program: opens a ticket by hand        |
+| File        | What it holds                                     |
+| ----------- | ------------------------------------------------- |
+| `desk`      | The steps of a ticket, and the slots they need    |
+| `rules`     | Which team, how fast, late or soon, the status    |
+| `emails`    | The words of every email                          |
+| `morning`   | Every morning: each agent's open tickets          |
+| `delivery`  | Hands an email to the mail provider, and logs it  |
+| `storage`   | SQLite: its tables, the tickets and the customers |
+| `templates` | Calls that are ready, all but the address         |
+| `screens`   | What the support team reads: page, report, poster |
+| `memory`    | The same parts in memory: no file, no email       |
+| `wiring`    | One factory for each place, and how parts join    |
+| `daily`     | The morning's program: the emails and the report  |
+| `answer`    | An agent's program: answers one ticket            |
+| `new`       | An agent's program: opens a ticket by hand        |
 
 TypeScript has one more, `ticket`: the types the others share.
 
