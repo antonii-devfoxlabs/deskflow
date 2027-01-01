@@ -9,7 +9,7 @@ export function route(category: string, priority: string): string {
     return 'On call';
   }
   for (const [team, inside] of Object.entries(categories.TEAMS)) {
-    if (inside.some((part) => categories.has(part, category))) {
+    if (inside.some((part) => part.has(category))) {
       return team;
     }
   }
@@ -42,7 +42,7 @@ function business(facts: Facts): number | null {
 
 // When the app crashes, a customer waits half as long.
 function crash(facts: Facts): number | null {
-  const aCrash = categories.has(categories.CRASH, facts.category);
+  const aCrash = categories.CRASH.has(facts.category);
   return aCrash ? usual(facts) / 2 : null;
 }
 

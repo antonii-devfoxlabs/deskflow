@@ -12,7 +12,7 @@ def route(category: str, priority: str) -> str:
     if priority == "urgent":
         return "On call"
     for team, inside in categories.TEAMS.items():
-        if any(categories.has(part, category) for part in inside):
+        if any(part.has(category) for part in inside):
             return team
     return "General"
 
@@ -46,7 +46,7 @@ def business(facts: Facts) -> int | None:
 
 def crash(facts: Facts) -> int | None:
     """When the app crashes, a customer waits half as long."""
-    a_crash = categories.has(categories.CRASH, facts.category)
+    a_crash = categories.CRASH.has(facts.category)
     return usual(facts) // 2 if a_crash else None
 
 

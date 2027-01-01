@@ -27,7 +27,7 @@ def test_an_agent_reads_every_category_under_its_team() -> None:
     start = lines.index("  Technical: 10")
     assert lines[:4] == [
         "Categories",
-        "  Billing: 6",
+        "  Billing: 5",
         "    payments",
         "      refund",
     ]

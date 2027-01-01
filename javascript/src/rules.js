@@ -8,7 +8,7 @@ export function route(category, priority) {
     return 'On call';
   }
   for (const [team, inside] of Object.entries(categories.TEAMS)) {
-    if (inside.some((part) => categories.has(part, category))) {
+    if (inside.some((part) => part.has(category))) {
       return team;
     }
   }
@@ -50,7 +50,7 @@ function business(facts) {
 
 // When the app crashes, a customer waits half as long.
 function crash(facts) {
-  const aCrash = categories.has(categories.CRASH, facts.category);
+  const aCrash = categories.CRASH.has(facts.category);
   return aCrash ? usual(facts) / 2 : null;
 }
 

@@ -51,29 +51,11 @@ export function poster() {
 export function choices() {
   const lines = ['Categories'];
   for (const [team, inside] of Object.entries(categories.TEAMS)) {
-    const number = inside.reduce(
-      (sum, category) => sum + categories.count(category),
-      0,
-    );
+    const number = inside.reduce((sum, part) => sum + part.count(), 0);
     lines.push(`  ${team}: ${number}`);
     for (const category of inside) {
-      lines.push(...names(category, '    '));
+      lines.push(...category.lines().map((line) => `    ${line}`));
     }
   }
   return lines.join('\n');
-}
-
-// A line for the category, then the lines of everything inside it.
-function names(category, space) {
-  if (typeof category === 'string') {
-    return [space + category];
-  }
-  if (category.retired) {
-    return [];
-  }
-  const lines = [space + category.name];
-  for (const part of category.inside) {
-    lines.push(...names(part, space + '  '));
-  }
-  return lines;
 }

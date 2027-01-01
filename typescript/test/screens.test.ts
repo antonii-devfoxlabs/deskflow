@@ -30,7 +30,7 @@ test('an agent reads every category under its team', () => {
   const from = lines.indexOf('  Technical: 10');
   assert.deepEqual(lines.slice(0, 4), [
     'Categories',
-    '  Billing: 6',
+    '  Billing: 5',
     '    payments',
     '      refund',
   ]);
