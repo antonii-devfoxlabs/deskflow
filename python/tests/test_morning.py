@@ -99,3 +99,17 @@ def test_a_list_starts_with_the_most_urgent_ticket(
         "Ticket 2: Refund, please, in progress",
         "Ticket 1: It is slow, in progress",
     ]
+
+
+def test_a_removed_ticket_is_in_no_list(
+    desk: Desk, database: sqlite3.Connection, mail: FakeMail
+) -> None:
+    first, duplicate = refund(desk), refund(desk)
+    desk.assign(first, "Grace")
+    desk.assign(duplicate, "Grace")
+    desk.remove(duplicate)
+    mail.sent.clear()
+    morning.remind(database, mail.send)
+    lists = "\n".join(email.body for email in mail.sent)
+    assert "Ticket 1" in lists
+    assert "Ticket 2" not in lists

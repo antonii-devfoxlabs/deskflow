@@ -2,6 +2,9 @@
 
 import { DatabaseSync } from 'node:sqlite';
 
+// Every question about tickets starts here, so none sees a removed one.
+const TICKETS = 'SELECT * FROM tickets WHERE removed = 0';
+
 export function connect(path) {
   return new DatabaseSync(path);
 }
@@ -28,6 +31,7 @@ export function reset(database) {
       started INTEGER NOT NULL DEFAULT 0,
       waiting INTEGER NOT NULL DEFAULT 0,
       closed INTEGER NOT NULL DEFAULT 0,
+      removed INTEGER NOT NULL DEFAULT 0,
       opened INTEGER NOT NULL,
       due INTEGER NOT NULL
     );
@@ -39,9 +43,7 @@ export function reset(database) {
 
 // One ticket with the customer who sent it, or undefined.
 export function get(database, number) {
-  const ticket = database
-    .prepare('SELECT * FROM tickets WHERE id = ?')
-    .get(number);
+  const ticket = database.prepare(`${TICKETS} AND id = ?`).get(number);
   if (ticket === undefined) {
     return undefined;
   }
@@ -53,7 +55,10 @@ export function get(database, number) {
 
 // The tickets the desk still works on, the most urgent first.
 export function active(database) {
-  return database
-    .prepare('SELECT * FROM tickets WHERE closed = 0 ORDER BY due')
-    .all();
+  return database.prepare(`${TICKETS} AND closed = 0 ORDER BY due`).all();
+}
+
+// Hide a ticket from every question; the file keeps it.
+export function remove(database, number) {
+  database.prepare('UPDATE tickets SET removed = 1 WHERE id = ?').run(number);
 }

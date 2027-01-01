@@ -227,3 +227,20 @@ def test_a_practice_desk_has_its_own_tickets_and_emails(
     ]
     assert screens.report(database, clock.read()) == "Open tickets"
     assert mail.sent == []
+
+
+def test_a_removed_ticket_is_gone_from_the_desk_but_not_from_the_file(
+    desk: Desk, database: sqlite3.Connection, mail: FakeMail, clock: FakeClock
+) -> None:
+    refund(desk)
+    duplicate = refund(desk)
+    mail.sent.clear()
+    desk.remove(duplicate)
+    with pytest.raises(DeskError, match="there is no ticket 2"):
+        screens.page(database, duplicate)
+    assert (
+        screens.report(database, clock.read())
+        == "Open tickets\n  Billing: 1, late 0, soon 0"
+    )
+    assert mail.sent == []
+    assert len(database.execute("SELECT id FROM tickets").fetchall()) == 2

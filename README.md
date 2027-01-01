@@ -104,7 +104,7 @@ with the same names in all three languages:
 | `emails`   | The words of every email                          |
 | `morning`  | Every morning: each agent's open tickets          |
 | `delivery` | Hands an email to the mail provider, and logs it  |
-| `storage`  | The database file and its tables                  |
+| `storage`  | The database file, its tables, how to read them   |
 | `screens`  | What the support team reads: page, report, poster |
 | `wiring`   | Makes every part and joins them, for each program |
 | `daily`    | The morning's program: the emails and the report  |

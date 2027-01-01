@@ -26,6 +26,7 @@ export type TicketRow = {
   started: number;
   waiting: number;
   closed: number;
+  removed: number;
   opened: number;
   due: number;
 };

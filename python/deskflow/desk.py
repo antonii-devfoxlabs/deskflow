@@ -107,6 +107,11 @@ class Desk:
         for recipient in recipients:
             self._send(emails.closed(ticket, to=recipient))
 
+    def remove(self, number: int) -> None:
+        """Take out a ticket that was opened by mistake; nobody is told."""
+        find(self._database, number)
+        storage.remove(self._database, number)
+
 
 def add(database: sqlite3.Connection, call: Call, now: int) -> int:
     """Save one new ticket, opened now, on the connection of the caller."""

@@ -212,3 +212,19 @@ test('a practice desk has its own tickets and emails', () => {
   assert.equal(screens.report(database, clock.read()), 'Open tickets');
   assert.deepEqual(mail.sent, []);
 });
+
+test('a removed ticket is gone from the desk, but not from the file', () => {
+  refund(desk);
+  const duplicate = refund(desk);
+  mail.sent.length = 0;
+  desk.remove(duplicate);
+  assert.throws(() => screens.page(database, duplicate), {
+    message: 'there is no ticket 2',
+  });
+  assert.equal(
+    screens.report(database, clock.read()),
+    'Open tickets\n  Billing: 1, late 0, soon 0',
+  );
+  assert.deepEqual(mail.sent, []);
+  assert.equal(database.prepare('SELECT id FROM tickets').all().length, 2);
+});

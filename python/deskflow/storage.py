@@ -3,6 +3,9 @@
 import sqlite3
 from typing import Any
 
+# Every question about tickets starts here, so none sees a removed one.
+TICKETS = "SELECT * FROM tickets WHERE removed = 0"
+
 
 def connect(path: str) -> sqlite3.Connection:
     database = sqlite3.connect(path, autocommit=True)
@@ -32,6 +35,7 @@ def reset(database: sqlite3.Connection) -> None:
             started INTEGER NOT NULL DEFAULT 0,
             waiting INTEGER NOT NULL DEFAULT 0,
             closed INTEGER NOT NULL DEFAULT 0,
+            removed INTEGER NOT NULL DEFAULT 0,
             opened INTEGER NOT NULL,
             due INTEGER NOT NULL
         );
@@ -43,9 +47,7 @@ def reset(database: sqlite3.Connection) -> None:
 
 def get(database: sqlite3.Connection, number: int) -> dict[str, Any] | None:
     """One ticket with the customer who sent it, or None."""
-    ticket = database.execute(
-        "SELECT * FROM tickets WHERE id = ?", (number,)
-    ).fetchone()
+    ticket = database.execute(f"{TICKETS} AND id = ?", (number,)).fetchone()
     if ticket is None:
         return None
     customer = database.execute(
@@ -57,6 +59,11 @@ def get(database: sqlite3.Connection, number: int) -> dict[str, Any] | None:
 def active(database: sqlite3.Connection) -> list[dict[str, Any]]:
     """The tickets the desk still works on, the most urgent first."""
     tickets = database.execute(
-        "SELECT * FROM tickets WHERE closed = 0 ORDER BY due"
+        f"{TICKETS} AND closed = 0 ORDER BY due"
     ).fetchall()
     return [dict(ticket) for ticket in tickets]
+
+
+def remove(database: sqlite3.Connection, number: int) -> None:
+    """Hide a ticket from every question; the file keeps it."""
+    database.execute("UPDATE tickets SET removed = 1 WHERE id = ?", (number,))

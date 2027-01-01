@@ -91,3 +91,15 @@ test('a list starts with the most urgent ticket', () => {
     'Ticket 1: It is slow, in progress',
   ]);
 });
+
+test('a removed ticket is in no list', () => {
+  const [first, duplicate] = [refund(), refund()];
+  desk.assign(first, 'Grace');
+  desk.assign(duplicate, 'Grace');
+  desk.remove(duplicate);
+  mail.sent.length = 0;
+  morning.remind(database, mail.send);
+  const lists = mail.sent.map((email) => email.body).join('\n');
+  assert.match(lists, /Ticket 1/);
+  assert.doesNotMatch(lists, /Ticket 2/);
+});

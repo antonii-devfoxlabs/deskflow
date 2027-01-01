@@ -121,6 +121,12 @@ export class Desk {
       this.#send(emails.closed(ticket, recipient));
     }
   }
+
+  // Take out a ticket that was opened by mistake; nobody is told.
+  remove(number) {
+    find(this.#database, number);
+    storage.remove(this.#database, number);
+  }
 }
 
 // Save one new ticket, opened now, on the connection of the caller.
