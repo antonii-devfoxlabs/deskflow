@@ -39,6 +39,29 @@ test('the desk and the morning use the same parts', (t) => {
   assert.equal(mail.sent.length, 3);
 });
 
+test('a closed ticket is in no morning email', (t) => {
+  const folder = mkdtempSync(join(tmpdir(), 'deskflow-'));
+  t.after(() => rmSync(folder, { recursive: true }));
+  const mail = new FakeMail();
+  const app = wiring.build(
+    { DESKFLOW_LOG: join(folder, 'emails.log') },
+    mail.send,
+  );
+  using database = app.database;
+  storage.reset(database);
+  const number = app.desk.submit(
+    'ada@example.com',
+    'Refund, please',
+    'refund',
+    'high',
+  );
+  app.desk.assign(number, 'Grace');
+  app.desk.close(number);
+  mail.sent.length = 0;
+  morning.remind(app.tickets, app.send);
+  assert.deepEqual(mail.sent, []);
+});
+
 test('a practice touches nothing of the real desk', (t) => {
   const folder = mkdtempSync(join(tmpdir(), 'deskflow-'));
   const before = process.cwd();

@@ -31,6 +31,23 @@ def test_the_desk_and_the_morning_use_the_same_parts(tmp_path: Path) -> None:
     assert len(mail.sent) == 3
 
 
+def test_a_closed_ticket_is_in_no_morning_email(tmp_path: Path) -> None:
+    mail = FakeMail()
+    app = wiring.build(
+        {"DESKFLOW_LOG": str(tmp_path / "emails.log")}, mail.send
+    )
+    with closing(app.database) as database:
+        storage.reset(database)
+        number = app.desk.submit(
+            "ada@example.com", "Refund, please", "refund", "high"
+        )
+        app.desk.assign(number, "Grace")
+        app.desk.close(number)
+        mail.sent.clear()
+        morning.remind(app.tickets, app.send)
+    assert mail.sent == []
+
+
 def test_a_practice_touches_nothing_of_the_real_desk(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
