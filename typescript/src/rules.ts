@@ -1,6 +1,6 @@
 // The desk's rules: which team, how fast, and where a ticket is.
 
-import type { Ticket } from './ticket.ts';
+import type { Ticket, TicketRow } from './ticket.ts';
 
 // Each team's categories, and the sub-categories under each of them.
 const TEAMS: Record<string, Record<string, string[]>> = {
@@ -95,7 +95,7 @@ export function hours(facts: Facts): number {
   return Math.min(...answers.filter((answer) => answer !== null));
 }
 
-export function status(ticket: Ticket): string {
+export function status(ticket: Ticket | TicketRow): string {
   if (ticket.closed) {
     return 'closed';
   }

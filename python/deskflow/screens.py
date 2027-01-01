@@ -3,7 +3,7 @@
 import sqlite3
 from typing import Any
 
-from deskflow import desk, rules
+from deskflow import desk, rules, storage
 
 
 def page(database: sqlite3.Connection, number: int) -> str:
@@ -25,10 +25,7 @@ def page(database: sqlite3.Connection, number: int) -> str:
 
 def report(database: sqlite3.Connection, now: int) -> str:
     """The support manager's list: open tickets by team, late and due soon."""
-    rows = database.execute(
-        "SELECT * FROM tickets WHERE closed = 0"
-    ).fetchall()
-    return summary([dict(row) for row in rows], now)
+    return summary(storage.active(database), now)
 
 
 def summary(tickets: list[dict[str, Any]], now: int) -> str:

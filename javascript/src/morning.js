@@ -3,6 +3,7 @@
 import * as desk from './desk.js';
 import * as emails from './emails.js';
 import * as rules from './rules.js';
+import * as storage from './storage.js';
 
 /** @import { Send } from './desk.js' */
 
@@ -13,11 +14,11 @@ import * as rules from './rules.js';
  */
 export function remind(database, send) {
   const refused = [];
+  const tickets = storage.active(database);
   for (const [agent, address] of desk.AGENTS) {
-    const numbers = openTickets(database, agent);
-    const tickets = numbers.map((number) => desk.find(database, number));
-    if (tickets.length > 0) {
-      const listed = tickets.map((ticket) => [ticket, rules.status(ticket)]);
+    const mine = tickets.filter((ticket) => ticket.assignee === agent);
+    if (mine.length > 0) {
+      const listed = mine.map((ticket) => [ticket, rules.status(ticket)]);
       try {
         send(emails.reminded(listed, address));
       } catch (error) {
@@ -27,15 +28,4 @@ export function remind(database, send) {
     }
   }
   return refused;
-}
-
-// The numbers of an agent's open tickets, the most urgent first.
-function openTickets(database, agent) {
-  return database
-    .prepare(
-      `SELECT id FROM tickets WHERE assignee = ? AND closed = 0
-        ORDER BY due`,
-    )
-    .all(agent)
-    .map((ticket) => ticket.id);
 }

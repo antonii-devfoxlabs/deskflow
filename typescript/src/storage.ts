@@ -1,6 +1,8 @@
-// Where the tickets are kept: the file and its tables.
+// Where the tickets are kept: the file, its tables, and how to read them.
 
 import { DatabaseSync } from 'node:sqlite';
+
+import type { Customer, Ticket, TicketRow } from './ticket.ts';
 
 export function connect(path: string): DatabaseSync {
   return new DatabaseSync(path);
@@ -35,4 +37,28 @@ export function reset(database: DatabaseSync): void {
       ('Ada', 'ada@example.com', 'business'),
       ('Ben', 'ben@example.com', 'basic');
   `);
+}
+
+// One ticket with the customer who sent it, or undefined.
+export function get(
+  database: DatabaseSync,
+  number: number,
+): Ticket | undefined {
+  const ticket = database
+    .prepare('SELECT * FROM tickets WHERE id = ?')
+    .get(number) as TicketRow | undefined;
+  if (ticket === undefined) {
+    return undefined;
+  }
+  const customer = database
+    .prepare('SELECT * FROM customers WHERE id = ?')
+    .get(ticket.customer) as Customer;
+  return { ...ticket, customer };
+}
+
+// The tickets the desk still works on, the most urgent first.
+export function active(database: DatabaseSync): TicketRow[] {
+  return database
+    .prepare('SELECT * FROM tickets WHERE closed = 0 ORDER BY due')
+    .all() as TicketRow[];
 }

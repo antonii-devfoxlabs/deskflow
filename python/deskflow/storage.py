@@ -1,6 +1,7 @@
-"""Where the tickets are kept: the file and its tables."""
+"""Where the tickets are kept: the file, its tables, and how to read them."""
 
 import sqlite3
+from typing import Any
 
 
 def connect(path: str) -> sqlite3.Connection:
@@ -38,3 +39,24 @@ def reset(database: sqlite3.Connection) -> None:
             ('Ada', 'ada@example.com', 'business'),
             ('Ben', 'ben@example.com', 'basic');
     """)
+
+
+def get(database: sqlite3.Connection, number: int) -> dict[str, Any] | None:
+    """One ticket with the customer who sent it, or None."""
+    ticket = database.execute(
+        "SELECT * FROM tickets WHERE id = ?", (number,)
+    ).fetchone()
+    if ticket is None:
+        return None
+    customer = database.execute(
+        "SELECT * FROM customers WHERE id = ?", (ticket["customer"],)
+    ).fetchone()
+    return {**ticket, "customer": dict(customer)}
+
+
+def active(database: sqlite3.Connection) -> list[dict[str, Any]]:
+    """The tickets the desk still works on, the most urgent first."""
+    tickets = database.execute(
+        "SELECT * FROM tickets WHERE closed = 0 ORDER BY due"
+    ).fetchall()
+    return [dict(ticket) for ticket in tickets]

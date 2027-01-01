@@ -5,7 +5,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
-from deskflow import emails, rules
+from deskflow import emails, rules, storage
 
 AGENTS = {
     "Grace": "grace@example.com",
@@ -137,12 +137,7 @@ def add(database: sqlite3.Connection, call: Call, now: int) -> int:
 
 def find(database: sqlite3.Connection, number: int) -> dict[str, Any]:
     """A ticket, with the customer who sent it."""
-    ticket = database.execute(
-        "SELECT * FROM tickets WHERE id = ?", (number,)
-    ).fetchone()
+    ticket = storage.get(database, number)
     if ticket is None:
         raise DeskError(f"there is no ticket {number}")
-    customer = database.execute(
-        "SELECT * FROM customers WHERE id = ?", (ticket["customer"],)
-    ).fetchone()
-    return {**ticket, "customer": dict(customer)}
+    return ticket

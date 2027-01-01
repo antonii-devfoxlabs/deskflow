@@ -1,6 +1,6 @@
 // The emails the desk sends, word for word.
 
-import type { Ticket } from './ticket.ts';
+import type { Ticket, TicketRow } from './ticket.ts';
 
 const LAST_LINE = 'Deskflow Ltd, 5 Mill Road, Leeds';
 
@@ -41,7 +41,10 @@ export function closed(ticket: Ticket, to: string): Message {
 }
 
 // An agent's open tickets, each one with its status.
-export function reminded(tickets: [Ticket, string][], to: string): Message {
+export function reminded(
+  tickets: [TicketRow, string][],
+  to: string,
+): Message {
   const lines = tickets.map(
     ([ticket, status]) => `Ticket ${ticket.id}: ${ticket.subject}, ${status}`,
   );

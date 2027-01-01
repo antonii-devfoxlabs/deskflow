@@ -4,7 +4,8 @@ import type { DatabaseSync } from 'node:sqlite';
 
 import * as emails from './emails.ts';
 import * as rules from './rules.ts';
-import type { Call, Customer, Ticket, TicketRow } from './ticket.ts';
+import * as storage from './storage.ts';
+import type { Call, Customer, Ticket } from './ticket.ts';
 
 export const AGENTS = new Map([
   ['Grace', 'grace@example.com'],
@@ -139,14 +140,9 @@ export function add(database: DatabaseSync, call: Call, now: number): number {
 
 // A ticket, with the customer who sent it.
 export function find(database: DatabaseSync, number: number): Ticket {
-  const ticket = database
-    .prepare('SELECT * FROM tickets WHERE id = ?')
-    .get(number) as TicketRow | undefined;
+  const ticket = storage.get(database, number);
   if (ticket === undefined) {
     throw new DeskError(`there is no ticket ${number}`);
   }
-  const customer = database
-    .prepare('SELECT * FROM customers WHERE id = ?')
-    .get(ticket.customer) as Customer;
-  return { ...ticket, customer };
+  return ticket;
 }

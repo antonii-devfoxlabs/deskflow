@@ -2,6 +2,7 @@
 
 import * as emails from './emails.js';
 import * as rules from './rules.js';
+import * as storage from './storage.js';
 
 /** @import { DatabaseSync } from 'node:sqlite' */
 /** @import { Message } from './emails.js' */
@@ -146,14 +147,9 @@ export function add(database, call, now) {
 
 // A ticket, with the customer who sent it.
 export function find(database, number) {
-  const ticket = database
-    .prepare('SELECT * FROM tickets WHERE id = ?')
-    .get(number);
+  const ticket = storage.get(database, number);
   if (ticket === undefined) {
     throw new DeskError(`there is no ticket ${number}`);
   }
-  const customer = database
-    .prepare('SELECT * FROM customers WHERE id = ?')
-    .get(ticket.customer);
-  return { ...ticket, customer };
+  return ticket;
 }

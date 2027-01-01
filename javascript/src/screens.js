@@ -2,6 +2,7 @@
 
 import * as desk from './desk.js';
 import * as rules from './rules.js';
+import * as storage from './storage.js';
 
 // What an agent sees when they open a ticket.
 export function page(database, number) {
@@ -20,10 +21,7 @@ export function page(database, number) {
 
 // The support manager's list: open tickets by team, late and due soon.
 export function report(database, now) {
-  const tickets = database
-    .prepare('SELECT * FROM tickets WHERE closed = 0')
-    .all();
-  return summary(tickets, now);
+  return summary(storage.active(database), now);
 }
 
 // The report's words, for these tickets at this moment.
