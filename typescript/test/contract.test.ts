@@ -102,6 +102,12 @@ test('every storage knows the same customers', () => {
       email: 'ada@example.com',
       plan: 'business',
     });
+    assert.deepEqual(structuredClone(customers.get('ben@example.com')), {
+      id: 2,
+      name: 'Ben',
+      email: 'ben@example.com',
+      plan: 'basic',
+    });
     assert.equal(customers.get('nobody@example.com'), undefined);
   }
 });

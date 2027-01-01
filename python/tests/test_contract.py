@@ -96,4 +96,10 @@ def test_every_storage_knows_the_same_customers(
             "email": "ada@example.com",
             "plan": "business",
         }
+        assert customers.get("ben@example.com") == {
+            "id": 2,
+            "name": "Ben",
+            "email": "ben@example.com",
+            "plan": "basic",
+        }
         assert customers.get("nobody@example.com") is None
