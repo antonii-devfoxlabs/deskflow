@@ -26,3 +26,17 @@ def test_the_demo_runs_to_its_end_without_a_file(tmp_path: Path) -> None:
     printed = run(tmp_path, "test", "deskflow")
     assert printed.endswith("Emails sent: 0\n")
     assert list(tmp_path.iterdir()) == []
+
+
+def test_the_programs_work_one_after_another_in_practice(
+    tmp_path: Path,
+) -> None:
+    run(tmp_path, "practice", "deskflow")
+    report = run(tmp_path, "practice", "deskflow.daily")
+    assert report == (
+        "Open tickets\n  Technical: 1, late 0, soon 0\nEmails sent: 0\n"
+    )
+    page = run(tmp_path, "practice", "deskflow.answer", "2", "Try it again.")
+    assert "waiting for the customer" in page
+    files = sorted(file.name for file in tmp_path.iterdir())
+    assert files == ["practice.db", "practice.log"]

@@ -10,6 +10,7 @@ import {
   type Send,
   type TicketRepository,
 } from './desk.ts';
+import { MemoryFactory } from './memory.ts';
 import * as storage from './storage.ts';
 import { Mailer } from './vendor/mailer.ts';
 
@@ -32,11 +33,18 @@ export interface PartsFactory {
   send(): Send;
 }
 
+// What a program needs: the parts, a fresh start and an end. Disposable
+// asks for the method that "using" calls.
+export interface ProgramFactory extends PartsFactory, Disposable {
+  // Start again: two customers and no tickets.
+  reset(): void;
+}
+
 type Settings = Record<string, string | undefined>;
 
 // Keeps the data in one SQLite file. Emails go out through the send
 // that it was given.
-export class SqliteFactory implements PartsFactory {
+export class SqliteFactory implements ProgramFactory {
   readonly #database: DatabaseSync;
   readonly #send: Send;
 
@@ -77,14 +85,14 @@ export function build(factory: PartsFactory): App {
   return { tickets, send, clock, desk };
 }
 
-// Choose every part that touches the world, in one decision.
-export function choose(settings: Settings): SqliteFactory {
+// Choose the factory for the place where the program runs.
+export function choose(settings: Settings): ProgramFactory {
   const mode = settings.DESKFLOW_MODE ?? 'real';
   if (mode === 'real') {
     const mail = delivery.through(new Mailer('deskflow'));
     return new SqliteFactory(
-      settings.DESKFLOW_DB ?? 'deskflow.db',
-      delivery.logged(mail, settings.DESKFLOW_LOG ?? 'emails.log'),
+      'deskflow.db',
+      delivery.logged(mail, 'emails.log'),
     );
   }
   if (mode === 'practice') {
@@ -93,7 +101,10 @@ export function choose(settings: Settings): SqliteFactory {
       delivery.logged(delivery.pretend, 'practice.log'),
     );
   }
-  throw new Error(`DESKFLOW_MODE is real or practice, not ${mode}`);
+  if (mode === 'test') {
+    return new MemoryFactory();
+  }
+  throw new Error(`DESKFLOW_MODE is real, practice or test, not ${mode}`);
 }
 
 // The real time, in seconds since 1970.

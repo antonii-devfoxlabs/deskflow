@@ -2,6 +2,7 @@
 
 import * as delivery from './delivery.js';
 import { Desk } from './desk.js';
+import { MemoryFactory } from './memory.js';
 import * as storage from './storage.js';
 import { Mailer } from './vendor/mailer.js';
 
@@ -17,6 +18,13 @@ import { Mailer } from './vendor/mailer.js';
  *   The customers that the tickets belong to.
  * @property {() => Send} send
  *   The way out for every email.
+ */
+
+/**
+ * What a program needs: the parts, a fresh start with two customers and
+ * no tickets, and an end. Disposable asks for the method that "using"
+ * calls.
+ * @typedef {PartsFactory & Disposable & { reset: () => void }} ProgramFactory
  */
 
 // Keeps the data in one SQLite file. Emails go out through the send
@@ -65,14 +73,17 @@ export function build(factory) {
   return { tickets, send, clock, desk };
 }
 
-// Choose every part that touches the world, in one decision.
+/**
+ * Choose the factory for the place where the program runs.
+ * @returns {ProgramFactory}
+ */
 export function choose(settings) {
   const mode = settings.DESKFLOW_MODE ?? 'real';
   if (mode === 'real') {
     const mail = delivery.through(new Mailer('deskflow'));
     return new SqliteFactory(
-      settings.DESKFLOW_DB ?? 'deskflow.db',
-      delivery.logged(mail, settings.DESKFLOW_LOG ?? 'emails.log'),
+      'deskflow.db',
+      delivery.logged(mail, 'emails.log'),
     );
   }
   if (mode === 'practice') {
@@ -81,7 +92,10 @@ export function choose(settings) {
       delivery.logged(delivery.pretend, 'practice.log'),
     );
   }
-  throw new Error(`DESKFLOW_MODE is real or practice, not ${mode}`);
+  if (mode === 'test') {
+    return new MemoryFactory();
+  }
+  throw new Error(`DESKFLOW_MODE is real, practice or test, not ${mode}`);
 }
 
 // The real time, in seconds since 1970.

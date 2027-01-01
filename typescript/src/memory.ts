@@ -8,7 +8,7 @@ import {
 } from './desk.ts';
 import type { Message } from './emails.ts';
 import type { Customer, NewTicket, Ticket, TicketRow } from './ticket.ts';
-import type { PartsFactory } from './wiring.ts';
+import type { ProgramFactory } from './wiring.ts';
 
 // Keeps every email it gets. Nothing leaves the program.
 export class FakeMail {
@@ -67,6 +67,12 @@ export class MemoryTickets implements TicketRepository {
   remove(number: number): void {
     this.#removed.add(number);
   }
+
+  // Forget every ticket. The next one is number 1 again.
+  clear(): void {
+    this.#kept.clear();
+    this.#removed.clear();
+  }
 }
 
 // The same two customers that storage.reset writes.
@@ -93,7 +99,7 @@ export class MemoryCustomers implements CustomerRepository {
 }
 
 // Keeps everything in memory: no file, and no email leaves.
-export class MemoryFactory implements PartsFactory {
+export class MemoryFactory implements ProgramFactory {
   // A test reads here what was sent.
   readonly mail = new FakeMail();
   readonly #tickets = new MemoryTickets();
@@ -110,4 +116,12 @@ export class MemoryFactory implements PartsFactory {
   send(): Send {
     return this.mail.send;
   }
+
+  // Start again: two customers and no tickets.
+  reset(): void {
+    this.#tickets.clear();
+  }
+
+  // Nothing to do: no file is open.
+  [Symbol.dispose](): void {}
 }

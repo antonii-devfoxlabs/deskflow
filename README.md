@@ -111,8 +111,8 @@ with the same names in all three languages:
 | `delivery` | Hands an email to the mail provider, and logs it  |
 | `storage`  | SQLite: its tables, the tickets and the customers |
 | `screens`  | What the support team reads: page, report, poster |
-| `memory`   | Every part once more, only in memory: for a test  |
-| `wiring`   | The factory of the parts, and how they are joined |
+| `memory`   | The same parts in memory: no file, no email       |
+| `wiring`   | One factory for each place, and how parts join    |
 | `daily`    | The morning's program: the emails and the report  |
 | `answer`   | An agent's program: answers one ticket            |
 
@@ -159,35 +159,37 @@ on every run. The log only grows; delete it when you like.
 A `deskflow.db` from before the column `agent_name` gets the new name
 when a program opens it. Its tickets stay.
 
-| Set this       | To keep this somewhere else |
-| -------------- | --------------------------- |
-| `DESKFLOW_DB`  | The tickets                 |
-| `DESKFLOW_LOG` | The log of the emails       |
+There is one setting, `DESKFLOW_MODE`. It says where the program runs:
 
-To practise, set `DESKFLOW_MODE` to `practice`. Then no email leaves,
-the tickets are in `practice.db` and the log is `practice.log`. The
-two settings above are not read, so nothing of the real desk changes.
-`real` is the other mode, and the one you get without the setting. Any
-other word is an error.
+| `DESKFLOW_MODE` | For           | Tickets       | Emails                  |
+| --------------- | ------------- | ------------- | ----------------------- |
+| `real`          | The real desk | `deskflow.db` | Leave, and `emails.log` |
+| `practice`      | Your laptop   | `practice.db` | Only to `practice.log`  |
+| `test`          | The tests     | In memory     | Only in memory          |
 
-`wiring` is the only file that reads these three settings. It makes one
-factory from them, and the factory brings every part that touches the
-world: the tickets, the customers and the way out for the emails. So
-nobody can join the real tickets with the emails of a practice.
+Without the setting, the mode is `real`. Any other word is an error. In
+the mode `test`, the tickets are gone when the program ends. So the daily
+program finds nothing there, and the answer program stops with an error.
+
+`wiring` is the only file that reads the setting. It makes one factory
+from it, and the factory brings every part that touches the world: the
+tickets, the customers and the way out for the emails. So nobody can join
+the real tickets with the emails of a practice.
 
 The tests bring parts of their own. The file `memory` holds emails that
 are only kept in a list and a storage in memory, and a factory that makes
 them as one family. So the tests of the desk need no database. The clock
 that a test can move on is in `fakes`, beside the tests.
 
-One test starts the demo with `DESKFLOW_MODE` set to `test`. Then the demo
-takes the factory from `memory`.
+The tests of `programs` start the programs as you do, in an empty folder:
+the demo in the mode `test`, and all three, one after another, in the mode
+`practice`.
 
 The storage in memory has to answer as SQLite does. The `contract` tests
-ask both the same questions. Only they, the tests of `storage` and one
-test of `wiring` open a database. Mostly it is `:memory:`, one without
-a file. Two tests of `storage` and the one of `wiring` use a real file,
-in a folder of their own.
+ask both the same questions. Only they, the tests of `storage`, three
+tests of `wiring` and one of `programs` open a database. Mostly it is
+`:memory:`, one without a file. Where a test uses a real file, the file is
+in a folder of its own.
 
 ## The course's tags
 

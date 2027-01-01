@@ -65,6 +65,11 @@ class MemoryTickets:
     def remove(self, number: int) -> None:
         self._removed.add(number)
 
+    def clear(self) -> None:
+        """Forget every ticket. The next one is number 1 again."""
+        self._kept.clear()
+        self._removed.clear()
+
 
 class MemoryCustomers:
     """The same two customers that storage.reset writes."""
@@ -106,3 +111,10 @@ class MemoryFactory:
 
     def send(self) -> Send:
         return self.mail.send
+
+    def reset(self) -> None:
+        """Start again: two customers and no tickets."""
+        self._tickets.clear()
+
+    def close(self) -> None:
+        """Nothing to do: no file is open."""

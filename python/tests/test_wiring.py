@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from deskflow import morning, wiring
+from deskflow import delivery, morning, wiring
 from deskflow.memory import MemoryFactory
 from deskflow.vendor.mailer import outbox
 
@@ -43,8 +43,7 @@ def test_a_practice_touches_nothing_of_the_real_desk(
 ) -> None:
     monkeypatch.chdir(tmp_path)
     outbox.clear()
-    settings = {"DESKFLOW_MODE": "practice", "DESKFLOW_DB": "deskflow.db"}
-    with closing(wiring.choose(settings)) as factory:
+    with closing(wiring.choose({"DESKFLOW_MODE": "practice"})) as factory:
         factory.reset()
         app = wiring.build(factory)
         app.desk.submit("ada@example.com", "Refund, please", "refund", "high")
@@ -53,6 +52,34 @@ def test_a_practice_touches_nothing_of_the_real_desk(
     assert files == ["practice.db", "practice.log"]
     log = Path("practice.log").read_text(encoding="utf-8")
     assert log == "ada@example.com: Ticket 1: Refund, please\n"
+
+
+def test_an_old_setting_moves_no_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    with closing(wiring.choose({"DESKFLOW_DB": "practice.db"})) as factory:
+        factory.reset()
+        app = wiring.build(factory)
+        app.desk.submit("ada@example.com", "Refund, please", "refund", "high")
+    files = sorted(file.name for file in tmp_path.iterdir())
+    assert files == ["deskflow.db", "emails.log"]
+
+
+def test_reset_empties_a_desk_that_is_already_built() -> None:
+    factories: list[wiring.ProgramFactory] = [
+        MemoryFactory(),
+        wiring.SqliteFactory(":memory:", delivery.pretend),
+    ]
+    for factory in factories:
+        with closing(factory):
+            factory.reset()
+            app = wiring.build(factory)
+            number = app.desk.submit(
+                "ada@example.com", "Refund, please", "refund", "high"
+            )
+            factory.reset()
+            assert app.tickets.get(number) is None
 
 
 def test_a_mode_that_nobody_knows_is_refused() -> None:

@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
+import * as delivery from '../src/delivery.js';
 import { MemoryFactory } from '../src/memory.js';
 import * as morning from '../src/morning.js';
 import { outbox } from '../src/vendor/mailer.js';
@@ -48,7 +49,8 @@ test('a closed ticket is in no morning email', () => {
   assert.deepEqual(factory.mail.sent, []);
 });
 
-test('a practice touches nothing of the real desk', (t) => {
+// The test runs in an empty folder until its end.
+function enterEmptyFolder(t) {
   const folder = mkdtempSync(join(tmpdir(), 'deskflow-'));
   const before = process.cwd();
   process.chdir(folder);
@@ -56,11 +58,13 @@ test('a practice touches nothing of the real desk', (t) => {
     process.chdir(before);
     rmSync(folder, { recursive: true });
   });
+  return folder;
+}
+
+test('a practice touches nothing of the real desk', (t) => {
+  const folder = enterEmptyFolder(t);
   outbox.length = 0;
-  using factory = wiring.choose({
-    DESKFLOW_MODE: 'practice',
-    DESKFLOW_DB: 'deskflow.db',
-  });
+  using factory = wiring.choose({ DESKFLOW_MODE: 'practice' });
   factory.reset();
   const app = wiring.build(factory);
   app.desk.submit('ada@example.com', 'Refund, please', 'refund', 'high');
@@ -69,6 +73,36 @@ test('a practice touches nothing of the real desk', (t) => {
   assert.deepEqual(files, ['practice.db', 'practice.log']);
   const log = readFileSync('practice.log', 'utf8');
   assert.equal(log, 'ada@example.com: Ticket 1: Refund, please\n');
+});
+
+test('an old setting moves no file', (t) => {
+  const folder = enterEmptyFolder(t);
+  using factory = wiring.choose({ DESKFLOW_DB: 'practice.db' });
+  factory.reset();
+  const app = wiring.build(factory);
+  app.desk.submit('ada@example.com', 'Refund, please', 'refund', 'high');
+  const files = readdirSync(folder).sort();
+  assert.deepEqual(files, ['deskflow.db', 'emails.log']);
+});
+
+test('reset empties a desk that is already built', () => {
+  const factories = [
+    new MemoryFactory(),
+    new wiring.SqliteFactory(':memory:', delivery.pretend),
+  ];
+  for (const each of factories) {
+    using factory = each;
+    factory.reset();
+    const app = wiring.build(factory);
+    const number = app.desk.submit(
+      'ada@example.com',
+      'Refund, please',
+      'refund',
+      'high',
+    );
+    factory.reset();
+    assert.equal(app.tickets.get(number), undefined);
+  }
 });
 
 test('a mode that nobody knows is refused', () => {

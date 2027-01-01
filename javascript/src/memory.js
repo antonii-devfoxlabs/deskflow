@@ -59,6 +59,12 @@ export class MemoryTickets {
   remove(number) {
     this.#removed.add(number);
   }
+
+  // Forget every ticket. The next one is number 1 again.
+  clear() {
+    this.#kept.clear();
+    this.#removed.clear();
+  }
 }
 
 // The same two customers that storage.reset writes.
@@ -102,4 +108,12 @@ export class MemoryFactory {
   send() {
     return this.mail.send;
   }
+
+  // Start again: two customers and no tickets.
+  reset() {
+    this.#tickets.clear();
+  }
+
+  // Nothing to do: no file is open.
+  [Symbol.dispose]() {}
 }

@@ -13,6 +13,7 @@ from deskflow.desk import (
     Send,
     TicketRepository,
 )
+from deskflow.memory import MemoryFactory
 from deskflow.vendor.mailer import Mailer
 
 
@@ -40,6 +41,16 @@ class PartsFactory(Protocol):
 
     def send(self) -> Send:
         """The way out for every email."""
+
+
+class ProgramFactory(PartsFactory, Protocol):
+    """What a program needs: the parts, a fresh start and an end."""
+
+    def reset(self) -> None:
+        """Start again: two customers and no tickets."""
+
+    def close(self) -> None:
+        """The program is over. The parts do not work after this."""
 
 
 class SqliteFactory:
@@ -78,22 +89,23 @@ def build(factory: PartsFactory) -> App:
     return App(tickets, send, clock, desk)
 
 
-def choose(settings: Mapping[str, str]) -> SqliteFactory:
-    """Choose every part that touches the world, in one decision."""
+def choose(settings: Mapping[str, str]) -> ProgramFactory:
+    """Choose the factory for the place where the program runs."""
     mode = settings.get("DESKFLOW_MODE", "real")
     if mode == "real":
         mail = delivery.through(Mailer("deskflow"))
-        log = settings.get("DESKFLOW_LOG", "emails.log")
         return SqliteFactory(
-            path=settings.get("DESKFLOW_DB", "deskflow.db"),
-            send=delivery.logged(mail, log),
+            path="deskflow.db",
+            send=delivery.logged(mail, "emails.log"),
         )
     if mode == "practice":
         return SqliteFactory(
             path="practice.db",
             send=delivery.logged(delivery.pretend, "practice.log"),
         )
-    raise ValueError(f"DESKFLOW_MODE is real or practice, not {mode}")
+    if mode == "test":
+        return MemoryFactory()
+    raise ValueError(f"DESKFLOW_MODE is real, practice or test, not {mode}")
 
 
 def clock() -> int:

@@ -30,3 +30,17 @@ test('the demo runs to its end without a file', (t) => {
   assert.match(printed, /Emails sent: 0\n$/);
   assert.deepEqual(readdirSync(folder), []);
 });
+
+test('the programs work one after another in practice', (t) => {
+  const folder = emptyFolder(t);
+  run(folder, 'practice', 'main.js');
+  const report = run(folder, 'practice', 'daily.js');
+  assert.equal(
+    report,
+    'Open tickets\n  Technical: 1, late 0, soon 0\nEmails sent: 0\n',
+  );
+  const page = run(folder, 'practice', 'answer.js', '2', 'Try it again.');
+  assert.match(page, /waiting for the customer/);
+  const files = readdirSync(folder).sort();
+  assert.deepEqual(files, ['practice.db', 'practice.log']);
+});
