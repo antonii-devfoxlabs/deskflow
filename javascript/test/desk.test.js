@@ -7,20 +7,18 @@ import { Desk, find } from '../src/desk.js';
 import * as rules from '../src/rules.js';
 import * as screens from '../src/screens.js';
 import * as storage from '../src/storage.js';
-
-// Every email the desk sends in a test, oldest first.
-const sent = [];
-const send = (message) => sent.push(message);
-
-// The time at the desk in every test, in seconds since 1970.
-const NOW = 1_800_000_000;
+import { FakeClock, FakeMail } from './fakes.js';
 
 const database = storage.connect(':memory:');
-const desk = new Desk(database, send, () => NOW);
+let mail;
+let clock;
+let desk;
 
 beforeEach(() => {
   storage.reset(database);
-  sent.length = 0;
+  mail = new FakeMail();
+  clock = new FakeClock();
+  desk = new Desk(database, mail.send, clock.read);
 });
 
 after(() => database.close());
@@ -33,7 +31,7 @@ test('a new ticket is open and its customer gets an email', () => {
   const number = refund(desk);
   assert.equal(rules.status(find(database, number)), 'open');
   assert.deepEqual(
-    sent.map((email) => [email.to, email.subject]),
+    mail.sent.map((email) => [email.to, email.subject]),
     [['ada@example.com', 'Ticket 1: Refund, please']],
   );
 });
@@ -43,7 +41,7 @@ test('an unknown address cannot open a ticket', () => {
     () => desk.submit('nobody@example.com', 'Hello', 'login', 'low'),
     /nobody@example\.com/,
   );
-  assert.deepEqual(sent, []);
+  assert.deepEqual(mail.sent, []);
 });
 
 test('a missing ticket is refused', () => {
@@ -54,7 +52,7 @@ test('an assigned ticket is in progress', () => {
   const number = refund(desk);
   desk.assign(number, 'Grace');
   assert.equal(rules.status(find(database, number)), 'in progress');
-  assert.equal(sent.at(-1)?.to, 'grace@example.com');
+  assert.equal(mail.sent.at(-1)?.to, 'grace@example.com');
 });
 
 test('only an agent can take a ticket', () => {
@@ -70,8 +68,11 @@ test('a reply waits for the customer', () => {
     rules.status(find(database, number)),
     'waiting for the customer',
   );
-  assert.equal(sent.at(-1)?.to, 'ada@example.com');
-  assert.match(sent.at(-1)?.body ?? '', /^It is on its way\.\n\nGrace\n/);
+  assert.equal(mail.sent.at(-1)?.to, 'ada@example.com');
+  assert.match(
+    mail.sent.at(-1)?.body ?? '',
+    /^It is on its way\.\n\nGrace\n/,
+  );
 });
 
 test('a ticket nobody has cannot be answered', () => {
@@ -85,11 +86,11 @@ test('a ticket nobody has cannot be answered', () => {
 test('closing tells the customer and the agent', () => {
   const number = refund(desk);
   desk.assign(number, 'Grace');
-  sent.length = 0;
+  mail.sent.length = 0;
   desk.close(number);
   assert.equal(rules.status(find(database, number)), 'closed');
   assert.deepEqual(
-    sent.map((email) => email.to),
+    mail.sent.map((email) => email.to),
     ['ada@example.com', 'grace@example.com'],
   );
 });
@@ -99,8 +100,8 @@ test('every email ends with the address', () => {
   desk.assign(number, 'Grace');
   desk.reply(number, 'It is on its way.');
   desk.close(number);
-  assert.equal(sent.length, 5);
-  for (const email of sent) {
+  assert.equal(mail.sent.length, 5);
+  for (const email of mail.sent) {
     assert.match(email.body, /\n\nDeskflow Ltd, 5 Mill Road, Leeds$/);
   }
 });
@@ -122,13 +123,13 @@ test('the report counts the open tickets', () => {
   // A vip ticket has one hour, so it is due soon from the start.
   desk.submit('ada@example.com', 'Refund, now', 'refund', 'vip');
   assert.equal(
-    screens.report(database, NOW),
+    screens.report(database, clock.read()),
     'Open tickets\n  Billing: 2, late 0, soon 1',
   );
 });
 
 test('an empty desk has an empty report', () => {
-  assert.equal(screens.report(database, NOW), 'Open tickets');
+  assert.equal(screens.report(database, clock.read()), 'Open tickets');
 });
 
 test('the poster lists the limits with one number', () => {
@@ -157,7 +158,7 @@ const weekend = [
 test('a list of calls opens a ticket for each one', () => {
   assert.deepEqual(desk.enter(weekend), [1, 2]);
   assert.deepEqual(
-    sent.map((email) => email.to),
+    mail.sent.map((email) => email.to),
     ['ada@example.com', 'ben@example.com'],
   );
 });
@@ -170,34 +171,43 @@ test('one wrong call on the list, and nothing is saved', () => {
     priority: 'normal',
   };
   assert.throws(() => desk.enter([...weekend, typo]), /bne@example\.com/);
-  assert.equal(screens.report(database, NOW), 'Open tickets');
-  assert.deepEqual(sent, []);
+  assert.equal(screens.report(database, clock.read()), 'Open tickets');
+  assert.deepEqual(mail.sent, []);
 });
 
 test('every ticket gets the time of its own call', () => {
-  let time = 1_000;
-  const desk = new Desk(database, send, () => time);
   const first = refund(desk);
-  time = 9_000;
+  clock.forward(2);
   const second = refund(desk);
-  assert.equal(find(database, first).opened, 1_000);
-  assert.equal(find(database, second).opened, 9_000);
+  assert.equal(find(database, first).opened, clock.now - 2 * 3_600);
+  assert.equal(find(database, second).opened, clock.now);
+});
+
+test('a ticket is due soon, and then late', () => {
+  // A high ticket has four hours.
+  refund(desk);
+  clock.forward(3);
+  assert.equal(
+    screens.report(database, clock.read()),
+    'Open tickets\n  Billing: 1, late 0, soon 1',
+  );
+  clock.forward(2);
+  assert.equal(
+    screens.report(database, clock.read()),
+    'Open tickets\n  Billing: 1, late 1, soon 0',
+  );
 });
 
 test('a practice desk has its own tickets and emails', () => {
-  const printed = [];
+  const printed = new FakeMail();
   using memory = storage.connect(':memory:');
   storage.reset(memory);
-  const practice = new Desk(
-    memory,
-    (message) => printed.push(message),
-    () => NOW,
-  );
+  const practice = new Desk(memory, printed.send, clock.read);
   practice.assign(refund(practice), 'Mia');
   assert.deepEqual(
-    printed.map((email) => email.to),
+    printed.sent.map((email) => email.to),
     ['ada@example.com', 'mia@example.com'],
   );
-  assert.equal(screens.report(database, NOW), 'Open tickets');
-  assert.deepEqual(sent, []);
+  assert.equal(screens.report(database, clock.read()), 'Open tickets');
+  assert.deepEqual(mail.sent, []);
 });

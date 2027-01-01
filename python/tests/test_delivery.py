@@ -34,13 +34,13 @@ def test_the_real_send_and_the_fake_refuse_in_the_same_way() -> None:
 
 
 def test_a_logged_send_sends_and_writes_a_line(tmp_path: Path) -> None:
-    sent: list[Message] = []
+    mail = FakeMail()
     log = tmp_path / "emails.log"
-    send = delivery.logged(sent.append, str(log))
+    send = delivery.logged(mail.send, str(log))
     hello = Message("ada@example.com", "Ticket 1", "Hello Ada")
     send(hello)
     send(hello)
-    assert sent == [hello, hello]
+    assert mail.sent == [hello, hello]
     assert log.read_text(encoding="utf-8").splitlines() == [
         "ada@example.com: Ticket 1",
         "ada@example.com: Ticket 1",

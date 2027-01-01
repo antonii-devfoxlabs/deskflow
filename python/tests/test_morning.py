@@ -9,10 +9,7 @@ import pytest
 from deskflow import morning, storage
 from deskflow.desk import AGENTS, Desk
 from deskflow.emails import Message
-from fakes import FakeMail
-
-# The time at the desk in every test, in seconds since 1970.
-NOW = 1_800_000_000
+from fakes import FakeClock, FakeMail
 
 
 @pytest.fixture
@@ -29,7 +26,7 @@ def mail() -> FakeMail:
 
 @pytest.fixture
 def desk(database: sqlite3.Connection, mail: FakeMail) -> Desk:
-    return Desk(database, mail.send, lambda: NOW)
+    return Desk(database, mail.send, FakeClock().read)
 
 
 def refund(desk: Desk) -> int:

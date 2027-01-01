@@ -42,8 +42,8 @@ test('a logged send sends, and writes a line', (t) => {
   const folder = mkdtempSync(join(tmpdir(), 'deskflow-'));
   t.after(() => rmSync(folder, { recursive: true }));
   const log = join(folder, 'emails.log');
-  const sent = [];
-  const send = delivery.logged((message) => sent.push(message), log);
+  const mail = new FakeMail();
+  const send = delivery.logged(mail.send, log);
   const hello = {
     to: 'ada@example.com',
     subject: 'Ticket 1',
@@ -51,7 +51,7 @@ test('a logged send sends, and writes a line', (t) => {
   };
   send(hello);
   send(hello);
-  assert.deepEqual(sent, [hello, hello]);
+  assert.deepEqual(mail.sent, [hello, hello]);
   assert.equal(
     readFileSync(log, 'utf8'),
     'ada@example.com: Ticket 1\nada@example.com: Ticket 1\n',

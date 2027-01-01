@@ -21,3 +21,19 @@ class FakeMail:
         if message.to in self._refused:
             raise NotSent(f"{message.to} was refused")
         self.sent.append(message)
+
+
+class FakeClock:
+    """Stands still until the test moves it."""
+
+    def __init__(self) -> None:
+        # In seconds since 1970, like the real time.
+        self.now = 1_800_000_000
+
+    def read(self) -> int:
+        """Answer with the time, as the real clock does."""
+        return self.now
+
+    def forward(self, hours: int) -> None:
+        """Move the time on."""
+        self.now += hours * 3_600

@@ -6,10 +6,7 @@ import { after, beforeEach, test } from 'node:test';
 import { AGENTS, Desk } from '../src/desk.js';
 import * as morning from '../src/morning.js';
 import * as storage from '../src/storage.js';
-import { FakeMail } from './fakes.js';
-
-// The time at the desk in every test, in seconds since 1970.
-const NOW = 1_800_000_000;
+import { FakeClock, FakeMail } from './fakes.js';
 
 const database = storage.connect(':memory:');
 let mail;
@@ -18,7 +15,7 @@ let desk;
 beforeEach(() => {
   storage.reset(database);
   mail = new FakeMail();
-  desk = new Desk(database, mail.send, () => NOW);
+  desk = new Desk(database, mail.send, new FakeClock().read);
 });
 
 after(() => database.close());
