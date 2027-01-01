@@ -7,8 +7,8 @@ import pytest
 from deskflow import delivery
 from deskflow.desk import NotSent
 from deskflow.emails import Message
+from deskflow.memory import FakeMail
 from deskflow.vendor.mailer import Mailer, outbox
-from fakes import FakeMail
 
 
 def test_every_email_goes_to_the_mailer_that_was_passed_in() -> None:

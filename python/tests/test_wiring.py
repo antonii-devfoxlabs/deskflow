@@ -6,8 +6,8 @@ from pathlib import Path
 import pytest
 
 from deskflow import morning, wiring
+from deskflow.memory import MemoryFactory
 from deskflow.vendor.mailer import outbox
-from fakes import MemoryFactory
 
 
 def test_the_desk_and_the_morning_use_the_same_parts() -> None:

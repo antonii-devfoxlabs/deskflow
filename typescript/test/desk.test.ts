@@ -4,15 +4,11 @@ import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 
 import { Desk, find } from '../src/desk.ts';
+import { FakeMail, MemoryCustomers, MemoryTickets } from '../src/memory.ts';
 import * as rules from '../src/rules.ts';
 import * as screens from '../src/screens.ts';
 import type { Call } from '../src/ticket.ts';
-import {
-  FakeClock,
-  FakeMail,
-  MemoryCustomers,
-  MemoryTickets,
-} from './fakes.ts';
+import { FakeClock } from './fakes.ts';
 
 let tickets: MemoryTickets;
 let mail: FakeMail;

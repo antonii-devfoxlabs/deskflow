@@ -4,7 +4,8 @@ import pytest
 
 from deskflow import rules, screens
 from deskflow.desk import Call, Desk, DeskError, TicketRepository, find
-from fakes import FakeClock, FakeMail, MemoryCustomers, MemoryTickets
+from deskflow.memory import FakeMail, MemoryCustomers, MemoryTickets
+from fakes import FakeClock
 
 
 @pytest.fixture

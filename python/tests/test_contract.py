@@ -8,7 +8,7 @@ from typing import Any
 import pytest
 
 from deskflow import desk, storage
-from fakes import MemoryCustomers, MemoryTickets
+from deskflow.memory import MemoryCustomers, MemoryTickets
 
 
 @pytest.fixture

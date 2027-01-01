@@ -8,8 +8,8 @@ import { test } from 'node:test';
 
 import * as delivery from '../src/delivery.js';
 import { NotSent } from '../src/desk.js';
+import { FakeMail } from '../src/memory.js';
 import { Mailer, outbox } from '../src/vendor/mailer.js';
-import { FakeMail } from './fakes.js';
 
 test('every email goes to the mailer that was passed in', () => {
   outbox.length = 0;

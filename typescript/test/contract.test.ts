@@ -7,9 +7,9 @@ import assert from 'node:assert/strict';
 import { after, beforeEach, test } from 'node:test';
 
 import * as desk from '../src/desk.ts';
+import { MemoryCustomers, MemoryTickets } from '../src/memory.ts';
 import * as storage from '../src/storage.ts';
 import type { NewTicket } from '../src/ticket.ts';
-import { MemoryCustomers, MemoryTickets } from './fakes.ts';
 
 const database = storage.connect(':memory:');
 

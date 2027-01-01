@@ -8,8 +8,8 @@ import { test } from 'node:test';
 
 import * as delivery from '../src/delivery.ts';
 import { NotSent } from '../src/desk.ts';
+import { FakeMail } from '../src/memory.ts';
 import { Mailer, outbox } from '../src/vendor/mailer.ts';
-import { FakeMail } from './fakes.ts';
 
 test('every email goes to the mailer that was passed in', () => {
   outbox.length = 0;

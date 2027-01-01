@@ -111,6 +111,7 @@ with the same names in all three languages:
 | `delivery` | Hands an email to the mail provider, and logs it  |
 | `storage`  | SQLite: its tables, the tickets and the customers |
 | `screens`  | What the support team reads: page, report, poster |
+| `memory`   | Every part once more, only in memory: for a test  |
 | `wiring`   | The factory of the parts, and how they are joined |
 | `daily`    | The morning's program: the emails and the report  |
 | `answer`   | An agent's program: answers one ticket            |
@@ -174,10 +175,13 @@ factory from them, and the factory brings every part that touches the
 world: the tickets, the customers and the way out for the emails. So
 nobody can join the real tickets with the emails of a practice.
 
-The tests bring parts of their own, from the file `fakes` beside them:
-emails that are only kept in a list, a clock they can move on, and a
-storage in memory. A factory there makes them as one family. So the
-tests of the desk need no database.
+The tests bring parts of their own. The file `memory` holds emails that
+are only kept in a list and a storage in memory, and a factory that makes
+them as one family. So the tests of the desk need no database. The clock
+that a test can move on is in `fakes`, beside the tests.
+
+One test starts the demo with `DESKFLOW_MODE` set to `test`. Then the demo
+takes the factory from `memory`.
 
 The storage in memory has to answer as SQLite does. The `contract` tests
 ask both the same questions. Only they, the tests of `storage` and one

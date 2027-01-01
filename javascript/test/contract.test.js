@@ -7,8 +7,8 @@ import assert from 'node:assert/strict';
 import { after, beforeEach, test } from 'node:test';
 
 import * as desk from '../src/desk.js';
+import { MemoryCustomers, MemoryTickets } from '../src/memory.js';
 import * as storage from '../src/storage.js';
-import { MemoryCustomers, MemoryTickets } from './fakes.js';
 
 const database = storage.connect(':memory:');
 

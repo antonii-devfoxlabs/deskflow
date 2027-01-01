@@ -5,7 +5,8 @@ import pytest
 from deskflow import morning
 from deskflow.desk import AGENTS, Desk, TicketRepository
 from deskflow.emails import Message
-from fakes import FakeClock, FakeMail, MemoryCustomers, MemoryTickets
+from deskflow.memory import FakeMail, MemoryCustomers, MemoryTickets
+from fakes import FakeClock
 
 
 @pytest.fixture

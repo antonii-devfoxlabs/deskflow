@@ -6,10 +6,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
+import { MemoryFactory } from '../src/memory.ts';
 import * as morning from '../src/morning.ts';
 import { outbox } from '../src/vendor/mailer.ts';
 import * as wiring from '../src/wiring.ts';
-import { MemoryFactory } from './fakes.ts';
 
 test('the desk and the morning use the same parts', () => {
   const factory = new MemoryFactory();
