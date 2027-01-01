@@ -49,6 +49,21 @@ def test_a_long_text_goes_out_in_parts_and_no_word_is_lost() -> None:
     assert " ".join(parts) == f"Deskflow: Ticket 2. {body}"
 
 
+def test_a_link_stays_whole_in_a_long_text() -> None:
+    texts.clear()
+    link = "https://help.example.com/empty-the-cache-on-your-phone"
+    body = f"{'word ' * 20}{link}"
+    channels.sms(Sms("deskflow"))(Message(BEN, "Ticket 2", body))
+    assert texts[-1]["words"] == link
+
+
+def test_spaces_at_the_end_make_no_empty_sms() -> None:
+    texts.clear()
+    body = "x" * 140 + " " * 40
+    channels.sms(Sms("deskflow"))(Message(BEN, "Ticket 2", body))
+    assert len(texts) == 1
+
+
 def test_a_very_long_word_is_cut_too() -> None:
     texts.clear()
     channels.sms(Sms("deskflow"))(Message(BEN, "Ticket 2", "x" * 400))

@@ -42,7 +42,7 @@ export function chat(provider: Chat): Send {
   };
 }
 
-// An SMS says who writes. A long text goes out in parts.
+// A long text goes out in parts, and no word is lost.
 export function sms(provider: Sms): Send {
   return (message) => {
     const words = `Deskflow: ${message.subject}. ${message.body}`;
@@ -62,7 +62,7 @@ export function sms(provider: Sms): Send {
 // Cut a text at its spaces, into parts that fit into one SMS.
 function parts(words: string): string[] {
   const found = [];
-  let rest = words;
+  let rest = words.trimEnd();
   while (rest.length > LIMIT) {
     const space = rest.lastIndexOf(' ', LIMIT);
     const end = space > 0 ? space : LIMIT;

@@ -1,7 +1,7 @@
 """The edge: the way of a message, from the desk to its channel."""
 
+import copy
 from collections.abc import Collection, Mapping
-from dataclasses import replace
 
 from deskflow import contacts
 from deskflow.desk import NotSent, Send
@@ -17,7 +17,7 @@ def reach(channels: Mapping[str, Send]) -> Send:
     def deliver(message: Message) -> None:
         contact = contacts.find(message.to)
         send = channels[contact.channel]
-        send(replace(message, to=contact.to))
+        send(copy.replace(message, to=contact.to))
 
     return deliver
 

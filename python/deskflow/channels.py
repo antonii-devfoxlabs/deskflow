@@ -43,12 +43,17 @@ def chat(provider: Chat) -> Send:
 
 
 def sms(provider: Sms) -> Send:
-    """An SMS says who writes. A long text goes out in parts."""
+    """A long text goes out in parts, and no word is lost."""
 
     def deliver(message: Message) -> None:
         words = f"Deskflow: {message.subject}. {message.body}"
         try:
-            for part in textwrap.wrap(words, LIMIT, replace_whitespace=False):
+            for part in textwrap.wrap(
+                words,
+                LIMIT,
+                replace_whitespace=False,
+                break_on_hyphens=False,
+            ):
                 provider.text(message.to, part)
         except Rejected as error:
             raise NotSent(str(error)) from error

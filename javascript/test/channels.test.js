@@ -56,6 +56,21 @@ test('a long text goes out in parts, and no word is lost', () => {
   assert.equal(parts.join(' '), `Deskflow: Ticket 2. ${body}`);
 });
 
+test('a link stays whole in a long text', () => {
+  texts.length = 0;
+  const link = 'https://help.example.com/empty-the-cache-on-your-phone';
+  const body = `${'word '.repeat(20)}${link}`;
+  channels.sms(new Sms('deskflow'))(message(BEN, 'Ticket 2', body));
+  assert.equal(texts.at(-1)?.words, link);
+});
+
+test('spaces at the end make no empty SMS', () => {
+  texts.length = 0;
+  const body = 'x'.repeat(140) + ' '.repeat(40);
+  channels.sms(new Sms('deskflow'))(message(BEN, 'Ticket 2', body));
+  assert.equal(texts.length, 1);
+});
+
 test('a very long word is cut too', () => {
   texts.length = 0;
   const body = 'x'.repeat(400);

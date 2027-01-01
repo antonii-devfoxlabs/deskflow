@@ -56,7 +56,7 @@ export function chat(provider) {
 }
 
 /**
- * An SMS says who writes. A long text goes out in parts.
+ * A long text goes out in parts, and no word is lost.
  * @param {Sms} provider
  * @returns {Send}
  */
@@ -79,7 +79,7 @@ export function sms(provider) {
 // Cut a text at its spaces, into parts that fit into one SMS.
 function parts(words) {
   const found = [];
-  let rest = words;
+  let rest = words.trimEnd();
   while (rest.length > LIMIT) {
     const space = rest.lastIndexOf(' ', LIMIT);
     const end = space > 0 ? space : LIMIT;
