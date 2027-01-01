@@ -24,6 +24,10 @@ def through(mailer: Mailer) -> Send:
     return deliver
 
 
+def pretend(message: Message) -> None:
+    """Take an email as a send does, and send it to nobody."""
+
+
 def logged(send: Send, path: str) -> Send:
     """Wrap a send, so that every email also gets a line in this file."""
 

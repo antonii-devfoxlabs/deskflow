@@ -8,6 +8,7 @@ import { test } from 'node:test';
 
 import * as morning from '../src/morning.ts';
 import * as storage from '../src/storage.ts';
+import { outbox } from '../src/vendor/mailer.ts';
 import * as wiring from '../src/wiring.ts';
 import { FakeMail } from './fakes.ts';
 
@@ -36,4 +37,19 @@ test('the desk and the morning use the same parts', (t) => {
     'grace@example.com: Your open tickets',
   ]);
   assert.equal(mail.sent.length, 3);
+});
+
+test('the mail can pretend', (t) => {
+  const folder = mkdtempSync(join(tmpdir(), 'deskflow-'));
+  t.after(() => rmSync(folder, { recursive: true }));
+  outbox.length = 0;
+  const app = wiring.build({
+    DESKFLOW_DB: ':memory:',
+    DESKFLOW_LOG: join(folder, 'emails.log'),
+    DESKFLOW_MAIL: 'pretend',
+  });
+  using database = app.database;
+  storage.reset(database);
+  app.desk.submit('ada@example.com', 'Refund, please', 'refund', 'high');
+  assert.deepEqual(outbox, []);
 });

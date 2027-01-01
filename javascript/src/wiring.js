@@ -7,10 +7,7 @@ import { Mailer } from './vendor/mailer.js';
 
 // Make every part, after the parts that it needs. A test passes its own
 // deliver, so that no real email leaves.
-export function build(
-  settings,
-  deliver = delivery.through(new Mailer('deskflow')),
-) {
+export function build(settings, deliver = mail(settings)) {
   const database = storage.connect(settings.DESKFLOW_DB ?? 'deskflow.db');
   const tickets = new storage.SqliteTickets(database);
   const customers = new storage.SqliteCustomers(database);
@@ -20,6 +17,14 @@ export function build(
   );
   const desk = new Desk(tickets, customers, send, clock);
   return { database, tickets, send, clock, desk };
+}
+
+// The real mail, or one that only pretends to send.
+function mail(settings) {
+  if (settings.DESKFLOW_MAIL === 'pretend') {
+    return delivery.pretend;
+  }
+  return delivery.through(new Mailer('deskflow'));
 }
 
 // The real time, in seconds since 1970.

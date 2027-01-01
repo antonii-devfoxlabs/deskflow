@@ -33,6 +33,9 @@ export function through(mailer) {
   };
 }
 
+// Take an email as a send does, and send it to nobody.
+export function pretend() {}
+
 /**
  * Wrap a send, so that every email also gets a line in this file.
  * @param {Send} send

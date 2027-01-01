@@ -30,12 +30,19 @@ def build(settings: Mapping[str, str], deliver: Send | None = None) -> App:
     tickets = storage.SqliteTickets(database)
     customers = storage.SqliteCustomers(database)
     if deliver is None:
-        deliver = delivery.through(Mailer("deskflow"))
+        deliver = mail(settings)
     send = delivery.logged(
         deliver, settings.get("DESKFLOW_LOG", "emails.log")
     )
     desk = Desk(tickets, customers, send, clock)
     return App(database, tickets, send, clock, desk)
+
+
+def mail(settings: Mapping[str, str]) -> Send:
+    """The real mail, or one that only pretends to send."""
+    if settings.get("DESKFLOW_MAIL") == "pretend":
+        return delivery.pretend
+    return delivery.through(Mailer("deskflow"))
 
 
 def clock() -> int:

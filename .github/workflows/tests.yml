@@ -26,6 +26,7 @@ jobs:
       - run: uv run mypy .
       - run: uv run python -m deskflow
       - run: uv run python -m deskflow.daily
+      - run: uv run python -m deskflow.answer 2 "Try it again now."
       - run: uv run pytest
 
   javascript:
@@ -40,6 +41,7 @@ jobs:
           node-version: 24
       - run: npm start
       - run: npm run daily
+      - run: node src/answer.js 2 "Try it again now."
       - run: npm test
 
   typescript:
@@ -55,6 +57,7 @@ jobs:
       - run: npm ci
       - run: npm start
       - run: npm run daily
+      - run: node src/answer.ts 2 "Try it again now."
       - run: npm test
 
   formatting:

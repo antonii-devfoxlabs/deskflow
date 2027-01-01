@@ -30,10 +30,11 @@ cd deskflow
 
 ## Run it
 
-Each version has two programs and a test suite. The demo takes one
+Each version has three programs and a test suite. The demo takes one
 ticket through the desk and prints it. The daily program sends each
-agent their open tickets and prints the report. It uses the tickets
-that the demo left, so run the demo first.
+agent their open tickets and prints the report. The answer program
+answers one ticket: give it the number of the ticket and your text.
+The last two use the tickets that the demo left, so run the demo first.
 
 ### Python
 
@@ -43,6 +44,7 @@ With [uv](https://docs.astral.sh/uv/):
 cd python
 uv run python -m deskflow
 uv run python -m deskflow.daily
+uv run python -m deskflow.answer 2 "Try it again now."
 uv run pytest
 ```
 
@@ -58,6 +60,7 @@ source .venv/bin/activate
 pip install "pytest>=9"
 python -m deskflow
 python -m deskflow.daily
+python -m deskflow.answer 2 "Try it again now."
 pytest
 ```
 
@@ -70,6 +73,7 @@ and activate it with `.venv\Scripts\activate`.
 cd javascript
 npm start
 npm run daily
+node src/answer.js 2 "Try it again now."
 npm test
 ```
 
@@ -80,6 +84,7 @@ cd typescript
 npm ci
 npm start
 npm run daily
+node src/answer.ts 2 "Try it again now."
 npm test
 ```
 
@@ -108,6 +113,7 @@ with the same names in all three languages:
 | `screens`  | What the support team reads: page, report, poster |
 | `wiring`   | Makes every part and joins them, for each program |
 | `daily`    | The morning's program: the emails and the report  |
+| `answer`   | An agent's program: answers one ticket            |
 
 TypeScript has one more, `ticket`: the types the others share.
 
@@ -144,7 +150,7 @@ Emails sent: 1
 
 ### Where the files go
 
-Both programs keep the tickets in `deskflow.db`, and write a line to
+The programs keep the tickets in `deskflow.db`, and write a line to
 `emails.log` for every email that goes out. Both files are in the
 folder you run the programs from. The demo starts the tickets again
 on every run. The log only grows; delete it when you like.
@@ -157,7 +163,10 @@ when a program opens it. Its tickets stay.
 | `DESKFLOW_DB`  | The tickets                 |
 | `DESKFLOW_LOG` | The log of the emails       |
 
-`wiring` is the only file that reads these two settings. The tests
+Set `DESKFLOW_MAIL` to `pretend`, and no email leaves: the mail only
+pretends to send.
+
+`wiring` is the only file that reads these three settings. The tests
 bring parts of their own, from the file `fakes` beside them: emails that
 are only kept in a list, a clock they can move on, and a storage in
 memory. So the tests of the desk need no database.
