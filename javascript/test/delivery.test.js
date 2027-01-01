@@ -16,18 +16,21 @@ test('every person is reached on their own channel', () => {
   const email = new FakeMail();
   const chat = new FakeMail();
   const sms = new FakeMail();
+  const push = new FakeMail();
   const send = delivery.reach({
     email: email.send,
     chat: chat.send,
     sms: sms.send,
+    push: push.send,
   });
   const hello = { subject: 'Ticket 1', body: 'Hello' };
-  for (const person of ['ada', 'ben', 'grace']) {
+  for (const person of ['ada', 'ben', 'grace', 'omar']) {
     send({ to: `${person}@example.com`, ...hello });
   }
   assert.deepEqual(chat.sent, [{ to: '@ada', ...hello }]);
   assert.deepEqual(sms.sent, [{ to: '+44 7700 900456', ...hello }]);
-  assert.deepEqual(email.sent, [{ to: 'grace@example.com', ...hello }]);
+  assert.deepEqual(push.sent, [{ to: 'phone-17', ...hello }]);
+  assert.deepEqual(email.sent, [{ to: 'omar@example.com', ...hello }]);
 });
 
 test('the real send and the fake refuse in the same way', () => {

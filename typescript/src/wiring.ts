@@ -16,6 +16,7 @@ import { MemoryFactory } from './memory.ts';
 import * as storage from './storage.ts';
 import { Chat } from './vendor/chat.ts';
 import { Mailer } from './vendor/mailer.ts';
+import { Push } from './vendor/push.ts';
 import { Sms } from './vendor/sms.ts';
 
 // What a program may ask the tickets for, if it only shows something.
@@ -106,6 +107,7 @@ export function choose(settings: Settings): ProgramFactory {
       email: channels.email(new Mailer('deskflow')),
       chat: channels.chat(new Chat('deskflow')),
       sms: channels.sms(new Sms('deskflow')),
+      push: channels.push(new Push('deskflow')),
     });
     const allowed = delivery.guarded(reached, stopped);
     return new SqliteFactory(

@@ -15,6 +15,7 @@ import * as messages from '../src/messages.js';
 import * as morning from '../src/morning.js';
 import { posts } from '../src/vendor/chat.js';
 import { outbox } from '../src/vendor/mailer.js';
+import { alerts } from '../src/vendor/push.js';
 import { texts } from '../src/vendor/sms.js';
 import * as wiring from '../src/wiring.js';
 
@@ -111,7 +112,7 @@ test('a stopped person is reached on no channel', (t) => {
 
 test('every kind of message goes out on every channel', (t) => {
   enterEmptyFolder(t);
-  for (const provided of [outbox, posts, texts]) {
+  for (const provided of [outbox, posts, texts, alerts]) {
     provided.length = 0;
   }
   using factory = wiring.choose({});
@@ -129,7 +130,7 @@ test('every kind of message goes out on every channel', (t) => {
     id: 1,
     assignee: 'Omar',
   };
-  for (const name of ['grace', 'ada', 'ben']) {
+  for (const name of ['omar', 'ada', 'ben', 'grace']) {
     const to = `${name}@example.com`;
     const customer = { ...ticket.customer, email: to };
     const sentTo = { ...ticket, customer };
@@ -139,7 +140,8 @@ test('every kind of message goes out on every channel', (t) => {
     app.send(messages.closed(sentTo, to));
     app.send(messages.reminded([[{ ...ticket, customer: 2 }, 'open']], to));
   }
-  assert.deepEqual([outbox.length, posts.length, texts.length], [5, 5, 5]);
+  const counts = [outbox, posts, texts, alerts].map((sent) => sent.length);
+  assert.deepEqual(counts, [5, 5, 5, 5]);
 });
 
 test('an old setting moves no file', (t) => {

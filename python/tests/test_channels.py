@@ -7,6 +7,7 @@ from deskflow.desk import NotSent
 from deskflow.messages import Message
 from deskflow.vendor.chat import Chat, posts
 from deskflow.vendor.mailer import Mailer, outbox
+from deskflow.vendor.push import Push, alerts
 from deskflow.vendor.sms import Sms, texts
 
 BEN = "+44 7700 900456"
@@ -24,6 +25,13 @@ def test_an_email_has_a_subject_and_ends_with_the_address() -> None:
             "text": "Hello Ada\n\nDeskflow Ltd, 5 Mill Road, Leeds",
         }
     ]
+
+
+def test_an_email_says_urgent_in_its_subject() -> None:
+    outbox.clear()
+    send = channels.email(Mailer("deskflow"))
+    send(Message("omar@example.com", "Ticket 1", "Hello", sound="siren"))
+    assert outbox[-1]["subject"] == "URGENT: Ticket 1"
 
 
 def test_a_post_starts_with_the_subject_in_bold() -> None:
@@ -70,11 +78,26 @@ def test_a_very_long_word_is_cut_too() -> None:
     assert sum(text["words"].count("x") for text in texts) == 400
 
 
+def test_an_alert_has_a_title_a_text_and_a_sound() -> None:
+    alerts.clear()
+    send = channels.push(Push("deskflow"))
+    send(Message("phone-17", "Ticket 1", "Hello", sound="siren"))
+    assert alerts == [
+        {
+            "device": "phone-17",
+            "title": "Ticket 1",
+            "text": "Hello",
+            "sound": "siren",
+        }
+    ]
+
+
 def test_a_refusal_is_heard_as_not_sent_on_every_channel() -> None:
     for send in [
         channels.email(Mailer("deskflow")),
         channels.chat(Chat("deskflow")),
         channels.sms(Sms("deskflow")),
+        channels.push(Push("deskflow")),
     ]:
         with pytest.raises(NotSent, match="nobody"):
             send(Message("nobody", "Ticket 1", "Hello"))

@@ -6,6 +6,7 @@ import * as contacts from './contacts.js';
 import { NotSent } from './desk.js';
 import { posts } from './vendor/chat.js';
 import { outbox } from './vendor/mailer.js';
+import { alerts } from './vendor/push.js';
 import { texts } from './vendor/sms.js';
 
 /** @import { Contact } from './contacts.js' */
@@ -27,7 +28,7 @@ export function reach(channels) {
 // How many messages the providers got since the program started.
 export function sent() {
   const counts = `email ${outbox.length}, chat ${posts.length}`;
-  return `Sent: ${counts}, SMS ${texts.length}`;
+  return `Sent: ${counts}, SMS ${texts.length}, push ${alerts.length}`;
 }
 
 // Take a message as a send does, and send it to nobody.

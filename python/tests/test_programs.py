@@ -30,7 +30,7 @@ def run(folder: Path, mode: str, program: str, *words: str) -> str:
 
 def test_the_demo_runs_to_its_end_without_a_file(tmp_path: Path) -> None:
     printed = run(tmp_path, "test", "deskflow")
-    assert printed.endswith("Sent: email 0, chat 0, SMS 0\n")
+    assert printed.endswith("Sent: email 0, chat 0, SMS 0, push 0\n")
     assert list(tmp_path.iterdir()) == []
 
 
@@ -40,7 +40,7 @@ def test_the_programs_work_one_after_another_in_practice(
     run(tmp_path, "practice", "deskflow")
     report = run(tmp_path, "practice", "deskflow.daily")
     assert report == (
-        "Open tickets\n  Technical: 1, late 0, soon 0\nSent: email 0, chat 0, SMS 0\n"
+        "Open tickets\n  Technical: 1, late 0, soon 0\nSent: email 0, chat 0, SMS 0, push 0\n"
     )
     page = run(tmp_path, "practice", "deskflow.answer", "2", "Try it again.")
     assert "waiting for the customer" in page

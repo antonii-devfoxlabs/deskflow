@@ -32,7 +32,7 @@ function run(
 test('the demo runs to its end without a file', (t) => {
   const folder = emptyFolder(t);
   const printed = run(folder, 'test', 'main.ts');
-  assert.match(printed, /Sent: email 0, chat 0, SMS 0\n$/);
+  assert.match(printed, /Sent: email 0, chat 0, SMS 0, push 0\n$/);
   assert.deepEqual(readdirSync(folder), []);
 });
 
@@ -42,7 +42,7 @@ test('the programs work one after another in practice', (t) => {
   const report = run(folder, 'practice', 'daily.ts');
   assert.equal(
     report,
-    'Open tickets\n  Technical: 1, late 0, soon 0\nSent: email 0, chat 0, SMS 0\n',
+    'Open tickets\n  Technical: 1, late 0, soon 0\nSent: email 0, chat 0, SMS 0, push 0\n',
   );
   const page = run(folder, 'practice', 'answer.ts', '2', 'Try it again.');
   assert.match(page, /waiting for the customer/);

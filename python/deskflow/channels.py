@@ -6,6 +6,7 @@ from deskflow.desk import NotSent, Send
 from deskflow.messages import Message
 from deskflow.vendor.chat import Chat, Unknown
 from deskflow.vendor.mailer import Mailer, Refused
+from deskflow.vendor.push import Dropped, Push
 from deskflow.vendor.sms import LIMIT, Rejected, Sms
 
 DESK_EMAIL = "desk@example.com"
@@ -16,11 +17,14 @@ def email(mailer: Mailer) -> Send:
     """An email has a subject, and ends with the company's address."""
 
     def deliver(message: Message) -> None:
+        subject = message.subject
+        if message.sound == "siren":
+            subject = f"URGENT: {subject}"
         try:
             mailer.send(
                 sender=DESK_EMAIL,
                 to=[message.to],
-                subject=message.subject,
+                subject=subject,
                 text=f"{message.body}\n\n{LAST_LINE}",
             )
         except Refused as error:
@@ -56,6 +60,20 @@ def sms(provider: Sms) -> Send:
             ):
                 provider.text(message.to, part)
         except Rejected as error:
+            raise NotSent(str(error)) from error
+
+    return deliver
+
+
+def push(provider: Push) -> Send:
+    """An alert pops up on the phone, and it can make a sound."""
+
+    def deliver(message: Message) -> None:
+        try:
+            provider.alert(
+                message.to, message.subject, message.body, message.sound
+            )
+        except Dropped as error:
             raise NotSent(str(error)) from error
 
     return deliver

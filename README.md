@@ -2,8 +2,8 @@
 
 A support desk: customers send tickets, each ticket goes to a team
 with a deadline, an agent answers it and closes it, and everyone it
-concerns gets a message: by email, in a chat or by SMS. It is the
-project of **Design Patterns in Practice**, Level 2, on
+concerns gets a message: by email, in a chat, by SMS or as a push message
+on a phone. It is the project of **Design Patterns in Practice**, Level 2, on
 [devfoxlabs.com](https://www.devfoxlabs.com): every module of the level
 refactors it one pattern further.
 
@@ -18,10 +18,10 @@ one you chose in the course and work in its folder only:
 
 There is nothing to install beside the language and no account to
 make. Tickets are kept in SQLite, a database in a single file, which
-comes with Python and with Node.js. The desk calls three services: a
-mail provider, a chat and an SMS provider. Each one is a small stand-in
-in each language's `vendor/` folder: it keeps everything in a list and
-sends nothing.
+comes with Python and with Node.js. The desk calls four services: a
+mail provider, a chat, an SMS provider and a push provider. Each one is
+a small stand-in in each language's `vendor/` folder: it keeps everything
+in a list and sends nothing.
 
 ## Get it
 
@@ -150,7 +150,7 @@ with the same names in all three languages:
 | `categories` | Every team's categories, one inside another       |
 | `tree`       | The kinds of category, and what each one answers  |
 | `messages`   | The words of every message, for any channel       |
-| `channels`   | How a message goes out: email, chat and SMS       |
+| `channels`   | How a message goes out: email, chat, SMS, push    |
 | `contacts`   | Which channel each person wants                   |
 | `morning`    | Every morning: each agent's open tickets          |
 | `delivery`   | The way to the channel: a guard and a log         |
@@ -190,7 +190,7 @@ Open tickets
 Answer these first
   A vip ticket: 1 h
   A customer who cannot log in: 4 h
-Sent: email 3, chat 3, SMS 1
+Sent: email 1, chat 3, SMS 1, push 2
 ```
 
 Then the daily program prints this. It also names every address whose
@@ -199,7 +199,7 @@ message the provider refused:
 ```text
 Open tickets
   Technical: 1, late 0, soon 0
-Sent: email 1, chat 0, SMS 0
+Sent: email 1, chat 0, SMS 0, push 0
 ```
 
 ### Templates
@@ -263,7 +263,8 @@ takes every kind.
 The two lists meet in one place: every channel is a `Send` of the file
 `desk`, which takes any `Message`. `delivery.reach` looks up the person in
 the file `contacts` and takes their channel. Ada reads the desk in the
-chat, and Ben on his phone. Everyone else gets an email.
+chat, and Ben gets an SMS. Grace gets a push message, which pops up on her
+phone. Everyone else gets an email.
 
 One SMS holds 160 characters here. A longer text goes out in parts, cut at
 the spaces.

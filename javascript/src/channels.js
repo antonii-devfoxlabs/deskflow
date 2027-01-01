@@ -3,11 +3,13 @@
 import { NotSent } from './desk.js';
 import { Unknown } from './vendor/chat.js';
 import { Refused } from './vendor/mailer.js';
+import { Dropped } from './vendor/push.js';
 import { LIMIT, Rejected } from './vendor/sms.js';
 
 /** @import { Send } from './desk.js' */
 /** @import { Chat } from './vendor/chat.js' */
 /** @import { Mailer } from './vendor/mailer.js' */
+/** @import { Push } from './vendor/push.js' */
 /** @import { Sms } from './vendor/sms.js' */
 
 const DESK_EMAIL = 'desk@example.com';
@@ -20,11 +22,12 @@ const LAST_LINE = 'Deskflow Ltd, 5 Mill Road, Leeds';
  */
 export function email(mailer) {
   return (message) => {
+    const urgent = message.sound === 'siren';
     try {
       mailer.send({
         from: DESK_EMAIL,
         to: [message.to],
-        subject: message.subject,
+        subject: urgent ? `URGENT: ${message.subject}` : message.subject,
         text: `${message.body}\n\n${LAST_LINE}`,
       });
     } catch (error) {
@@ -87,4 +90,27 @@ function parts(words) {
     rest = rest.slice(end).trimStart();
   }
   return [...found, rest];
+}
+
+/**
+ * An alert pops up on the phone, and it can make a sound.
+ * @param {Push} provider
+ * @returns {Send}
+ */
+export function push(provider) {
+  return (message) => {
+    try {
+      provider.alert({
+        device: message.to,
+        title: message.subject,
+        text: message.body,
+        sound: message.sound ?? 'none',
+      });
+    } catch (error) {
+      if (error instanceof Dropped) {
+        throw new NotSent(error.message, { cause: error });
+      }
+      throw error;
+    }
+  };
 }

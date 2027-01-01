@@ -3,6 +3,7 @@
 import { NotSent, type Send } from './desk.ts';
 import { type Chat, Unknown } from './vendor/chat.ts';
 import { type Mailer, Refused } from './vendor/mailer.ts';
+import { Dropped, type Push } from './vendor/push.ts';
 import { LIMIT, Rejected, type Sms } from './vendor/sms.ts';
 
 const DESK_EMAIL = 'desk@example.com';
@@ -11,11 +12,12 @@ const LAST_LINE = 'Deskflow Ltd, 5 Mill Road, Leeds';
 // An email has a subject, and ends with the company's address.
 export function email(mailer: Mailer): Send {
   return (message) => {
+    const urgent = message.sound === 'siren';
     try {
       mailer.send({
         from: DESK_EMAIL,
         to: [message.to],
-        subject: message.subject,
+        subject: urgent ? `URGENT: ${message.subject}` : message.subject,
         text: `${message.body}\n\n${LAST_LINE}`,
       });
     } catch (error) {
@@ -70,4 +72,23 @@ function parts(words: string): string[] {
     rest = rest.slice(end).trimStart();
   }
   return [...found, rest];
+}
+
+// An alert pops up on the phone, and it can make a sound.
+export function push(provider: Push): Send {
+  return (message) => {
+    try {
+      provider.alert({
+        device: message.to,
+        title: message.subject,
+        text: message.body,
+        sound: message.sound ?? 'none',
+      });
+    } catch (error) {
+      if (error instanceof Dropped) {
+        throw new NotSent(error.message, { cause: error });
+      }
+      throw error;
+    }
+  };
 }

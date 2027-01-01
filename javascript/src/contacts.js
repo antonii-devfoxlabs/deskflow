@@ -3,7 +3,7 @@
 /**
  * One channel, and the person's address there.
  * @typedef {object} Contact
- * @property {'email' | 'chat' | 'sms'} channel
+ * @property {'email' | 'chat' | 'sms' | 'push'} channel
  * @property {string} to
  */
 
@@ -11,6 +11,7 @@
 const CONTACTS = new Map([
   ['ada@example.com', { channel: 'chat', to: '@ada' }],
   ['ben@example.com', { channel: 'sms', to: '+44 7700 900456' }],
+  ['grace@example.com', { channel: 'push', to: 'phone-17' }],
 ]);
 
 /**

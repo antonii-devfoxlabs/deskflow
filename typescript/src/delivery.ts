@@ -6,6 +6,7 @@ import * as contacts from './contacts.ts';
 import { NotSent, type Send } from './desk.ts';
 import { posts } from './vendor/chat.ts';
 import { outbox } from './vendor/mailer.ts';
+import { alerts } from './vendor/push.ts';
 import { texts } from './vendor/sms.ts';
 
 type Channels = Record<contacts.Contact['channel'], Send>;
@@ -22,7 +23,7 @@ export function reach(channels: Channels): Send {
 // How many messages the providers got since the program started.
 export function sent(): string {
   const counts = `email ${outbox.length}, chat ${posts.length}`;
-  return `Sent: ${counts}, SMS ${texts.length}`;
+  return `Sent: ${counts}, SMS ${texts.length}, push ${alerts.length}`;
 }
 
 // Take a message as a send does, and send it to nobody.

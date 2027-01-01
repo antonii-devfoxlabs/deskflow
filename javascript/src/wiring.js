@@ -8,6 +8,7 @@ import { MemoryFactory } from './memory.js';
 import * as storage from './storage.js';
 import { Chat } from './vendor/chat.js';
 import { Mailer } from './vendor/mailer.js';
+import { Push } from './vendor/push.js';
 import { Sms } from './vendor/sms.js';
 
 /** @import { CustomerRepository, Send, TicketRepository } from './desk.js' */
@@ -101,6 +102,7 @@ export function choose(settings) {
       email: channels.email(new Mailer('deskflow')),
       chat: channels.chat(new Chat('deskflow')),
       sms: channels.sms(new Sms('deskflow')),
+      push: channels.push(new Push('deskflow')),
     });
     const allowed = delivery.guarded(reached, stopped);
     return new SqliteFactory(

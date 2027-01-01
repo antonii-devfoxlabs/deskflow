@@ -12,6 +12,7 @@ from deskflow.memory import MemoryFactory
 from deskflow.messages import Message
 from deskflow.vendor.chat import posts
 from deskflow.vendor.mailer import outbox
+from deskflow.vendor.push import alerts
 from deskflow.vendor.sms import texts
 
 CALL = desk.Call(
@@ -98,7 +99,7 @@ def test_every_kind_of_message_goes_out_on_every_channel(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.chdir(tmp_path)
-    for provided in [outbox, posts, texts]:
+    for provided in [outbox, posts, texts, alerts]:
         provided.clear()
     with closing(wiring.choose({})) as factory:
         factory.reset()
@@ -108,7 +109,8 @@ def test_every_kind_of_message_goes_out_on_every_channel(
             "id": 1,
             "assignee": "Omar",
         }
-        for to in ["grace@example.com", "ada@example.com", "ben@example.com"]:
+        for name in ["omar", "ada", "ben", "grace"]:
+            to = f"{name}@example.com"
             reader = {
                 **ticket,
                 "customer": {**ticket["customer"], "email": to},
@@ -118,7 +120,8 @@ def test_every_kind_of_message_goes_out_on_every_channel(
             app.send(messages.answered(reader, "Try it again now."))
             app.send(messages.closed(reader, to))
             app.send(messages.reminded([(reader, "open")], to))
-    assert [len(outbox), len(posts), len(texts)] == [5, 5, 5]
+    counts = [len(sent) for sent in [outbox, posts, texts, alerts]]
+    assert counts == [5, 5, 5, 5]
 
 
 def test_an_old_setting_moves_no_file(

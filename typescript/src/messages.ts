@@ -7,6 +7,8 @@ export type Message = {
   readonly to: string;
   readonly subject: string;
   readonly body: string;
+  // What a phone plays: 'none', or 'siren' if it is urgent.
+  readonly sound?: string;
 };
 
 function message(to: string, subject: string, body: string): Message {
@@ -25,11 +27,13 @@ export function opened(ticket: Ticket): Message {
 // If it is urgent, the agent also reads who the customer is.
 export function assigned(ticket: Ticket, to: string): Message {
   let body = ticket.subject;
+  let sound = 'none';
   if (ticket.priority === 'urgent') {
     const { customer } = ticket;
     body += `\nCustomer: ${customer.name}, ${customer.email}`;
+    sound = 'siren';
   }
-  return message(to, `Ticket ${ticket.id} is yours`, body);
+  return { ...message(to, `Ticket ${ticket.id} is yours`, body), sound };
 }
 
 export function answered(ticket: Ticket, text: string): Message {

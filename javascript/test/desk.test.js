@@ -104,6 +104,20 @@ test('an urgent message says who the customer is', () => {
   assert.equal(body, 'It is down\nCustomer: Ada, ada@example.com');
 });
 
+test('only an urgent message is loud', () => {
+  const calm = refund(desk);
+  const number = desk.submit(
+    'ada@example.com',
+    'It is down',
+    'crash',
+    'urgent',
+  );
+  desk.assign(calm, 'Omar');
+  assert.equal(mail.sent.at(-1)?.sound, 'none');
+  desk.assign(number, 'Omar');
+  assert.equal(mail.sent.at(-1)?.sound, 'siren');
+});
+
 test('a page shows a ticket nobody has', () => {
   const ticket = find(tickets, refund(desk));
   assert.deepEqual(screens.page(ticket).split('\n'), [

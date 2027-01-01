@@ -8,6 +8,7 @@ from deskflow.desk import NotSent, Send
 from deskflow.messages import Message
 from deskflow.vendor.chat import posts
 from deskflow.vendor.mailer import outbox
+from deskflow.vendor.push import alerts
 from deskflow.vendor.sms import texts
 
 
@@ -24,7 +25,8 @@ def reach(channels: Mapping[str, Send]) -> Send:
 
 def sent() -> str:
     """How many messages the providers got since the program started."""
-    return f"Sent: email {len(outbox)}, chat {len(posts)}, SMS {len(texts)}"
+    counts = f"email {len(outbox)}, chat {len(posts)}, SMS {len(texts)}"
+    return f"Sent: {counts}, push {len(alerts)}"
 
 
 def pretend(message: Message) -> None:

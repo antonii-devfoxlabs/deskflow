@@ -7,6 +7,7 @@ import * as channels from '../src/channels.js';
 import { NotSent } from '../src/desk.js';
 import { Chat, posts } from '../src/vendor/chat.js';
 import { Mailer, outbox } from '../src/vendor/mailer.js';
+import { alerts, Push } from '../src/vendor/push.js';
 import { Sms, texts } from '../src/vendor/sms.js';
 
 const BEN = '+44 7700 900456';
@@ -28,6 +29,14 @@ test('an email has a subject, and ends with the address', () => {
       text: 'Hello Ada\n\nDeskflow Ltd, 5 Mill Road, Leeds',
     },
   ]);
+});
+
+test('an email says urgent in its subject', () => {
+  outbox.length = 0;
+  const send = channels.email(new Mailer('deskflow'));
+  const hello = message('omar@example.com', 'Ticket 1', 'Hello');
+  send({ ...hello, sound: 'siren' });
+  assert.equal(outbox.at(-1)?.subject, 'URGENT: Ticket 1');
 });
 
 test('a post starts with the subject in bold', () => {
@@ -79,11 +88,21 @@ test('a very long word is cut too', () => {
   assert.equal(words.replaceAll(/[^x]/g, '').length, 400);
 });
 
+test('an alert has a title, a text and a sound', () => {
+  alerts.length = 0;
+  const send = channels.push(new Push('deskflow'));
+  send({ ...message('phone-17', 'Ticket 1', 'Hello'), sound: 'siren' });
+  assert.deepEqual(alerts, [
+    { device: 'phone-17', title: 'Ticket 1', text: 'Hello', sound: 'siren' },
+  ]);
+});
+
 test('a refusal is heard as not sent on every channel', () => {
   for (const send of [
     channels.email(new Mailer('deskflow')),
     channels.chat(new Chat('deskflow')),
     channels.sms(new Sms('deskflow')),
+    channels.push(new Push('deskflow')),
   ]) {
     assert.throws(
       () => send(message('nobody', 'Ticket 1', 'Hello')),

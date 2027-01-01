@@ -15,6 +15,7 @@ class Contact:
 CONTACTS = {
     "ada@example.com": Contact("chat", "@ada"),
     "ben@example.com": Contact("sms", "+44 7700 900456"),
+    "grace@example.com": Contact("push", "phone-17"),
 }
 
 

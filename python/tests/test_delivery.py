@@ -12,14 +12,15 @@ from deskflow.vendor.mailer import Mailer
 
 
 def test_every_person_is_reached_on_their_own_channel() -> None:
-    sends = {name: FakeMail() for name in ["email", "chat", "sms"]}
+    sends = {name: FakeMail() for name in ["email", "chat", "sms", "push"]}
     send = delivery.reach({name: fake.send for name, fake in sends.items()})
-    for person in ["ada", "ben", "grace"]:
+    for person in ["ada", "ben", "grace", "omar"]:
         send(Message(f"{person}@example.com", "Ticket 1", "Hello"))
     assert {name: fake.sent for name, fake in sends.items()} == {
         "chat": [Message("@ada", "Ticket 1", "Hello")],
         "sms": [Message("+44 7700 900456", "Ticket 1", "Hello")],
-        "email": [Message("grace@example.com", "Ticket 1", "Hello")],
+        "push": [Message("phone-17", "Ticket 1", "Hello")],
+        "email": [Message("omar@example.com", "Ticket 1", "Hello")],
     }
 
 

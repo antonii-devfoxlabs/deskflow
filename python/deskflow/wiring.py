@@ -17,6 +17,7 @@ from deskflow.guard import Guard
 from deskflow.memory import MemoryFactory
 from deskflow.vendor.chat import Chat
 from deskflow.vendor.mailer import Mailer
+from deskflow.vendor.push import Push
 from deskflow.vendor.sms import Sms
 
 # What a program may ask the tickets for, if it only shows something.
@@ -110,6 +111,7 @@ def choose(settings: Mapping[str, str]) -> ProgramFactory:
                 "email": channels.email(Mailer("deskflow")),
                 "chat": channels.chat(Chat("deskflow")),
                 "sms": channels.sms(Sms("deskflow")),
+                "push": channels.push(Push("deskflow")),
             }
         )
         allowed = delivery.guarded(reached, stopped)
