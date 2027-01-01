@@ -40,3 +40,18 @@ def test_the_programs_work_one_after_another_in_practice(
     assert "waiting for the customer" in page
     files = sorted(file.name for file in tmp_path.iterdir())
     assert files == ["practice.db", "practice.log"]
+
+
+def test_an_agent_opens_a_ticket_for_a_customer(tmp_path: Path) -> None:
+    run(tmp_path, "practice", "deskflow")
+    page = run(
+        tmp_path,
+        "practice",
+        "deskflow.new",
+        "ben@example.com",
+        "I forgot my password",
+        "password",
+        "normal",
+    )
+    assert "Ticket 3: I forgot my password" in page
+    assert "within 4 h" in page

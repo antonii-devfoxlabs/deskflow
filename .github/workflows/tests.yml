@@ -27,6 +27,9 @@ jobs:
       - run: uv run python -m deskflow
       - run: uv run python -m deskflow.daily
       - run: uv run python -m deskflow.answer 2 "Try it again now."
+      - run: >-
+          uv run python -m deskflow.new ada@example.com
+          "The app is slow" slow normal
       - run: uv run pytest
 
   javascript:
@@ -42,6 +45,7 @@ jobs:
       - run: npm start
       - run: npm run daily
       - run: node src/answer.js 2 "Try it again now."
+      - run: node src/new.js ada@example.com "The app is slow" slow normal
       - run: npm test
 
   typescript:
@@ -58,6 +62,7 @@ jobs:
       - run: npm start
       - run: npm run daily
       - run: node src/answer.ts 2 "Try it again now."
+      - run: node src/new.ts ada@example.com "The app is slow" slow normal
       - run: npm test
 
   formatting:

@@ -49,3 +49,19 @@ test('the programs work one after another in practice', (t) => {
   const files = readdirSync(folder).sort();
   assert.deepEqual(files, ['practice.db', 'practice.log']);
 });
+
+test('an agent opens a ticket for a customer', (t) => {
+  const folder = emptyFolder(t);
+  run(folder, 'practice', 'main.ts');
+  const page = run(
+    folder,
+    'practice',
+    'new.ts',
+    'ben@example.com',
+    'I forgot my password',
+    'password',
+    'normal',
+  );
+  assert.match(page, /Ticket 3: I forgot my password/);
+  assert.match(page, /within 4 h/);
+});
