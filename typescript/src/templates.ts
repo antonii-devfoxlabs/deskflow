@@ -49,7 +49,7 @@ export function clone(template: Call, email: string): Call {
   return { ...template, email };
 }
 
-// A template made from a ticket: what it asks, and nothing else.
+// A template made from a ticket: what it asks for, nothing else.
 export function like(ticket: Ticket): Call {
   const { subject, category, priority } = ticket;
   return { email: '', subject, category, priority };

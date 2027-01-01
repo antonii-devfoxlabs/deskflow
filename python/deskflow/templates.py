@@ -27,5 +27,5 @@ def clone(template: Call, email: str) -> Call:
 
 
 def like(ticket: dict[str, Any]) -> Call:
-    """A template made from a ticket: what it asks, and nothing else."""
+    """A template made from a ticket: what it asks for, nothing else."""
     return Call("", ticket["subject"], ticket["category"], ticket["priority"])
