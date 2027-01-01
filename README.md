@@ -30,7 +30,7 @@ cd deskflow
 
 ## Run it
 
-Each version has six programs and a test suite. The demo takes one
+Each version has seven programs and a test suite. The demo takes one
 ticket through the desk and prints it. The daily program gives the
 tickets that nobody has to the agents, sends each agent their open
 tickets and prints the report. Name the agents who are away, and they get
@@ -39,8 +39,9 @@ answers one ticket: give it the number of the ticket and your text.
 The new program opens a ticket for a customer who calls: give it the
 address, the subject, the category and the priority. The repeat program
 opens the same ticket for one customer or for many: give it the name of
-a template, or the number of a ticket, and then the addresses. These
-four use the tickets that the demo left, so run the demo first. The
+a template, or the number of a ticket, and then the addresses. The
+overview program prints how many open tickets each category has. These
+five use the tickets that the demo left, so run the demo first. The
 choices program prints every category that a new ticket can have, and
 how many each team has.
 
@@ -55,6 +56,7 @@ uv run python -m deskflow.daily
 uv run python -m deskflow.daily Grace
 uv run python -m deskflow.answer 2 "Try it again now."
 uv run python -m deskflow.choices
+uv run python -m deskflow.overview
 uv run python -m deskflow.new ada@example.com "The app is slow" slow normal
 uv run python -m deskflow.repeat password ada@example.com ben@example.com
 uv run pytest
@@ -75,6 +77,7 @@ python -m deskflow.daily
 python -m deskflow.daily Grace
 python -m deskflow.answer 2 "Try it again now."
 python -m deskflow.choices
+python -m deskflow.overview
 python -m deskflow.new ada@example.com "The app is slow" slow normal
 python -m deskflow.repeat password ada@example.com ben@example.com
 pytest
@@ -92,6 +95,7 @@ npm run daily
 node src/daily.js Grace
 node src/answer.js 2 "Try it again now."
 node src/choices.js
+node src/overview.js
 node src/new.js ada@example.com "The app is slow" slow normal
 node src/repeat.js password ada@example.com ben@example.com
 npm test
@@ -107,6 +111,7 @@ npm run daily
 node src/daily.ts Grace
 node src/answer.ts 2 "Try it again now."
 node src/choices.ts
+node src/overview.ts
 node src/new.ts ada@example.com "The app is slow" slow normal
 node src/repeat.ts password ada@example.com ben@example.com
 npm test
@@ -144,6 +149,7 @@ with the same names in all three languages:
 | `daily`      | The morning's program: who does what today        |
 | `answer`     | An agent's program: answers one ticket            |
 | `choices`    | An agent's program: every category                |
+| `overview`   | The manager's program: tickets by category        |
 | `new`        | An agent's program: opens a ticket by hand        |
 | `repeat`     | An agent's program: one ticket for many           |
 
@@ -200,10 +206,11 @@ kinds, in the file `tree`: one category, a retired one, which nobody
 chooses any more, the error codes of the app, and a group, which holds
 more categories. A group can hold groups, as deep as the desk needs.
 
-Every kind answers the same three questions: `has` (is this name the
+Every kind answers the same five questions: `has` (is this name the
 category itself, or anywhere inside it?), `count` (how many categories
-can an agent choose here?) and `lines` (what does an agent read?). So no
-other code asks which kind it has. To split a category into smaller ones,
+can an agent choose here?), `lines` (what does an agent read?), `longest`
+(how long is the longest name?) and `rows` (how many open tickets has each
+category?). So no other code asks which kind it has. To split a category into smaller ones,
 change only the data. A new kind is one more class in `tree`.
 
 ### Where the files go

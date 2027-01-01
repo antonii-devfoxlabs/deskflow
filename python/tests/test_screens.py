@@ -40,3 +40,11 @@ def test_an_agent_reads_every_category_under_its_team() -> None:
 
 def test_an_agent_does_not_read_a_retired_category() -> None:
     assert "receipt" not in screens.choices()
+
+
+def test_the_overview_has_the_tickets_of_every_category() -> None:
+    tickets = [{"category": "slow"}, {"category": "slow"}]
+    lines = screens.overview(tickets).splitlines()
+    assert lines[:2] == ["Open tickets by category", "  Billing"]
+    assert "    slow      2" in lines
+    assert "    login     0" in lines

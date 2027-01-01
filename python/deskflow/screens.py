@@ -1,5 +1,6 @@
-"""What the support team reads: a page, the report and two lists."""
+"""What the support team reads: a page, the report and three lists."""
 
+from collections import Counter
 from collections.abc import Iterable
 from typing import Any
 
@@ -58,4 +59,17 @@ def choices() -> str:
         lines.append(f"  {team}: {number}")
         for category in inside:
             lines.extend(f"    {line}" for line in category.lines())
+    return "\n".join(lines)
+
+
+def overview(tickets: list[dict[str, Any]]) -> str:
+    """For the manager: how many of these tickets each category has."""
+    numbers = Counter(ticket["category"] for ticket in tickets)
+    lines = ["Open tickets by category"]
+    for team, inside in categories.TEAMS.items():
+        lines.append(f"  {team}")
+        width = max(category.longest() for category in inside)
+        for category in inside:
+            rows = category.rows(numbers, width)
+            lines.extend(f"    {row}" for row in rows)
     return "\n".join(lines)

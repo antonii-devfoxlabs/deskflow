@@ -81,3 +81,9 @@ def test_a_business_customer_gets_one_more_step(tmp_path: Path) -> None:
     pages = run(tmp_path, "practice", "deskflow.repeat", "password", *both)
     assert pages.count("Call back in an hour") == 1
     assert "step 4    Call back in an hour\nEmails sent" in pages
+
+
+def test_the_overview_reads_the_tickets_of_the_desk(tmp_path: Path) -> None:
+    run(tmp_path, "practice", "deskflow")
+    printed = run(tmp_path, "practice", "deskflow.overview")
+    assert "    slow      1\n" in printed

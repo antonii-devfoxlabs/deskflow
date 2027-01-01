@@ -29,6 +29,7 @@ jobs:
       - run: uv run python -m deskflow.daily Grace
       - run: uv run python -m deskflow.answer 2 "Try it again now."
       - run: uv run python -m deskflow.choices
+      - run: uv run python -m deskflow.overview
       - run: >-
           uv run python -m deskflow.new ada@example.com
           "The app is slow" slow normal
@@ -50,6 +51,7 @@ jobs:
       - run: node src/daily.js Grace
       - run: node src/answer.js 2 "Try it again now."
       - run: node src/choices.js
+      - run: node src/overview.js
       - run: node src/new.js ada@example.com "The app is slow" slow normal
       - run: node src/repeat.js password ben@example.com
       - run: npm test
@@ -70,6 +72,7 @@ jobs:
       - run: node src/daily.ts Grace
       - run: node src/answer.ts 2 "Try it again now."
       - run: node src/choices.ts
+      - run: node src/overview.ts
       - run: node src/new.ts ada@example.com "The app is slow" slow normal
       - run: node src/repeat.ts password ben@example.com
       - run: npm test

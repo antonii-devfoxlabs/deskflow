@@ -1,4 +1,4 @@
-// What the support team reads: a page, the report and two lists.
+// What the support team reads: a page, the report and three lists.
 
 import * as categories from './categories.ts';
 import * as desk from './desk.ts';
@@ -62,6 +62,24 @@ export function choices(): string {
     lines.push(`  ${team}: ${number}`);
     for (const category of inside) {
       lines.push(...category.lines().map((line) => `    ${line}`));
+    }
+  }
+  return lines.join('\n');
+}
+
+// For the manager: how many of these tickets each category has.
+export function overview(tickets: readonly { category: string }[]): string {
+  const numbers = new Map<string, number>();
+  for (const { category } of tickets) {
+    numbers.set(category, (numbers.get(category) ?? 0) + 1);
+  }
+  const lines = ['Open tickets by category'];
+  for (const [team, inside] of Object.entries(categories.TEAMS)) {
+    lines.push(`  ${team}`);
+    const width = Math.max(...inside.map((category) => category.longest()));
+    for (const category of inside) {
+      const rows = category.rows(numbers, width);
+      lines.push(...rows.map((row) => `    ${row}`));
     }
   }
   return lines.join('\n');

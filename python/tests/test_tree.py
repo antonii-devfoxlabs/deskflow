@@ -1,4 +1,6 @@
-"""Every kind of category answers the same three questions."""
+"""Every kind of category answers the same five questions."""
+
+from collections import Counter
 
 from deskflow.tree import Codes, Group, Retired, Single
 
@@ -66,3 +68,20 @@ def test_codes_are_one_line_for_many_categories() -> None:
         assert not codes.has(name), name
     assert codes.count() == 12
     assert codes.lines() == ["E1 to E12"]
+
+
+def test_the_longest_name_is_found_on_every_level() -> None:
+    assert EUROPE.longest() == len("Montmartre")
+    assert Retired("a long old name").longest() == 0
+    assert Codes("E", 12).longest() == 3
+
+
+def test_every_category_has_a_row_with_its_tickets() -> None:
+    numbers = Counter({"Bercy": 2, "E2": 1})
+    assert PARIS.rows(numbers, 10) == [
+        "Paris",
+        "Montmartre  0",
+        "Bercy       2",
+    ]
+    assert Retired("Gaul").rows(numbers, 10) == []
+    assert Codes("E", 2).rows(numbers, 3) == ["E1   0", "E2   1"]

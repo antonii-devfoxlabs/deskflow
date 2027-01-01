@@ -1,4 +1,4 @@
-// Every kind of category answers the same three questions.
+// Every kind of category answers the same five questions.
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -79,4 +79,24 @@ test('codes are one line for many categories', () => {
   }
   assert.equal(codes.count(), 12);
   assert.deepEqual(codes.lines(), ['E1 to E12']);
+});
+
+test('the longest name is found on every level', () => {
+  assert.equal(EUROPE.longest(), 'Montmartre'.length);
+  assert.equal(new Retired('a long old name').longest(), 0);
+  assert.equal(new Codes('E', 12).longest(), 3);
+});
+
+test('every category has a row with its tickets', () => {
+  const numbers = new Map([
+    ['Bercy', 2],
+    ['E2', 1],
+  ]);
+  assert.deepEqual(PARIS.rows(numbers, 10), [
+    'Paris',
+    'Montmartre  0',
+    'Bercy       2',
+  ]);
+  assert.deepEqual(new Retired('Gaul').rows(), []);
+  assert.deepEqual(new Codes('E', 2).rows(numbers, 3), ['E1   0', 'E2   1']);
 });

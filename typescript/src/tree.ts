@@ -8,6 +8,10 @@ export interface Category {
   count(): number;
   // What an agent reads, one line for each category.
   lines(): string[];
+  // How many letters has the longest name here?
+  longest(): number;
+  // What the manager reads: each name, and its open tickets.
+  rows(numbers: ReadonlyMap<string, number>, width: number): string[];
 }
 
 // One category, with nothing inside it.
@@ -29,6 +33,14 @@ export class Single implements Category {
   lines(): string[] {
     return [this.name];
   }
+
+  longest(): number {
+    return this.name.length;
+  }
+
+  rows(numbers: ReadonlyMap<string, number>, width: number): string[] {
+    return [`${this.name.padEnd(width)}  ${numbers.get(this.name) ?? 0}`];
+  }
 }
 
 // Nobody chooses it any more, but old tickets still have it.
@@ -48,6 +60,14 @@ export class Retired implements Category {
   }
 
   lines(): string[] {
+    return [];
+  }
+
+  longest(): number {
+    return 0;
+  }
+
+  rows(): string[] {
     return [];
   }
 }
@@ -77,6 +97,19 @@ export class Group implements Category {
     }
     return lines;
   }
+
+  longest(): number {
+    const inside = this.inside.map((part) => part.longest());
+    return Math.max(this.name.length, ...inside);
+  }
+
+  rows(numbers: ReadonlyMap<string, number>, width: number): string[] {
+    const rows = [this.name];
+    for (const part of this.inside) {
+      rows.push(...part.rows(numbers, width));
+    }
+    return rows;
+  }
 }
 
 // The error codes of the app: a letter and a number, from 1 up.
@@ -104,5 +137,18 @@ export class Codes implements Category {
 
   lines(): string[] {
     return [`${this.letter}1 to ${this.letter}${this.last}`];
+  }
+
+  longest(): number {
+    return `${this.letter}${this.last}`.length;
+  }
+
+  rows(numbers: ReadonlyMap<string, number>, width: number): string[] {
+    const rows: string[] = [];
+    for (let number = 1; number <= this.last; number += 1) {
+      const name = `${this.letter}${number}`;
+      rows.push(`${name.padEnd(width)}  ${numbers.get(name) ?? 0}`);
+    }
+    return rows;
   }
 }

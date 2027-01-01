@@ -92,3 +92,10 @@ test('a business customer gets one more step', (t) => {
   assert.equal(pages.split('Call back in an hour').length, 2);
   assert.match(pages, /step 4    Call back in an hour\nEmails sent/);
 });
+
+test('the overview reads the tickets of the desk', (t) => {
+  const folder = emptyFolder(t);
+  run(folder, 'practice', 'main.ts');
+  const printed = run(folder, 'practice', 'overview.ts');
+  assert.match(printed, /    slow      1\n/);
+});

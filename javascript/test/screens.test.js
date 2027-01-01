@@ -44,3 +44,14 @@ test('an agent reads every category under its team', () => {
 test('an agent does not read a retired category', () => {
   assert.equal(screens.choices().includes('receipt'), false);
 });
+
+test('the overview has the tickets of every category', () => {
+  const tickets = [{ category: 'slow' }, { category: 'slow' }];
+  const lines = screens.overview(tickets).split('\n');
+  assert.deepEqual(lines.slice(0, 2), [
+    'Open tickets by category',
+    '  Billing',
+  ]);
+  assert.ok(lines.includes('    slow      2'));
+  assert.ok(lines.includes('    login     0'));
+});
