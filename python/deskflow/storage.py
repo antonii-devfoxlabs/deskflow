@@ -1,10 +1,14 @@
-"""Where the tickets are kept: the file, its tables, and how to read them."""
+"""Where the desk's data is kept: a SQLite database and its two tables."""
 
 import sqlite3
 from typing import Any
 
 # Every question about tickets starts here, so none sees a removed one.
-TICKETS = "SELECT * FROM tickets WHERE removed = 0"
+TICKETS = """
+    SELECT id, customer, subject, category, priority, team,
+        assignee, started, waiting, closed, opened, due
+    FROM tickets WHERE removed = 0
+"""
 
 
 def connect(path: str) -> sqlite3.Connection:
@@ -67,3 +71,85 @@ def active(database: sqlite3.Connection) -> list[dict[str, Any]]:
 def remove(database: sqlite3.Connection, number: int) -> None:
     """Hide a ticket from every question; the database keeps it."""
     database.execute("UPDATE tickets SET removed = 1 WHERE id = ?", (number,))
+
+
+class SqliteTickets:
+    """The desk's tickets, kept in the table tickets."""
+
+    def __init__(self, database: sqlite3.Connection) -> None:
+        self._database = database
+
+    def get(self, number: int) -> dict[str, Any] | None:
+        row = self._database.execute(
+            f"{TICKETS} AND id = ?", (number,)
+        ).fetchone()
+        if row is None:
+            return None
+        customer = self._database.execute(
+            "SELECT * FROM customers WHERE id = ?", (row["customer"],)
+        ).fetchone()
+        return {**row, "customer": dict(customer)}
+
+    def active(self) -> list[dict[str, Any]]:
+        rows = self._database.execute(
+            f"{TICKETS} AND closed = 0 ORDER BY due"
+        ).fetchall()
+        return [dict(row) for row in rows]
+
+    def add(self, drafts: list[dict[str, Any]]) -> list[int]:
+        self._database.execute("BEGIN")
+        try:
+            numbers = [self._insert(draft) for draft in drafts]
+            self._database.execute("COMMIT")
+        except Exception:
+            # The connection stays open, so the group has to be dropped.
+            self._database.execute("ROLLBACK")
+            raise
+        return numbers
+
+    def _insert(self, draft: dict[str, Any]) -> int:
+        number = self._database.execute(
+            """
+            INSERT INTO tickets
+                (customer, subject, category, priority, team,
+                assignee, started, waiting, closed, opened, due)
+            VALUES
+                (:customer, :subject, :category, :priority, :team,
+                :assignee, :started, :waiting, :closed, :opened, :due)
+            """,
+            {**draft, "customer": draft["customer"]["id"]},
+        ).lastrowid
+        assert number is not None
+        return number
+
+    def save(self, ticket: dict[str, Any]) -> None:
+        self._database.execute(
+            """
+            UPDATE tickets SET
+                customer = :customer, subject = :subject,
+                category = :category, priority = :priority, team = :team,
+                assignee = :assignee, started = :started,
+                waiting = :waiting, closed = :closed,
+                opened = :opened, due = :due
+            WHERE id = :id
+            """,
+            {**ticket, "customer": ticket["customer"]["id"]},
+        )
+
+    def remove(self, number: int) -> None:
+        self._database.execute(
+            "UPDATE tickets SET removed = 1 WHERE id = ?", (number,)
+        )
+
+
+class SqliteCustomers:
+    """The desk's customers, kept in the table customers."""
+
+    def __init__(self, database: sqlite3.Connection) -> None:
+        self._database = database
+
+    def get(self, email: str) -> dict[str, Any] | None:
+        row = self._database.execute(
+            "SELECT * FROM customers WHERE email = ?", (email,)
+        ).fetchone()
+        return None if row is None else dict(row)

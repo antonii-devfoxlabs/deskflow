@@ -15,6 +15,7 @@ export type Customer = {
   plan: string;
 };
 
+// A ticket in a list: its customer is only a number.
 export type TicketRow = {
   id: number;
   customer: number;
@@ -26,9 +27,11 @@ export type TicketRow = {
   started: number;
   waiting: number;
   closed: number;
-  removed: number;
   opened: number;
   due: number;
 };
 
 export type Ticket = Omit<TicketRow, 'customer'> & { customer: Customer };
+
+// A ticket that is not in the collection yet, so it has no number.
+export type NewTicket = Omit<Ticket, 'id'>;

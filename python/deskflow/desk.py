@@ -3,7 +3,7 @@
 import sqlite3
 from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Protocol
 
 from deskflow import emails, rules, storage
 
@@ -20,6 +20,38 @@ Send = Callable[[emails.Message], None]
 
 # Clock answers with the time at this moment, in seconds since 1970.
 Clock = Callable[[], int]
+
+
+class TicketRepository(Protocol):
+    """All the tickets of the desk, as if they were in a list.
+
+    The code that uses it does not know where the tickets are kept.
+    """
+
+    def get(self, number: int) -> dict[str, Any] | None:
+        """One ticket with the customer who sent it, or None."""
+
+    def active(self) -> list[dict[str, Any]]:
+        """The tickets the desk still works on, the most urgent first.
+
+        In this list, a ticket has only the number of its customer.
+        """
+
+    def add(self, drafts: list[dict[str, Any]]) -> list[int]:
+        """Add every new ticket or none, and return their numbers."""
+
+    def save(self, ticket: dict[str, Any]) -> None:
+        """Keep a ticket that came from get, as it is now."""
+
+    def remove(self, number: int) -> None:
+        """Hide a ticket from get and active; it is not deleted."""
+
+
+class CustomerRepository(Protocol):
+    """All the customers of the desk."""
+
+    def get(self, email: str) -> dict[str, Any] | None:
+        """The customer with this address, or None."""
 
 
 class DeskError(Exception):
@@ -111,6 +143,29 @@ class Desk:
         """Remove a ticket that was opened by mistake; nobody is told."""
         find(self._database, number)
         storage.remove(self._database, number)
+
+
+def draft(
+    customers: CustomerRepository, call: Call, now: int
+) -> dict[str, Any]:
+    """A new ticket, opened now; only its number is still missing."""
+    customer = customers.get(call.email)
+    if customer is None:
+        raise DeskError(f"no customer has the address {call.email}")
+    facts = rules.Facts(call.category, call.priority, customer["plan"])
+    return {
+        "customer": customer,
+        "subject": call.subject,
+        "category": call.category,
+        "priority": call.priority,
+        "team": rules.route(call.category, call.priority),
+        "assignee": None,
+        "started": 0,
+        "waiting": 0,
+        "closed": 0,
+        "opened": now,
+        "due": now + rules.hours(facts) * 3_600,
+    }
 
 
 def add(database: sqlite3.Connection, call: Call, now: int) -> int:

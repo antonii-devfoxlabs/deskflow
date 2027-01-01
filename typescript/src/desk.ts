@@ -5,7 +5,13 @@ import type { DatabaseSync } from 'node:sqlite';
 import * as emails from './emails.ts';
 import * as rules from './rules.ts';
 import * as storage from './storage.ts';
-import type { Call, Customer, Ticket } from './ticket.ts';
+import type {
+  Call,
+  Customer,
+  NewTicket,
+  Ticket,
+  TicketRow,
+} from './ticket.ts';
 
 export const AGENTS = new Map([
   ['Grace', 'grace@example.com'],
@@ -20,6 +26,28 @@ export type Send = (message: emails.Message) => void;
 
 // Clock answers with the time at this moment, in seconds since 1970.
 export type Clock = () => number;
+
+// All the tickets of the desk, as if they were in a list. The code
+// that uses it does not know where the tickets are kept.
+export interface TicketRepository {
+  // One ticket with the customer who sent it, or undefined.
+  get(number: number): Ticket | undefined;
+  // The tickets the desk still works on, the most urgent first. In this
+  // list, a ticket has only the number of its customer.
+  active(): TicketRow[];
+  // Add every new ticket or none, and return their numbers.
+  add(drafts: NewTicket[]): number[];
+  // Keep a ticket that came from get, as it is now.
+  save(ticket: Ticket): void;
+  // Hide a ticket from get and active; it is not deleted.
+  remove(number: number): void;
+}
+
+// All the customers of the desk.
+export interface CustomerRepository {
+  // The customer with this address, or undefined.
+  get(email: string): Customer | undefined;
+}
 
 // The desk cannot do what it was asked.
 export class DeskError extends Error {
@@ -120,6 +148,33 @@ export class Desk {
     find(this.#database, number);
     storage.remove(this.#database, number);
   }
+}
+
+// A new ticket, opened now; only its number is still missing.
+export function draft(
+  customers: CustomerRepository,
+  call: Call,
+  now: number,
+): NewTicket {
+  const { email, subject, category, priority } = call;
+  const customer = customers.get(email);
+  if (customer === undefined) {
+    throw new DeskError(`no customer has the address ${email}`);
+  }
+  const facts = { category, priority, plan: customer.plan };
+  return {
+    customer,
+    subject,
+    category,
+    priority,
+    team: rules.route(category, priority),
+    assignee: null,
+    started: 0,
+    waiting: 0,
+    closed: 0,
+    opened: now,
+    due: now + rules.hours(facts) * 3_600,
+  };
 }
 
 // Save one new ticket, opened now, on the connection of the caller.

@@ -1,11 +1,16 @@
-// Where the tickets are kept: the file, its tables, and how to read them.
+// Where the desk's data is kept: a SQLite database and its two tables.
 
 import { DatabaseSync } from 'node:sqlite';
 
-import type { Customer, Ticket, TicketRow } from './ticket.ts';
+import type { CustomerRepository, TicketRepository } from './desk.ts';
+import type { Customer, NewTicket, Ticket, TicketRow } from './ticket.ts';
 
 // Every question about tickets starts here, so none sees a removed one.
-const TICKETS = 'SELECT * FROM tickets WHERE removed = 0';
+const TICKETS = `
+  SELECT id, customer, subject, category, priority, team,
+    assignee, started, waiting, closed, opened, due
+  FROM tickets WHERE removed = 0
+`;
 
 export function connect(path: string): DatabaseSync {
   return new DatabaseSync(path);
@@ -70,4 +75,94 @@ export function active(database: DatabaseSync): TicketRow[] {
 // Hide a ticket from every question; the database keeps it.
 export function remove(database: DatabaseSync, number: number): void {
   database.prepare('UPDATE tickets SET removed = 1 WHERE id = ?').run(number);
+}
+
+// The desk's tickets, kept in the table tickets.
+export class SqliteTickets implements TicketRepository {
+  readonly #database: DatabaseSync;
+
+  constructor(database: DatabaseSync) {
+    this.#database = database;
+  }
+
+  get(number: number): Ticket | undefined {
+    const row = this.#database
+      .prepare(`${TICKETS} AND id = ?`)
+      .get(number) as TicketRow | undefined;
+    if (row === undefined) {
+      return undefined;
+    }
+    const customer = this.#database
+      .prepare('SELECT * FROM customers WHERE id = ?')
+      .get(row.customer) as Customer;
+    return { ...row, customer };
+  }
+
+  active(): TicketRow[] {
+    return this.#database
+      .prepare(`${TICKETS} AND closed = 0 ORDER BY due`)
+      .all() as TicketRow[];
+  }
+
+  add(drafts: NewTicket[]): number[] {
+    this.#database.exec('BEGIN');
+    try {
+      const numbers = drafts.map((draft) => this.#insert(draft));
+      this.#database.exec('COMMIT');
+      return numbers;
+    } catch (error) {
+      // The connection stays open, so the group has to be dropped.
+      this.#database.exec('ROLLBACK');
+      throw error;
+    }
+  }
+
+  #insert(draft: NewTicket): number {
+    const { lastInsertRowid } = this.#database
+      .prepare(
+        `INSERT INTO tickets
+          (customer, subject, category, priority, team,
+          assignee, started, waiting, closed, opened, due)
+          VALUES
+          (:customer, :subject, :category, :priority, :team,
+          :assignee, :started, :waiting, :closed, :opened, :due)`,
+      )
+      .run({ ...draft, customer: draft.customer.id });
+    return Number(lastInsertRowid);
+  }
+
+  save(ticket: Ticket): void {
+    this.#database
+      .prepare(
+        `UPDATE tickets SET
+          customer = :customer, subject = :subject,
+          category = :category, priority = :priority, team = :team,
+          assignee = :assignee, started = :started,
+          waiting = :waiting, closed = :closed,
+          opened = :opened, due = :due
+          WHERE id = :id`,
+      )
+      .run({ ...ticket, customer: ticket.customer.id });
+  }
+
+  remove(number: number): void {
+    this.#database
+      .prepare('UPDATE tickets SET removed = 1 WHERE id = ?')
+      .run(number);
+  }
+}
+
+// The desk's customers, kept in the table customers.
+export class SqliteCustomers implements CustomerRepository {
+  readonly #database: DatabaseSync;
+
+  constructor(database: DatabaseSync) {
+    this.#database = database;
+  }
+
+  get(email: string): Customer | undefined {
+    return this.#database
+      .prepare('SELECT * FROM customers WHERE email = ?')
+      .get(email) as Customer | undefined;
+  }
 }

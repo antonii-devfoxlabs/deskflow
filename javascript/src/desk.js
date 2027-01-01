@@ -28,6 +28,30 @@ export const AGENTS = new Map([
  * @returns {number}
  */
 
+/**
+ * All the tickets of the desk, as if they were in a list. The code
+ * that uses it does not know where the tickets are kept.
+ * @typedef {object} TicketRepository
+ * @property {(number: number) => object | undefined} get
+ *   One ticket with the customer who sent it, or undefined.
+ * @property {() => object[]} active
+ *   The tickets the desk still works on, the most urgent first. In this
+ *   list, a ticket has only the number of its customer.
+ * @property {(drafts: object[]) => number[]} add
+ *   Add every new ticket or none, and return their numbers.
+ * @property {(ticket: object) => void} save
+ *   Keep a ticket that came from get, as it is now.
+ * @property {(number: number) => void} remove
+ *   Hide a ticket from get and active; it is not deleted.
+ */
+
+/**
+ * All the customers of the desk.
+ * @typedef {object} CustomerRepository
+ * @property {(email: string) => object | undefined} get
+ *   The customer with this address, or undefined.
+ */
+
 // The desk cannot do what it was asked.
 export class DeskError extends Error {
   name = 'DeskError';
@@ -127,6 +151,29 @@ export class Desk {
     find(this.#database, number);
     storage.remove(this.#database, number);
   }
+}
+
+// A new ticket, opened now; only its number is still missing.
+export function draft(customers, call, now) {
+  const { email, subject, category, priority } = call;
+  const customer = customers.get(email);
+  if (customer === undefined) {
+    throw new DeskError(`no customer has the address ${email}`);
+  }
+  const facts = { category, priority, plan: customer.plan };
+  return {
+    customer,
+    subject,
+    category,
+    priority,
+    team: rules.route(category, priority),
+    assignee: null,
+    started: 0,
+    waiting: 0,
+    closed: 0,
+    opened: now,
+    due: now + rules.hours(facts) * 3_600,
+  };
 }
 
 // Save one new ticket, opened now, on the connection of the caller.
