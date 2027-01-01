@@ -57,3 +57,17 @@ test('a logged send sends, and writes a line', (t) => {
     'ada@example.com: Ticket 1\nada@example.com: Ticket 1\n',
   );
 });
+
+test('a stopped address gets no email', (t) => {
+  const folder = mkdtempSync(join(tmpdir(), 'deskflow-'));
+  t.after(() => rmSync(folder, { recursive: true }));
+  const log = join(folder, 'emails.log');
+  const mail = new FakeMail();
+  const send = delivery.logged(mail.send, log, ['omar@example.com']);
+  send({
+    to: 'omar@example.com',
+    subject: 'Ticket 2 is yours',
+    body: 'Hello Omar',
+  });
+  assert.deepEqual(mail.sent, []);
+});

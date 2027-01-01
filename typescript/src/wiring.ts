@@ -97,17 +97,18 @@ export function reader(factory: PartsFactory): TicketRepository {
 // Choose the factory for the place where the program runs.
 export function choose(settings: Settings): ProgramFactory {
   const mode = settings.DESKFLOW_MODE ?? 'real';
+  const stopped = (settings.DESKFLOW_STOPPED ?? '').split(' ');
   if (mode === 'real') {
     const mail = delivery.through(new Mailer('deskflow'));
     return new SqliteFactory(
       'deskflow.db',
-      delivery.logged(mail, 'emails.log'),
+      delivery.logged(mail, 'emails.log', stopped),
     );
   }
   if (mode === 'practice') {
     return new SqliteFactory(
       'practice.db',
-      delivery.logged(delivery.pretend, 'practice.log'),
+      delivery.logged(delivery.pretend, 'practice.log', stopped),
     );
   }
   if (mode === 'test') {

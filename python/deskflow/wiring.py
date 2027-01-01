@@ -101,16 +101,17 @@ def reader(factory: PartsFactory) -> TicketRepository:
 def choose(settings: Mapping[str, str]) -> ProgramFactory:
     """Choose the factory for the place where the program runs."""
     mode = settings.get("DESKFLOW_MODE", "real")
+    stopped = settings.get("DESKFLOW_STOPPED", "").split()
     if mode == "real":
         mail = delivery.through(Mailer("deskflow"))
         return SqliteFactory(
             path="deskflow.db",
-            send=delivery.logged(mail, "emails.log"),
+            send=delivery.logged(mail, "emails.log", stopped),
         )
     if mode == "practice":
         return SqliteFactory(
             path="practice.db",
-            send=delivery.logged(delivery.pretend, "practice.log"),
+            send=delivery.logged(delivery.pretend, "practice.log", stopped),
         )
     if mode == "test":
         return MemoryFactory()

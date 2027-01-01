@@ -19,7 +19,7 @@ function run(folder, mode, program, ...words) {
   const file = join(import.meta.dirname, '../src', program);
   return execFileSync(process.execPath, [file, ...words], {
     cwd: folder,
-    env: { ...process.env, DESKFLOW_MODE: mode },
+    env: { ...process.env, DESKFLOW_MODE: mode, DESKFLOW_STOPPED: '' },
     encoding: 'utf8',
   });
 }

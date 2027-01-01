@@ -29,10 +29,17 @@ export function through(mailer: Mailer): Send {
 // Take an email as a send does, and send it to nobody.
 export function pretend(): void {}
 
-// Wrap a send, so that every email also gets a line in this file.
-export function logged(send: Send, path: string): Send {
+// Wrap a send, so that every email also gets a line in this file. No
+// email goes to a stopped address.
+export function logged(
+  send: Send,
+  path: string,
+  stopped: string[] = [],
+): Send {
   return (message) => {
-    send(message);
+    if (!stopped.includes(message.to)) {
+      send(message);
+    }
     appendFileSync(path, `${message.to}: ${message.subject}\n`);
   };
 }

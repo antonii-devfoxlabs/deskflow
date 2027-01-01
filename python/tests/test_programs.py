@@ -12,7 +12,11 @@ PROJECT = Path(__file__).parents[1]
 
 def run(folder: Path, mode: str, program: str, *words: str) -> str:
     """Start a program in this folder, and give back what it prints."""
-    settings = {"DESKFLOW_MODE": mode, "PYTHONPATH": str(PROJECT)}
+    settings = {
+        "DESKFLOW_MODE": mode,
+        "DESKFLOW_STOPPED": "",
+        "PYTHONPATH": str(PROJECT),
+    }
     done = subprocess.run(
         [sys.executable, "-m", program, *words],
         cwd=folder,

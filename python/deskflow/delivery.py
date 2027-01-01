@@ -1,5 +1,7 @@
 """The edge: hands the desk's emails to the mail provider."""
 
+from collections.abc import Collection
+
 from deskflow.desk import NotSent, Send
 from deskflow.emails import Message
 from deskflow.vendor.mailer import Mailer, Refused
@@ -28,11 +30,15 @@ def pretend(message: Message) -> None:
     """Take an email as a send does, and send it to nobody."""
 
 
-def logged(send: Send, path: str) -> Send:
-    """Wrap a send, so that every email also gets a line in this file."""
+def logged(send: Send, path: str, stopped: Collection[str] = ()) -> Send:
+    """Wrap a send, so that every email also gets a line in this file.
+
+    No email goes to a stopped address.
+    """
 
     def send_and_log(message: Message) -> None:
-        send(message)
+        if message.to not in stopped:
+            send(message)
         with open(path, "a", encoding="utf-8") as log:
             log.write(f"{message.to}: {message.subject}\n")
 

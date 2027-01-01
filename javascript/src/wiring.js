@@ -92,17 +92,18 @@ export function reader(factory) {
  */
 export function choose(settings) {
   const mode = settings.DESKFLOW_MODE ?? 'real';
+  const stopped = (settings.DESKFLOW_STOPPED ?? '').split(' ');
   if (mode === 'real') {
     const mail = delivery.through(new Mailer('deskflow'));
     return new SqliteFactory(
       'deskflow.db',
-      delivery.logged(mail, 'emails.log'),
+      delivery.logged(mail, 'emails.log', stopped),
     );
   }
   if (mode === 'practice') {
     return new SqliteFactory(
       'practice.db',
-      delivery.logged(delivery.pretend, 'practice.log'),
+      delivery.logged(delivery.pretend, 'practice.log', stopped),
     );
   }
   if (mode === 'test') {

@@ -37,14 +37,18 @@ export function through(mailer) {
 export function pretend() {}
 
 /**
- * Wrap a send, so that every email also gets a line in this file.
+ * Wrap a send, so that every email also gets a line in this file. No
+ * email goes to a stopped address.
  * @param {Send} send
  * @param {string} path
+ * @param {string[]} stopped
  * @returns {Send}
  */
-export function logged(send, path) {
+export function logged(send, path, stopped = []) {
   return (message) => {
-    send(message);
+    if (!stopped.includes(message.to)) {
+      send(message);
+    }
     appendFileSync(path, `${message.to}: ${message.subject}\n`);
   };
 }
