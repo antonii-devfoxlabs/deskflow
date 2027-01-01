@@ -1,6 +1,6 @@
 """Every kind of category answers the same three questions."""
 
-from deskflow.tree import Group, Retired, Single
+from deskflow.tree import Codes, Group, Retired, Single
 
 PARIS = Group("Paris", (Single("Montmartre"), Single("Bercy")))
 FRANCE = Group("France", (PARIS, Single("Lyon"), Retired("Gaul")))
@@ -56,3 +56,13 @@ def test_an_empty_group_has_only_itself() -> None:
     assert not empty.has("slow")
     assert empty.count() == 1
     assert empty.lines() == ["app"]
+
+
+def test_codes_are_one_line_for_many_categories() -> None:
+    codes = Codes("E", 12)
+    for name in ["E1", "E9", "E12"]:
+        assert codes.has(name), name
+    for name in ["E", "E0", "E13", "E07", "F1"]:
+        assert not codes.has(name), name
+    assert codes.count() == 12
+    assert codes.lines() == ["E1 to E12"]

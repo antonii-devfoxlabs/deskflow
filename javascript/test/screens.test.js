@@ -27,7 +27,7 @@ test('the summary counts by team', () => {
 
 test('an agent reads every category under its team', () => {
   const lines = screens.choices().split('\n');
-  const from = lines.indexOf('  Technical: 10');
+  const from = lines.indexOf('  Technical: 19');
   assert.deepEqual(lines.slice(0, 4), [
     'Categories',
     '  Billing: 5',

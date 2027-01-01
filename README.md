@@ -41,7 +41,8 @@ address, the subject, the category and the priority. The repeat program
 opens the same ticket for one customer or for many: give it the name of
 a template, or the number of a ticket, and then the addresses. These
 four use the tickets that the demo left, so run the demo first. The
-choices program prints every category that a new ticket can have.
+choices program prints every category that a new ticket can have, and
+how many each team has.
 
 ### Python
 
@@ -130,6 +131,7 @@ with the same names in all three languages:
 | `desk`       | The steps of a ticket, and the slots they need    |
 | `rules`      | Which team, how fast, late or soon, the status    |
 | `categories` | Every team's categories, one inside another       |
+| `tree`       | The kinds of category, and what each one answers  |
 | `emails`     | The words of every email                          |
 | `morning`    | Every morning: each agent's open tickets          |
 | `delivery`   | Hands an email to the mail provider, and logs it  |
@@ -193,11 +195,16 @@ plan gets one step more.
 
 ### Categories
 
-A category is a name, or a group: a name with more categories inside it.
-So a group can hold groups, as deep as the desk needs. The file
-`categories` holds the categories of every team, and one question, `has`:
-is this name the category itself, or anywhere inside it? To split a
-category into smaller ones, change only the data there.
+The file `categories` holds the categories of every team. There are four
+kinds, in the file `tree`: one category, a retired one, which nobody
+chooses any more, the error codes of the app, and a group, which holds
+more categories. A group can hold groups, as deep as the desk needs.
+
+Every kind answers the same three questions: `has` (is this name the
+category itself, or anywhere inside it?), `count` (how many categories
+can an agent choose here?) and `lines` (what does an agent read?). So no
+other code asks which kind it has. To split a category into smaller ones,
+change only the data. A new kind is one more class in `tree`.
 
 ### Where the files go
 

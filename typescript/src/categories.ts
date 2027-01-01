@@ -1,6 +1,6 @@
 // The categories of every team.
 
-import { type Category, Group, Retired, Single } from './tree.ts';
+import { type Category, Codes, Group, Retired, Single } from './tree.ts';
 
 const UPLOAD = new Group('upload', [
   new Single('photo'),
@@ -16,6 +16,6 @@ export const TEAMS: Record<string, Category[]> = {
   ],
   Technical: [
     new Group('account', [new Single('login'), new Single('password')]),
-    new Group('app', [CRASH, new Single('slow')]),
+    new Group('app', [CRASH, new Single('slow'), new Codes('E', 9)]),
   ],
 };

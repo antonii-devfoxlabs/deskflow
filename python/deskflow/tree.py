@@ -69,3 +69,21 @@ class Group:
         for part in self.inside:
             lines.extend(f"  {line}" for line in part.lines())
         return lines
+
+
+@dataclass(frozen=True)
+class Codes:
+    """The error codes of the app: a letter and a number, from 1 up."""
+
+    letter: str
+    last: int
+
+    def has(self, name: str) -> bool:
+        numbers = range(1, self.last + 1)
+        return name in [f"{self.letter}{number}" for number in numbers]
+
+    def count(self) -> int:
+        return self.last
+
+    def lines(self) -> list[str]:
+        return [f"{self.letter}1 to {self.letter}{self.last}"]

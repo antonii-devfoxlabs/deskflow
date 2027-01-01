@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { Group, Retired, Single } from '../src/tree.ts';
+import { Codes, Group, Retired, Single } from '../src/tree.ts';
 
 const PARIS = new Group('Paris', [
   new Single('Montmartre'),
@@ -67,4 +67,16 @@ test('an empty group has only itself', () => {
   assert.equal(empty.has('slow'), false);
   assert.equal(empty.count(), 1);
   assert.deepEqual(empty.lines(), ['app']);
+});
+
+test('codes are one line for many categories', () => {
+  const codes = new Codes('E', 12);
+  for (const name of ['E1', 'E9', 'E12']) {
+    assert.equal(codes.has(name), true, name);
+  }
+  for (const name of ['E', 'E0', 'E13', 'E07', 'F1']) {
+    assert.equal(codes.has(name), false, name);
+  }
+  assert.equal(codes.count(), 12);
+  assert.deepEqual(codes.lines(), ['E1 to E12']);
 });

@@ -76,3 +76,28 @@ export class Group {
     return lines;
   }
 }
+
+// The error codes of the app: a letter and a number, from 1 up.
+export class Codes {
+  constructor(letter, last) {
+    this.letter = letter;
+    this.last = last;
+  }
+
+  has(name) {
+    for (let number = 1; number <= this.last; number += 1) {
+      if (name === `${this.letter}${number}`) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  count() {
+    return this.last;
+  }
+
+  lines() {
+    return [`${this.letter}1 to ${this.letter}${this.last}`];
+  }
+}

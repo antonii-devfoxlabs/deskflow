@@ -15,6 +15,7 @@ def test_a_category_goes_to_its_team() -> None:
     assert rules.route("crash", "normal") == "Technical"
     assert rules.route("startup", "normal") == "Technical"
     assert rules.route("photo", "normal") == "Technical"
+    assert rules.route("E7", "normal") == "Technical"
 
 
 def test_an_unknown_category_goes_to_general() -> None:

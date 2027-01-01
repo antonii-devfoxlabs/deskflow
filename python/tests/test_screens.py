@@ -24,7 +24,7 @@ def test_the_summary_counts_by_team() -> None:
 
 def test_an_agent_reads_every_category_under_its_team() -> None:
     lines = screens.choices().splitlines()
-    start = lines.index("  Technical: 10")
+    start = lines.index("  Technical: 19")
     assert lines[:4] == [
         "Categories",
         "  Billing: 5",

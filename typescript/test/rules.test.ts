@@ -14,6 +14,7 @@ test('a category goes to its team', () => {
   assert.equal(rules.route('crash', 'normal'), 'Technical');
   assert.equal(rules.route('startup', 'normal'), 'Technical');
   assert.equal(rules.route('photo', 'normal'), 'Technical');
+  assert.equal(rules.route('E7', 'normal'), 'Technical');
 });
 
 test('an unknown category goes to General', () => {

@@ -78,3 +78,31 @@ export class Group implements Category {
     return lines;
   }
 }
+
+// The error codes of the app: a letter and a number, from 1 up.
+export class Codes implements Category {
+  readonly letter: string;
+  readonly last: number;
+
+  constructor(letter: string, last: number) {
+    this.letter = letter;
+    this.last = last;
+  }
+
+  has(name: string): boolean {
+    for (let number = 1; number <= this.last; number += 1) {
+      if (name === `${this.letter}${number}`) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  count(): number {
+    return this.last;
+  }
+
+  lines(): string[] {
+    return [`${this.letter}1 to ${this.letter}${this.last}`];
+  }
+}

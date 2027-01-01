@@ -1,6 +1,6 @@
 // The categories of every team.
 
-import { Group, Retired, Single } from './tree.js';
+import { Codes, Group, Retired, Single } from './tree.js';
 
 const UPLOAD = new Group('upload', [
   new Single('photo'),
@@ -17,6 +17,6 @@ export const TEAMS = {
   ],
   Technical: [
     new Group('account', [new Single('login'), new Single('password')]),
-    new Group('app', [CRASH, new Single('slow')]),
+    new Group('app', [CRASH, new Single('slow'), new Codes('E', 9)]),
   ],
 };
