@@ -52,16 +52,6 @@ def test_a_ticket_comes_back_as_it_was_kept(
     assert tickets.get(number) == changed
 
 
-def test_a_brief_ticket_has_only_the_number_of_its_customer(
-    tickets: desk.TicketRepository,
-) -> None:
-    [number] = tickets.add([draft()])
-    expected = {**draft(), "id": number, "customer": 1}
-    assert tickets.brief(number) == expected
-    tickets.remove(number)
-    assert tickets.brief(number) is None
-
-
 def test_only_save_keeps_a_change(tickets: desk.TicketRepository) -> None:
     [number] = tickets.add([draft()])
     ticket = desk.find(tickets, number)

@@ -57,7 +57,7 @@ test('the database keeps a removed ticket', () => {
 test('a page asks no question about the customer', (t) => {
   const [number] = tickets.add([draft()]);
   const { mock } = t.mock.method(database, 'prepare');
-  screens.page(desk.brief(tickets, number!));
+  screens.page(desk.find(tickets, number!));
   const questions = mock.calls.map((call) => call.arguments[0]);
   assert.equal(questions.length, 1);
   assert.match(questions[0]!, /FROM tickets/);

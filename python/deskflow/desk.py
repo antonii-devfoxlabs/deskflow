@@ -37,11 +37,9 @@ class TicketRepository(Protocol):
     def get(self, number: int) -> dict[str, Any] | None:
         """One ticket with the customer who sent it, or None.
 
-        It is a copy: a change counts only after save.
+        It is a copy: a change counts only after save. The customer may
+        be loaded at the first look, so look while the storage is open.
         """
-
-    def brief(self, number: int) -> dict[str, Any] | None:
-        """One ticket with only the number of its customer, or None."""
 
     def active(self) -> list[dict[str, Any]]:
         """The tickets the desk still works on, the most urgent first.
@@ -56,7 +54,7 @@ class TicketRepository(Protocol):
         """Keep a ticket that came from get, as it is now."""
 
     def remove(self, number: int) -> None:
-        """Hide a ticket from get, brief and active; it is not deleted.
+        """Hide a ticket from get and active; it is not deleted.
 
         Its number stays taken.
         """
@@ -162,7 +160,7 @@ class Desk:
 
     def remove(self, number: int) -> None:
         """Remove a ticket that was opened by mistake; nobody is told."""
-        brief(self._tickets, number)
+        find(self._tickets, number)
         self._tickets.remove(number)
 
 
@@ -192,14 +190,6 @@ def draft(
 def find(tickets: TicketRepository, number: int) -> dict[str, Any]:
     """A ticket, with the customer who sent it."""
     ticket = tickets.get(number)
-    if ticket is None:
-        raise DeskError(f"there is no ticket {number}")
-    return ticket
-
-
-def brief(tickets: TicketRepository, number: int) -> dict[str, Any]:
-    """A ticket with only the number of its customer."""
-    ticket = tickets.brief(number)
     if ticket is None:
         raise DeskError(f"there is no ticket {number}")
     return ticket

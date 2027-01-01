@@ -38,9 +38,8 @@ export const AGENTS = new Map([
  * @typedef {object} TicketRepository
  * @property {(number: number) => object | undefined} get
  *   One ticket with the customer who sent it, or undefined. It is a
- *   copy: a change counts only after save.
- * @property {(number: number) => object | undefined} brief
- *   One ticket with only the number of its customer, or undefined.
+ *   copy: a change counts only after save. The customer may be loaded at
+ *   the first look, so look while the storage is open.
  * @property {() => object[]} active
  *   The tickets the desk still works on, the most urgent first. In this
  *   list, a ticket has only the number of its customer.
@@ -49,8 +48,8 @@ export const AGENTS = new Map([
  * @property {(ticket: object) => void} save
  *   Keep a ticket that came from get, as it is now.
  * @property {(number: number) => void} remove
- *   Hide a ticket from get, brief and active; it is not deleted. Its
- *   number stays taken.
+ *   Hide a ticket from get and active; it is not deleted. Its number
+ *   stays taken.
  */
 
 /**
@@ -168,7 +167,7 @@ export class Desk {
 
   // Remove a ticket that was opened by mistake; nobody is told.
   remove(number) {
-    brief(this.#tickets, number);
+    find(this.#tickets, number);
     this.#tickets.remove(number);
   }
 }
@@ -199,15 +198,6 @@ export function draft(customers, call, now) {
 // A ticket, with the customer who sent it.
 export function find(tickets, number) {
   const ticket = tickets.get(number);
-  if (ticket === undefined) {
-    throw new DeskError(`there is no ticket ${number}`);
-  }
-  return ticket;
-}
-
-// A ticket with only the number of its customer.
-export function brief(tickets, number) {
-  const ticket = tickets.brief(number);
   if (ticket === undefined) {
     throw new DeskError(`there is no ticket ${number}`);
   }

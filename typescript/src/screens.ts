@@ -3,16 +3,13 @@
 import * as categories from './categories.ts';
 import * as desk from './desk.ts';
 import * as rules from './rules.ts';
-import type { Ticket, TicketRow } from './ticket.ts';
+import type { Ticket } from './ticket.ts';
 
 // All that the report's words need from a ticket.
 type Listed = rules.Due & { team: string };
 
 // What an agent sees when they open a ticket, and what to do.
-export function page(
-  ticket: Ticket | TicketRow,
-  steps: Iterable<string> = [],
-): string {
+export function page(ticket: Ticket, steps: Iterable<string> = []): string {
   const assignee = ticket.assignee;
   const answerIn = (ticket.due - ticket.opened) / 3_600;
   return [

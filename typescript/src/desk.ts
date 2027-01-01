@@ -31,10 +31,9 @@ export type Clock = () => number;
 // that uses it does not know where the tickets are kept.
 export interface TicketRepository {
   // One ticket with the customer who sent it, or undefined. It is a
-  // copy: a change counts only after save.
+  // copy: a change counts only after save. The customer may be loaded at
+  // the first look, so look while the storage is open.
   get(number: number): Ticket | undefined;
-  // One ticket with only the number of its customer, or undefined.
-  brief(number: number): TicketRow | undefined;
   // The tickets the desk still works on, the most urgent first. In this
   // list, a ticket has only the number of its customer.
   active(): TicketRow[];
@@ -42,7 +41,7 @@ export interface TicketRepository {
   add(drafts: NewTicket[]): number[];
   // Keep a ticket that came from get, as it is now.
   save(ticket: Ticket): void;
-  // Hide a ticket from get, brief and active; it is not deleted. Its number
+  // Hide a ticket from get and active; it is not deleted. Its number
   // stays taken.
   remove(number: number): void;
 }
@@ -165,7 +164,7 @@ export class Desk {
 
   // Remove a ticket that was opened by mistake; nobody is told.
   remove(number: number): void {
-    brief(this.#tickets, number);
+    find(this.#tickets, number);
     this.#tickets.remove(number);
   }
 }
@@ -200,15 +199,6 @@ export function draft(
 // A ticket, with the customer who sent it.
 export function find(tickets: TicketRepository, number: number): Ticket {
   const ticket = tickets.get(number);
-  if (ticket === undefined) {
-    throw new DeskError(`there is no ticket ${number}`);
-  }
-  return ticket;
-}
-
-// A ticket with only the number of its customer.
-export function brief(tickets: TicketRepository, number: number): TicketRow {
-  const ticket = tickets.brief(number);
   if (ticket === undefined) {
     throw new DeskError(`there is no ticket ${number}`);
   }

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 
 import { Checklist } from '../src/checklist.ts';
-import { brief, Desk, find } from '../src/desk.ts';
+import { Desk, find } from '../src/desk.ts';
 import { FakeMail, MemoryCustomers, MemoryTickets } from '../src/memory.ts';
 import * as rules from '../src/rules.ts';
 import * as screens from '../src/screens.ts';
@@ -46,7 +46,7 @@ test('an unknown address cannot open a ticket', () => {
 
 test('a missing ticket is refused', () => {
   assert.throws(() => find(tickets, 7), /no ticket 7/);
-  assert.throws(() => brief(tickets, 7), /no ticket 7/);
+  assert.throws(() => desk.assign(7, 'Grace'), /no ticket 7/);
 });
 
 test('an assigned ticket is in progress', () => {
@@ -120,7 +120,7 @@ test('an urgent email says who the customer is', () => {
 });
 
 test('a page shows a ticket nobody has', () => {
-  const ticket = brief(tickets, refund(desk));
+  const ticket = find(tickets, refund(desk));
   assert.deepEqual(screens.page(ticket).split('\n'), [
     'Ticket 1: Refund, please',
     '  team      Billing',

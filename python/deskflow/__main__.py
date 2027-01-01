@@ -4,7 +4,7 @@ import os
 from contextlib import closing
 
 from deskflow import rules, screens, wiring
-from deskflow.desk import brief, find
+from deskflow.desk import find
 from deskflow.vendor.mailer import outbox
 
 
@@ -19,7 +19,7 @@ def main() -> None:
         slow = desk.submit(
             "ben@example.com", "The app is slow", "slow", "normal"
         )
-        print(screens.page(brief(tickets, ticket)))
+        print(screens.page(find(tickets, ticket)))
 
         desk.assign(ticket, "Grace")
         print(f"Grace takes it: {rules.status(find(tickets, ticket))}")

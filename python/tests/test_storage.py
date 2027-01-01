@@ -63,7 +63,7 @@ def test_a_page_asks_no_question_about_the_customer(
     [number] = tickets.add([draft])
     questions: list[str] = []
     database.set_trace_callback(questions.append)
-    screens.page(desk.brief(tickets, number))
+    screens.page(desk.find(tickets, number))
     assert len(questions) == 1
     assert "FROM tickets" in questions[0]
 

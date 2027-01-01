@@ -16,12 +16,10 @@ def main() -> None:
     number = int(sys.argv[1])
     with closing(wiring.choose(os.environ)) as factory:
         app = wiring.build(factory)
+        ticket = desk.find(app.tickets, number)
+        print(screens.page(ticket))
         if sys.argv[2:] == ["customer"]:
-            ticket = desk.find(app.tickets, number)
-            print(screens.page(ticket))
             print(screens.contact(ticket))
-        else:
-            print(screens.page(desk.brief(app.tickets, number)))
 
 
 if __name__ == "__main__":

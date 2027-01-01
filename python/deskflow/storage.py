@@ -71,7 +71,9 @@ class SqliteTickets:
         self._database = database
 
     def get(self, number: int) -> dict[str, Any] | None:
-        row = self.brief(number)
+        row = self._database.execute(
+            f"{TICKETS} AND id = ?", (number,)
+        ).fetchone()
         if row is None:
             return None
         customer = LazyCustomer(row["customer"], self._customer)
@@ -82,12 +84,6 @@ class SqliteTickets:
             "SELECT * FROM customers WHERE id = ?", (number,)
         ).fetchone()
         return dict(row)
-
-    def brief(self, number: int) -> dict[str, Any] | None:
-        row = self._database.execute(
-            f"{TICKETS} AND id = ?", (number,)
-        ).fetchone()
-        return None if row is None else dict(row)
 
     def active(self) -> list[dict[str, Any]]:
         rows = self._database.execute(

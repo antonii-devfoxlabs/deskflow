@@ -43,12 +43,6 @@ class MemoryTickets:
             return None
         return deepcopy(self._kept.get(number))
 
-    def brief(self, number: int) -> dict[str, Any] | None:
-        ticket = self.get(number)
-        if ticket is None:
-            return None
-        return {**ticket, "customer": ticket["customer"]["id"]}
-
     def active(self) -> list[dict[str, Any]]:
         tickets = [
             {**ticket, "customer": ticket["customer"]["id"]}

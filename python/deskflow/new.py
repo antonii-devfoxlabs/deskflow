@@ -18,7 +18,7 @@ def main() -> None:
     with closing(wiring.choose(os.environ)) as factory:
         app = wiring.build(factory)
         number = app.desk.submit(email, subject, category, priority)
-        print(screens.page(desk.brief(app.tickets, number)))
+        print(screens.page(desk.find(app.tickets, number)))
         print(f"Emails sent: {len(outbox)}")
 
 

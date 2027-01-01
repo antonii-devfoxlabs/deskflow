@@ -1,6 +1,6 @@
 // One ticket through the whole desk: `npm start`.
 
-import { brief, find } from './desk.ts';
+import { find } from './desk.ts';
 import * as rules from './rules.ts';
 import * as screens from './screens.ts';
 import { outbox } from './vendor/mailer.ts';
@@ -22,7 +22,7 @@ const slow = desk.submit(
   'slow',
   'normal',
 );
-console.log(screens.page(brief(tickets, ticket)));
+console.log(screens.page(find(tickets, ticket)));
 
 desk.assign(ticket, 'Grace');
 console.log(`Grace takes it: ${rules.status(find(tickets, ticket))}`);

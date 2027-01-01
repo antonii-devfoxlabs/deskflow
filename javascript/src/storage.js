@@ -71,7 +71,7 @@ export class SqliteTickets {
   }
 
   get(number) {
-    const row = this.brief(number);
+    const row = this.#database.prepare(`${TICKETS} AND id = ?`).get(number);
     if (row === undefined) {
       return undefined;
     }
@@ -83,10 +83,6 @@ export class SqliteTickets {
     return this.#database
       .prepare('SELECT * FROM customers WHERE id = ?')
       .get(number);
-  }
-
-  brief(number) {
-    return this.#database.prepare(`${TICKETS} AND id = ?`).get(number);
   }
 
   active() {

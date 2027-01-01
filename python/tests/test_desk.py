@@ -4,14 +4,7 @@ import pytest
 
 from deskflow import rules, screens
 from deskflow.checklist import Checklist
-from deskflow.desk import (
-    Call,
-    Desk,
-    DeskError,
-    TicketRepository,
-    brief,
-    find,
-)
+from deskflow.desk import Call, Desk, DeskError, TicketRepository, find
 from deskflow.memory import FakeMail, MemoryCustomers, MemoryTickets
 from fakes import FakeClock
 
@@ -58,11 +51,13 @@ def test_an_unknown_address_cannot_open_a_ticket(
     assert mail.sent == []
 
 
-def test_a_missing_ticket_is_refused(tickets: TicketRepository) -> None:
+def test_a_missing_ticket_is_refused(
+    desk: Desk, tickets: TicketRepository
+) -> None:
     with pytest.raises(DeskError, match="no ticket 7"):
         find(tickets, 7)
     with pytest.raises(DeskError, match="no ticket 7"):
-        brief(tickets, 7)
+        desk.assign(7, "Grace")
 
 
 def test_an_assigned_ticket_is_in_progress(
@@ -136,7 +131,7 @@ def test_an_urgent_email_says_who_the_customer_is(
 def test_a_page_shows_a_ticket_nobody_has(
     desk: Desk, tickets: TicketRepository
 ) -> None:
-    ticket = brief(tickets, refund(desk))
+    ticket = find(tickets, refund(desk))
     assert screens.page(ticket).splitlines() == [
         "Ticket 1: Refund, please",
         "  team      Billing",

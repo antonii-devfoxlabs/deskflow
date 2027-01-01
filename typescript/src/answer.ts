@@ -1,6 +1,6 @@
 // An agent answers a ticket: `node src/answer.ts 2 "Your text"`.
 
-import { brief } from './desk.ts';
+import { find } from './desk.ts';
 import * as screens from './screens.ts';
 import { outbox } from './vendor/mailer.ts';
 import * as wiring from './wiring.ts';
@@ -12,5 +12,5 @@ if (text === undefined) {
 using factory = wiring.choose(process.env);
 const app = wiring.build(factory);
 app.desk.reply(Number(number), text);
-console.log(screens.page(brief(app.tickets, Number(number))));
+console.log(screens.page(find(app.tickets, Number(number))));
 console.log(`Emails sent: ${outbox.length}`);
