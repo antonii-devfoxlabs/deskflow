@@ -144,6 +144,21 @@ test('every kind of message goes out on every channel', (t) => {
   assert.deepEqual(counts, [5, 5, 5, 5]);
 });
 
+test('an urgent ticket says so in an email', (t) => {
+  enterEmptyFolder(t);
+  using factory = wiring.choose({});
+  factory.reset();
+  const { desk } = wiring.build(factory);
+  const number = desk.submit(
+    'ada@example.com',
+    'It is down',
+    'crash',
+    'urgent',
+  );
+  desk.assign(number, 'Omar');
+  assert.equal(outbox.at(-1)?.subject, 'URGENT: Ticket 1 is yours');
+});
+
 test('an old setting moves no file', (t) => {
   const folder = enterEmptyFolder(t);
   using factory = wiring.choose({ DESKFLOW_DB: 'practice.db' });

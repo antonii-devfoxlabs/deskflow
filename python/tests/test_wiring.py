@@ -124,6 +124,20 @@ def test_every_kind_of_message_goes_out_on_every_channel(
     assert counts == [5, 5, 5, 5]
 
 
+def test_an_urgent_ticket_says_so_in_an_email(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    with closing(wiring.choose({})) as factory:
+        factory.reset()
+        app = wiring.build(factory)
+        number = app.desk.submit(
+            "ada@example.com", "It is down", "crash", "urgent"
+        )
+        app.desk.assign(number, "Omar")
+    assert outbox[-1]["subject"] == "URGENT: Ticket 1 is yours"
+
+
 def test_an_old_setting_moves_no_file(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

@@ -35,7 +35,7 @@ test('an email says urgent in its subject', () => {
   outbox.length = 0;
   const send = channels.email(new Mailer('deskflow'));
   const hello = message('omar@example.com', 'Ticket 1', 'Hello');
-  send({ ...hello, sound: 'siren' });
+  send({ ...hello, urgent: true });
   assert.equal(outbox.at(-1)?.subject, 'URGENT: Ticket 1');
 });
 

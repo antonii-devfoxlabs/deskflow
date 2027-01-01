@@ -18,7 +18,7 @@ def email(mailer: Mailer) -> Send:
 
     def deliver(message: Message) -> None:
         subject = message.subject
-        if message.sound == "siren":
+        if message.urgent:
             subject = f"URGENT: {subject}"
         try:
             mailer.send(

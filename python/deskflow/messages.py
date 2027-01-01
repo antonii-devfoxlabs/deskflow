@@ -11,6 +11,7 @@ class Message:
     to: str
     subject: str
     body: str
+    urgent: bool = False
     # What a phone plays: "none", or "critical" if it is urgent.
     sound: str = "none"
 
@@ -29,12 +30,13 @@ def assigned(ticket: dict[str, Any], to: str) -> Message:
     """If it is urgent, the agent also reads who the customer is."""
     body = ticket["subject"]
     sound = "none"
-    if ticket["priority"] == "urgent":
+    urgent = ticket["priority"] == "urgent"
+    if urgent:
         customer = ticket["customer"]
         body += f"\nCustomer: {customer['name']}, {customer['email']}"
         sound = "critical"
     subject = f"Ticket {ticket['id']} is yours"
-    return Message(to, subject, body, sound)
+    return Message(to, subject, body, urgent, sound)
 
 
 def answered(ticket: dict[str, Any], text: str) -> Message:

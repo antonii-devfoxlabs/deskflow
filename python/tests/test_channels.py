@@ -30,7 +30,7 @@ def test_an_email_has_a_subject_and_ends_with_the_address() -> None:
 def test_an_email_says_urgent_in_its_subject() -> None:
     outbox.clear()
     send = channels.email(Mailer("deskflow"))
-    send(Message("omar@example.com", "Ticket 1", "Hello", sound="siren"))
+    send(Message("omar@example.com", "Ticket 1", "Hello", urgent=True))
     assert outbox[-1]["subject"] == "URGENT: Ticket 1"
 
 

@@ -12,12 +12,13 @@ const LAST_LINE = 'Deskflow Ltd, 5 Mill Road, Leeds';
 // An email has a subject, and ends with the company's address.
 export function email(mailer: Mailer): Send {
   return (message) => {
-    const urgent = message.sound === 'siren';
     try {
       mailer.send({
         from: DESK_EMAIL,
         to: [message.to],
-        subject: urgent ? `URGENT: ${message.subject}` : message.subject,
+        subject: message.urgent
+          ? `URGENT: ${message.subject}`
+          : message.subject,
         text: `${message.body}\n\n${LAST_LINE}`,
       });
     } catch (error) {
