@@ -206,13 +206,13 @@ kinds, in the file `tree`: one category, a retired one, which nobody
 chooses any more, the error codes of the app, and a group, which holds
 more categories. A group can hold groups, as deep as the desk needs.
 
-Every kind answers the same five questions: `has` (is this name the
-category itself, or anywhere inside it?), `count` (how many categories
-can an agent choose here?), `lines` (what does an agent read?), `longest`
-(how long is the longest name?) and `rows` (how many open tickets has each
-category?). So no other code asks which kind it has. A loop over a
-category gives the names that an agent can choose, one after the other. To split a category into smaller ones,
-change only the data. A new kind is one more class in `tree`.
+Every kind answers two questions: `has` (is this name the category
+itself, or anywhere inside it?) and `lines` (what does an agent read?).
+So no other code asks which kind it has. A loop over a category gives the
+names that an agent can choose, one after the other. For a new question,
+the code that asks it writes this loop, and `tree` stays as it is. To
+split a category into smaller ones, change only the data. A new kind is
+one more class in `tree`.
 
 ### Where the files go
 

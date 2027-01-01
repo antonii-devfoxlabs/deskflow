@@ -48,3 +48,8 @@ def test_the_overview_has_the_tickets_of_every_category() -> None:
     assert lines[:2] == ["Open tickets by category", "  Billing"]
     assert "    slow      2" in lines
     assert "    login     0" in lines
+
+
+def test_the_overview_counts_a_ticket_with_the_name_of_a_group() -> None:
+    lines = screens.overview([{"category": "crash"}]).splitlines()
+    assert "    crash     1" in lines

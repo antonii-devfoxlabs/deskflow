@@ -51,7 +51,7 @@ export function poster() {
 export function choices() {
   const lines = ['Categories'];
   for (const [team, inside] of Object.entries(categories.TEAMS)) {
-    const number = inside.reduce((sum, part) => sum + part.count(), 0);
+    const number = inside.reduce((sum, part) => sum + [...part].length, 0);
     lines.push(`  ${team}: ${number}`);
     for (const category of inside) {
       lines.push(...category.lines().map((line) => `    ${line}`));
@@ -69,10 +69,10 @@ export function overview(tickets) {
   const lines = ['Open tickets by category'];
   for (const [team, inside] of Object.entries(categories.TEAMS)) {
     lines.push(`  ${team}`);
-    const width = Math.max(...inside.map((category) => category.longest()));
-    for (const category of inside) {
-      const rows = category.rows(numbers, width);
-      lines.push(...rows.map((row) => `    ${row}`));
+    const names = inside.flatMap((category) => [...category]);
+    const width = Math.max(...names.map((name) => name.length));
+    for (const name of names) {
+      lines.push(`    ${name.padEnd(width)}  ${numbers.get(name) ?? 0}`);
     }
   }
   return lines.join('\n');

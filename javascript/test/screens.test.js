@@ -55,3 +55,8 @@ test('the overview has the tickets of every category', () => {
   assert.ok(lines.includes('    slow      2'));
   assert.ok(lines.includes('    login     0'));
 });
+
+test('the overview counts a ticket with the name of a group', () => {
+  const lines = screens.overview([{ category: 'crash' }]).split('\n');
+  assert.ok(lines.includes('    crash     1'));
+});

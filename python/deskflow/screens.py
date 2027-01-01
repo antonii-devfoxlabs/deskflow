@@ -55,7 +55,7 @@ def choices() -> str:
     """For an agent: every category a ticket can have, under its team."""
     lines = ["Categories"]
     for team, inside in categories.TEAMS.items():
-        number = sum(category.count() for category in inside)
+        number = sum(len(list(category)) for category in inside)
         lines.append(f"  {team}: {number}")
         for category in inside:
             lines.extend(f"    {line}" for line in category.lines())
@@ -68,8 +68,8 @@ def overview(tickets: list[dict[str, Any]]) -> str:
     lines = ["Open tickets by category"]
     for team, inside in categories.TEAMS.items():
         lines.append(f"  {team}")
-        width = max(category.longest() for category in inside)
-        for category in inside:
-            rows = category.rows(numbers, width)
-            lines.extend(f"    {row}" for row in rows)
+        names = [name for category in inside for name in category]
+        width = max(len(name) for name in names)
+        for name in names:
+            lines.append(f"    {name.ljust(width)}  {numbers[name]}")
     return "\n".join(lines)
