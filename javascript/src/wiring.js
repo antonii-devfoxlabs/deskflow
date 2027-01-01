@@ -5,34 +5,80 @@ import { Desk } from './desk.js';
 import * as storage from './storage.js';
 import { Mailer } from './vendor/mailer.js';
 
-// Make every part, after the parts that it needs. A test passes its own
-// deliver, so that no real email leaves.
-export function build(settings, deliver) {
-  const family = choose(settings);
-  const database = storage.connect(family.database);
-  const tickets = new storage.SqliteTickets(database);
-  const customers = new storage.SqliteCustomers(database);
-  const send = delivery.logged(deliver ?? family.deliver, family.log);
-  const desk = new Desk(tickets, customers, send, clock);
-  return { database, tickets, send, clock, desk };
+/** @import { CustomerRepository, Send, TicketRepository } from './desk.js' */
+
+/**
+ * Makes the parts that touch the world. They belong together, and all
+ * of them see the same data.
+ * @typedef {object} PartsFactory
+ * @property {() => TicketRepository} tickets
+ *   The place where the tickets are kept.
+ * @property {() => CustomerRepository} customers
+ *   The customers that the tickets belong to.
+ * @property {() => Send} send
+ *   The way out for every email.
+ */
+
+// Keeps the data in one SQLite file, and sends with its send.
+export class SqliteFactory {
+  #database;
+  #send;
+
+  constructor(path, send) {
+    this.#database = storage.connect(path);
+    this.#send = send;
+  }
+
+  tickets() {
+    return new storage.SqliteTickets(this.#database);
+  }
+
+  customers() {
+    return new storage.SqliteCustomers(this.#database);
+  }
+
+  send() {
+    return this.#send;
+  }
+
+  // Start again: two customers and no tickets.
+  reset() {
+    storage.reset(this.#database);
+  }
+
+  // Close the file. The parts do not work after this. A program that
+  // says "using" calls it at its end.
+  [Symbol.dispose]() {
+    this.#database.close();
+  }
+}
+
+/**
+ * Join the parts of one factory, and no others.
+ * @param {PartsFactory} factory
+ */
+export function build(factory) {
+  const tickets = factory.tickets();
+  const send = factory.send();
+  const desk = new Desk(tickets, factory.customers(), send, clock);
+  return { tickets, send, clock, desk };
 }
 
 // Choose every part that touches the world, in one decision.
-function choose(settings) {
+export function choose(settings) {
   const mode = settings.DESKFLOW_MODE ?? 'real';
   if (mode === 'real') {
-    return {
-      database: settings.DESKFLOW_DB ?? 'deskflow.db',
-      deliver: delivery.through(new Mailer('deskflow')),
-      log: settings.DESKFLOW_LOG ?? 'emails.log',
-    };
+    const mail = delivery.through(new Mailer('deskflow'));
+    return new SqliteFactory(
+      settings.DESKFLOW_DB ?? 'deskflow.db',
+      delivery.logged(mail, settings.DESKFLOW_LOG ?? 'emails.log'),
+    );
   }
   if (mode === 'practice') {
-    return {
-      database: 'practice.db',
-      deliver: delivery.pretend,
-      log: 'practice.log',
-    };
+    return new SqliteFactory(
+      'practice.db',
+      delivery.logged(delivery.pretend, 'practice.log'),
+    );
   }
   throw new Error(`DESKFLOW_MODE is real or practice, not ${mode}`);
 }

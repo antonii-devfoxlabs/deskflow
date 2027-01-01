@@ -8,8 +8,8 @@ from deskflow.vendor.mailer import outbox
 
 
 def main() -> None:
-    app = wiring.build(os.environ)
-    with closing(app.database):
+    with closing(wiring.choose(os.environ)) as factory:
+        app = wiring.build(factory)
         for address in morning.remind(app.tickets, app.send):
             print(f"Not sent: {address}")
         print(screens.report(app.tickets, now=app.clock()))

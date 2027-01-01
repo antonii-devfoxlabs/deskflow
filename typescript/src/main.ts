@@ -3,14 +3,13 @@
 import { find } from './desk.ts';
 import * as rules from './rules.ts';
 import * as screens from './screens.ts';
-import * as storage from './storage.ts';
 import { outbox } from './vendor/mailer.ts';
 import * as wiring from './wiring.ts';
 
-const app = wiring.build(process.env);
+using factory = wiring.choose(process.env);
+factory.reset();
+const app = wiring.build(factory);
 const { desk, tickets } = app;
-using database = app.database;
-storage.reset(database);
 const ticket = desk.submit(
   'ada@example.com',
   'Refund for order 1042',

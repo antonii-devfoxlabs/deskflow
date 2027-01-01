@@ -12,8 +12,8 @@ def main() -> None:
     if len(sys.argv) != 3:
         sys.exit("Give the number of the ticket, and your answer.")
     number, text = int(sys.argv[1]), sys.argv[2]
-    app = wiring.build(os.environ)
-    with closing(app.database):
+    with closing(wiring.choose(os.environ)) as factory:
+        app = wiring.build(factory)
         app.desk.reply(number, text)
         print(screens.page(app.tickets, number))
         print(f"Emails sent: {len(outbox)}")

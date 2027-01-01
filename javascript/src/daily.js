@@ -5,8 +5,8 @@ import * as screens from './screens.js';
 import { outbox } from './vendor/mailer.js';
 import * as wiring from './wiring.js';
 
-const app = wiring.build(process.env);
-using database = app.database;
+using factory = wiring.choose(process.env);
+const app = wiring.build(factory);
 for (const address of morning.remind(app.tickets, app.send)) {
   console.log(`Not sent: ${address}`);
 }

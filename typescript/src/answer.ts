@@ -8,8 +8,8 @@ const [number, text] = process.argv.slice(2);
 if (text === undefined) {
   throw new Error('Give the number of the ticket, and your answer.');
 }
-const app = wiring.build(process.env);
-using database = app.database;
+using factory = wiring.choose(process.env);
+const app = wiring.build(factory);
 app.desk.reply(Number(number), text);
 console.log(screens.page(app.tickets, Number(number)));
 console.log(`Emails sent: ${outbox.length}`);

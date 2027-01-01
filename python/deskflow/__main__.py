@@ -3,16 +3,16 @@
 import os
 from contextlib import closing
 
-from deskflow import rules, screens, storage, wiring
+from deskflow import rules, screens, wiring
 from deskflow.desk import find
 from deskflow.vendor.mailer import outbox
 
 
 def main() -> None:
-    app = wiring.build(os.environ)
-    desk, tickets = app.desk, app.tickets
-    with closing(app.database) as database:
-        storage.reset(database)
+    with closing(wiring.choose(os.environ)) as factory:
+        factory.reset()
+        app = wiring.build(factory)
+        desk, tickets = app.desk, app.tickets
         ticket = desk.submit(
             "ada@example.com", "Refund for order 1042", "refund", "high"
         )

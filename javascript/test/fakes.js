@@ -97,3 +97,23 @@ export class MemoryCustomers {
     return structuredClone(this.#kept.get(email));
   }
 }
+
+// Keeps everything in memory: no file, and no email leaves.
+export class MemoryFactory {
+  // A test reads here what was sent.
+  mail = new FakeMail();
+  #tickets = new MemoryTickets();
+  #customers = new MemoryCustomers();
+
+  tickets() {
+    return this.#tickets;
+  }
+
+  customers() {
+    return this.#customers;
+  }
+
+  send() {
+    return this.mail.send;
+  }
+}

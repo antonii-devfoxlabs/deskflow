@@ -3,7 +3,12 @@
 from copy import deepcopy
 from typing import Any
 
-from deskflow.desk import NotSent
+from deskflow.desk import (
+    CustomerRepository,
+    NotSent,
+    Send,
+    TicketRepository,
+)
 from deskflow.emails import Message
 
 
@@ -98,3 +103,22 @@ class MemoryCustomers:
 
     def get(self, email: str) -> dict[str, Any] | None:
         return deepcopy(self._kept.get(email))
+
+
+class MemoryFactory:
+    """Keeps everything in memory: no file, and no email leaves."""
+
+    def __init__(self) -> None:
+        # A test reads here what was sent.
+        self.mail = FakeMail()
+        self._tickets = MemoryTickets()
+        self._customers = MemoryCustomers()
+
+    def tickets(self) -> TicketRepository:
+        return self._tickets
+
+    def customers(self) -> CustomerRepository:
+        return self._customers
+
+    def send(self) -> Send:
+        return self.mail.send

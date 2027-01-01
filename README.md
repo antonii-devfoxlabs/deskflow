@@ -111,7 +111,7 @@ with the same names in all three languages:
 | `delivery` | Hands an email to the mail provider, and logs it  |
 | `storage`  | SQLite: its tables, the tickets and the customers |
 | `screens`  | What the support team reads: page, report, poster |
-| `wiring`   | Makes every part and joins them, for each program |
+| `wiring`   | The factory of the parts, and how they are joined |
 | `daily`    | The morning's program: the emails and the report  |
 | `answer`   | An agent's program: answers one ticket            |
 
@@ -169,16 +169,21 @@ two settings above are not read, so nothing of the real desk changes.
 `real` is the other mode, and the one you get without the setting. Any
 other word is an error.
 
-`wiring` is the only file that reads these three settings. The tests
-bring parts of their own, from the file `fakes` beside them: emails that
-are only kept in a list, a clock they can move on, and a storage in
-memory. So the tests of the desk need no database.
+`wiring` is the only file that reads these three settings. It makes one
+factory from them, and the factory brings every part that touches the
+world: the tickets, the customers and the way out for the emails. So
+nobody can join the real tickets with the emails of a practice.
+
+The tests bring parts of their own, from the file `fakes` beside them:
+emails that are only kept in a list, a clock they can move on, and a
+storage in memory. A factory there makes them as one family. So the
+tests of the desk need no database.
 
 The storage in memory has to answer as SQLite does. The `contract` tests
-ask both the same questions. Only they, the tests of `storage` and the
+ask both the same questions. Only they, the tests of `storage` and one
 test of `wiring` open a database. Mostly it is `:memory:`, one without
-a file. Two tests of `storage` use a real file, in a folder of their
-own, to open it a second time.
+a file. Two tests of `storage` and the one of `wiring` use a real file,
+in a folder of their own.
 
 ## The course's tags
 

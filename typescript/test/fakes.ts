@@ -14,6 +14,7 @@ import type {
   Ticket,
   TicketRow,
 } from '../src/ticket.ts';
+import type { PartsFactory } from '../src/wiring.ts';
 
 // Keeps every email it gets. Nothing leaves the test.
 export class FakeMail {
@@ -108,5 +109,25 @@ export class MemoryCustomers implements CustomerRepository {
 
   get(email: string): Customer | undefined {
     return structuredClone(this.#kept.get(email));
+  }
+}
+
+// Keeps everything in memory: no file, and no email leaves.
+export class MemoryFactory implements PartsFactory {
+  // A test reads here what was sent.
+  readonly mail = new FakeMail();
+  readonly #tickets = new MemoryTickets();
+  readonly #customers = new MemoryCustomers();
+
+  tickets(): TicketRepository {
+    return this.#tickets;
+  }
+
+  customers(): CustomerRepository {
+    return this.#customers;
+  }
+
+  send(): Send {
+    return this.mail.send;
   }
 }

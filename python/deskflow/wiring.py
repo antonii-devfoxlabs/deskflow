@@ -1,12 +1,18 @@
 """The one place that makes every part and joins them."""
 
-import sqlite3
 import time
 from collections.abc import Mapping
 from dataclasses import dataclass
+from typing import Protocol
 
 from deskflow import delivery, storage
-from deskflow.desk import Clock, Desk, Send, TicketRepository
+from deskflow.desk import (
+    Clock,
+    CustomerRepository,
+    Desk,
+    Send,
+    TicketRepository,
+)
 from deskflow.vendor.mailer import Mailer
 
 
@@ -14,50 +20,75 @@ from deskflow.vendor.mailer import Mailer
 class App:
     """The parts of Deskflow, made and joined."""
 
-    database: sqlite3.Connection
     tickets: TicketRepository
     send: Send
     clock: Clock
     desk: Desk
 
 
-@dataclass(frozen=True)
-class Family:
-    """Parts that belong together: all real, or all for practice."""
+class PartsFactory(Protocol):
+    """Makes the parts that touch the world.
 
-    database: str
-    deliver: Send
-    log: str
-
-
-def build(settings: Mapping[str, str], deliver: Send | None = None) -> App:
-    """Make every part, after the parts that it needs.
-
-    A test passes its own deliver, so that no real email leaves.
+    They belong together, and all of them see the same data.
     """
-    family = choose(settings)
-    database = storage.connect(family.database)
-    tickets = storage.SqliteTickets(database)
-    customers = storage.SqliteCustomers(database)
-    send = delivery.logged(deliver or family.deliver, family.log)
-    desk = Desk(tickets, customers, send, clock)
-    return App(database, tickets, send, clock, desk)
+
+    def tickets(self) -> TicketRepository:
+        """The place where the tickets are kept."""
+
+    def customers(self) -> CustomerRepository:
+        """The customers that the tickets belong to."""
+
+    def send(self) -> Send:
+        """The way out for every email."""
 
 
-def choose(settings: Mapping[str, str]) -> Family:
+class SqliteFactory:
+    """Keeps the data in one SQLite file, and sends with its send."""
+
+    def __init__(self, path: str, send: Send) -> None:
+        self._database = storage.connect(path)
+        self._send = send
+
+    def tickets(self) -> TicketRepository:
+        return storage.SqliteTickets(self._database)
+
+    def customers(self) -> CustomerRepository:
+        return storage.SqliteCustomers(self._database)
+
+    def send(self) -> Send:
+        return self._send
+
+    def reset(self) -> None:
+        """Start again: two customers and no tickets."""
+        storage.reset(self._database)
+
+    def close(self) -> None:
+        """Close the file. The parts do not work after this."""
+        self._database.close()
+
+
+def build(factory: PartsFactory) -> App:
+    """Join the parts of one factory, and no others."""
+    tickets = factory.tickets()
+    send = factory.send()
+    desk = Desk(tickets, factory.customers(), send, clock)
+    return App(tickets, send, clock, desk)
+
+
+def choose(settings: Mapping[str, str]) -> SqliteFactory:
     """Choose every part that touches the world, in one decision."""
     mode = settings.get("DESKFLOW_MODE", "real")
     if mode == "real":
-        return Family(
-            database=settings.get("DESKFLOW_DB", "deskflow.db"),
-            deliver=delivery.through(Mailer("deskflow")),
-            log=settings.get("DESKFLOW_LOG", "emails.log"),
+        mail = delivery.through(Mailer("deskflow"))
+        log = settings.get("DESKFLOW_LOG", "emails.log")
+        return SqliteFactory(
+            path=settings.get("DESKFLOW_DB", "deskflow.db"),
+            send=delivery.logged(mail, log),
         )
     if mode == "practice":
-        return Family(
-            database="practice.db",
-            deliver=delivery.pretend,
-            log="practice.log",
+        return SqliteFactory(
+            path="practice.db",
+            send=delivery.logged(delivery.pretend, "practice.log"),
         )
     raise ValueError(f"DESKFLOW_MODE is real or practice, not {mode}")
 
