@@ -1,9 +1,9 @@
-// The question about a category, asked at every level.
+// The questions about a category, asked at every level.
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { has } from '../src/categories.js';
+import { count, has } from '../src/categories.js';
 
 const PARIS = { name: 'Paris', inside: ['Montmartre', 'Bercy'] };
 const FRANCE = { name: 'France', inside: [PARIS, 'Lyon'] };
@@ -30,4 +30,9 @@ test('a group does not have what is outside', () => {
 test('an empty group has its own name', () => {
   assert.equal(has({ name: 'app', inside: [] }, 'app'), true);
   assert.equal(has({ name: 'app', inside: [] }, 'slow'), false);
+});
+
+test('a group counts itself and everything inside', () => {
+  assert.equal(count('slow'), 1);
+  assert.equal(count(EUROPE), 7);
 });

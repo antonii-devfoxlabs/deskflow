@@ -1,4 +1,4 @@
-// The categories of every team, and the one question we ask about them.
+// The categories of every team, and two questions we ask about them.
 
 /**
  * A category is only a name, or it is a group.
@@ -10,6 +10,8 @@
  * @typedef {object} Group
  * @property {string} name
  * @property {Category[]} inside
+ * @property {boolean} [retired]
+ *   Nobody chooses it any more, but old tickets still have it.
  */
 
 /** @type {Group} */
@@ -24,7 +26,10 @@ export const CRASH = {
 /** @type {Record<string, Category[]>} */
 export const TEAMS = {
   Billing: [
-    { name: 'payments', inside: ['refund', 'receipt'] },
+    {
+      name: 'payments',
+      inside: ['refund', { name: 'receipt', inside: [], retired: true }],
+    },
     { name: 'plans', inside: ['upgrade', 'cancel'] },
   ],
   Technical: [
@@ -47,4 +52,16 @@ export function has(category, name) {
     return true;
   }
   return category.inside.some((part) => has(part, name));
+}
+
+/**
+ * How many categories can an agent choose here?
+ * @param {Category} category
+ * @returns {number}
+ */
+export function count(category) {
+  if (typeof category === 'string') {
+    return 1;
+  }
+  return 1 + category.inside.reduce((sum, part) => sum + count(part), 0);
 }

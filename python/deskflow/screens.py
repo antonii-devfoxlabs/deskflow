@@ -54,7 +54,8 @@ def choices() -> str:
     """For an agent: every category a ticket can have, under its team."""
     lines = ["Categories"]
     for team, inside in categories.TEAMS.items():
-        lines.append(f"  {team}")
+        number = sum(categories.count(category) for category in inside)
+        lines.append(f"  {team}: {number}")
         for category in inside:
             lines.extend(_names(category, "    "))
     return "\n".join(lines)
@@ -64,6 +65,8 @@ def _names(category: categories.Category, space: str) -> list[str]:
     """A line for the category, then the lines of everything inside it."""
     if isinstance(category, str):
         return [space + category]
+    if category.retired:
+        return []
     lines = [space + category.name]
     for part in category.inside:
         lines.extend(_names(part, space + "  "))

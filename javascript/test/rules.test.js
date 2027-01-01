@@ -10,6 +10,7 @@ const within = (priority, plan = 'basic', category = 'refund') =>
 
 test('a category goes to its team', () => {
   assert.equal(rules.route('payments', 'normal'), 'Billing');
+  assert.equal(rules.route('receipt', 'normal'), 'Billing');
   assert.equal(rules.route('crash', 'normal'), 'Technical');
   assert.equal(rules.route('startup', 'normal'), 'Technical');
   assert.equal(rules.route('photo', 'normal'), 'Technical');

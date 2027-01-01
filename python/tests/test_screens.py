@@ -24,10 +24,10 @@ def test_the_summary_counts_by_team() -> None:
 
 def test_an_agent_reads_every_category_under_its_team() -> None:
     lines = screens.choices().splitlines()
-    start = lines.index("  Technical")
+    start = lines.index("  Technical: 10")
     assert lines[:4] == [
         "Categories",
-        "  Billing",
+        "  Billing: 6",
         "    payments",
         "      refund",
     ]
@@ -36,3 +36,7 @@ def test_an_agent_reads_every_category_under_its_team() -> None:
         "      crash",
         "        startup",
     ]
+
+
+def test_an_agent_does_not_read_a_retired_category() -> None:
+    assert "receipt" not in screens.choices()

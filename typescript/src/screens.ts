@@ -58,7 +58,11 @@ export function poster(): string {
 export function choices(): string {
   const lines = ['Categories'];
   for (const [team, inside] of Object.entries(categories.TEAMS)) {
-    lines.push(`  ${team}`);
+    const number = inside.reduce(
+      (sum, category) => sum + categories.count(category),
+      0,
+    );
+    lines.push(`  ${team}: ${number}`);
     for (const category of inside) {
       lines.push(...names(category, '    '));
     }
@@ -70,6 +74,9 @@ export function choices(): string {
 function names(category: categories.Category, space: string): string[] {
   if (typeof category === 'string') {
     return [space + category];
+  }
+  if (category.retired) {
+    return [];
   }
   const lines = [space + category.name];
   for (const part of category.inside) {

@@ -11,6 +11,7 @@ def within(
 
 def test_a_category_goes_to_its_team() -> None:
     assert rules.route("payments", "normal") == "Billing"
+    assert rules.route("receipt", "normal") == "Billing"
     assert rules.route("crash", "normal") == "Technical"
     assert rules.route("startup", "normal") == "Technical"
     assert rules.route("photo", "normal") == "Technical"

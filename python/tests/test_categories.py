@@ -1,6 +1,6 @@
-"""The question about a category, asked at every level."""
+"""The questions about a category, asked at every level."""
 
-from deskflow.categories import Group, has
+from deskflow.categories import Group, count, has
 
 PARIS = Group("Paris", ("Montmartre", "Bercy"))
 FRANCE = Group("France", (PARIS, "Lyon"))
@@ -26,3 +26,8 @@ def test_a_group_does_not_have_what_is_outside() -> None:
 def test_an_empty_group_has_its_own_name() -> None:
     assert has(Group("app", ()), "app")
     assert not has(Group("app", ()), "slow")
+
+
+def test_a_group_counts_itself_and_everything_inside() -> None:
+    assert count("slow") == 1
+    assert count(EUROPE) == 7

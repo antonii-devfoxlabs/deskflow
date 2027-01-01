@@ -1,4 +1,4 @@
-"""The categories of every team, and the one question we ask about them."""
+"""The categories of every team, and two questions we ask about them."""
 
 from dataclasses import dataclass
 
@@ -9,6 +9,8 @@ class Group:
 
     name: str
     inside: tuple[Category, ...]
+    # Nobody chooses it any more, but old tickets still have it.
+    retired: bool = False
 
 
 # A category is only a name, or it is a group.
@@ -19,7 +21,7 @@ CRASH = Group("crash", ("startup", UPLOAD))
 
 TEAMS: dict[str, tuple[Category, ...]] = {
     "Billing": (
-        Group("payments", ("refund", "receipt")),
+        Group("payments", ("refund", Group("receipt", (), retired=True))),
         Group("plans", ("upgrade", "cancel")),
     ),
     "Technical": (
@@ -36,3 +38,10 @@ def has(category: Category, name: str) -> bool:
     if category.name == name:
         return True
     return any(has(part, name) for part in category.inside)
+
+
+def count(category: Category) -> int:
+    """How many categories can an agent choose here?"""
+    if isinstance(category, str):
+        return 1
+    return 1 + sum(count(part) for part in category.inside)

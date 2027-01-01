@@ -27,10 +27,10 @@ test('the summary counts by team', () => {
 
 test('an agent reads every category under its team', () => {
   const lines = screens.choices().split('\n');
-  const from = lines.indexOf('  Technical');
+  const from = lines.indexOf('  Technical: 10');
   assert.deepEqual(lines.slice(0, 4), [
     'Categories',
-    '  Billing',
+    '  Billing: 6',
     '    payments',
     '      refund',
   ]);
@@ -39,4 +39,8 @@ test('an agent reads every category under its team', () => {
     '      crash',
     '        startup',
   ]);
+});
+
+test('an agent does not read a retired category', () => {
+  assert.equal(screens.choices().includes('receipt'), false);
 });
