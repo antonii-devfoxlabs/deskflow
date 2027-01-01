@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 
+import { Checklist } from '../src/checklist.js';
 import { Desk, find } from '../src/desk.js';
 import { FakeMail, MemoryCustomers, MemoryTickets } from '../src/memory.js';
 import * as rules from '../src/rules.js';
@@ -144,14 +145,14 @@ const weekend = [
     subject: 'The invoice is wrong',
     category: 'receipt',
     priority: 'normal',
-    steps: [],
+    steps: new Checklist([]),
   },
   {
     email: 'ben@example.com',
     subject: 'I cannot log in',
     category: 'login',
     priority: 'high',
-    steps: [],
+    steps: new Checklist([]),
   },
 ];
 
@@ -169,7 +170,7 @@ test('one wrong call on the list, and nothing is saved', () => {
     subject: 'The app is slow',
     category: 'slow',
     priority: 'normal',
-    steps: [],
+    steps: new Checklist([]),
   };
   assert.throws(() => desk.enter([...weekend, typo]), /bne@example\.com/);
   assert.equal(screens.report(tickets, clock.read()), 'Open tickets');

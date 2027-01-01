@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, beforeEach, test, type TestContext } from 'node:test';
 
+import { Checklist } from '../src/checklist.ts';
 import * as desk from '../src/desk.ts';
 import * as storage from '../src/storage.ts';
 import type { NewTicket } from '../src/ticket.ts';
@@ -24,7 +25,7 @@ function draft(): NewTicket {
     subject: 'Refund, please',
     category: 'refund',
     priority: 'high',
-    steps: [],
+    steps: new Checklist([]),
   };
   return desk.draft(customers, call, 1_000);
 }

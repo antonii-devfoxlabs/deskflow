@@ -1,5 +1,6 @@
 // Templates: calls that are ready, all but the customer's address.
 
+import { Checklist } from './checklist.ts';
 import { DeskError } from './desk.ts';
 import type { Call, Ticket } from './ticket.ts';
 
@@ -13,7 +14,11 @@ export const TEMPLATES = new Map<string, Call>([
       subject: 'I forgot my password',
       category: 'password',
       priority: 'normal',
-      steps: ['Ask for the name', 'Send the link', 'Wait for the answer'],
+      steps: new Checklist([
+        'Ask for the name',
+        'Send the link',
+        'Wait for the answer',
+      ]),
     },
   ],
   [
@@ -23,11 +28,11 @@ export const TEMPLATES = new Map<string, Call>([
       subject: 'The app crashes',
       category: 'crash',
       priority: 'high',
-      steps: [
+      steps: new Checklist([
         'Ask for the error',
         'Tell the developers',
         'Call back in an hour',
-      ],
+      ]),
     },
   ],
   [
@@ -37,7 +42,10 @@ export const TEMPLATES = new Map<string, Call>([
       subject: 'I want my money back',
       category: 'refund',
       priority: 'normal',
-      steps: ['Ask for the order number', 'Send the money back'],
+      steps: new Checklist([
+        'Ask for the order number',
+        'Send the money back',
+      ]),
     },
   ],
 ]);
@@ -53,11 +61,12 @@ export function find(name: string): Call {
 
 // The same call for this customer; the template stays as it is.
 export function clone(template: Call, email: string): Call {
-  return { ...structuredClone(template), email };
+  return { ...template, email, steps: template.steps.clone() };
 }
 
 // A template made from a ticket: what it asks for, nothing else.
 export function like(ticket: Ticket): Call {
   const { subject, category, priority } = ticket;
-  return { email: '', subject, category, priority, steps: [] };
+  const steps = new Checklist([]);
+  return { email: '', subject, category, priority, steps };
 }

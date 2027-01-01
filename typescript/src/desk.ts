@@ -1,5 +1,6 @@
 // The support desk: a ticket, from the first email to the last.
 
+import { Checklist } from './checklist.ts';
 import * as emails from './emails.ts';
 import * as rules from './rules.ts';
 import type {
@@ -84,7 +85,8 @@ export class Desk {
     category: string,
     priority: string,
   ): number {
-    const call = { email, subject, category, priority, steps: [] };
+    const steps = new Checklist([]);
+    const call = { email, subject, category, priority, steps };
     const [number] = this.enter([call]);
     return number!;
   }

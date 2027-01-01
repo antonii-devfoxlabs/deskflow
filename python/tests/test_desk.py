@@ -3,6 +3,7 @@
 import pytest
 
 from deskflow import rules, screens
+from deskflow.checklist import Checklist
 from deskflow.desk import Call, Desk, DeskError, TicketRepository, find
 from deskflow.memory import FakeMail, MemoryCustomers, MemoryTickets
 from fakes import FakeClock
@@ -154,8 +155,16 @@ def test_the_poster_lists_the_limits_with_one_number() -> None:
 
 
 WEEKEND = [
-    Call("ada@example.com", "The invoice is wrong", "receipt", "normal", []),
-    Call("ben@example.com", "I cannot log in", "login", "high", []),
+    Call(
+        "ada@example.com",
+        "The invoice is wrong",
+        "receipt",
+        "normal",
+        Checklist([]),
+    ),
+    Call(
+        "ben@example.com", "I cannot log in", "login", "high", Checklist([])
+    ),
 ]
 
 
@@ -172,7 +181,9 @@ def test_a_list_of_calls_opens_a_ticket_for_each_one(
 def test_one_wrong_call_on_the_list_and_nothing_is_saved(
     desk: Desk, tickets: TicketRepository, mail: FakeMail, clock: FakeClock
 ) -> None:
-    typo = Call("bne@example.com", "The app is slow", "slow", "normal", [])
+    typo = Call(
+        "bne@example.com", "The app is slow", "slow", "normal", Checklist([])
+    )
     with pytest.raises(DeskError, match="bne@example.com"):
         desk.enter([*WEEKEND, typo])
     assert screens.report(tickets, clock.read()) == "Open tickets"

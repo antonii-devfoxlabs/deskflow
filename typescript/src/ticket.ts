@@ -1,12 +1,14 @@
 // The shapes of a ticket and of the customer who sent it.
 
+import type { Checklist } from './checklist.ts';
+
 // What a customer asks for, before it is a ticket.
 export type Call = {
   readonly email: string;
   readonly subject: string;
   readonly category: string;
   readonly priority: string;
-  readonly steps: string[];
+  readonly steps: Checklist;
 };
 
 export type Customer = {

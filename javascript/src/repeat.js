@@ -22,7 +22,7 @@ const numbers = app.desk.enter(calls);
 for (const [index, call] of calls.entries()) {
   const ticket = find(app.tickets, numbers[index]);
   if (ticket.customer.plan === 'business') {
-    call.steps.push('Call back in an hour');
+    call.steps.add('Call back in an hour');
   }
   console.log(screens.page(app.tickets, ticket.id, call.steps));
 }

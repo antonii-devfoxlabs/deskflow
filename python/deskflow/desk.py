@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from typing import Any, Protocol
 
 from deskflow import emails, rules
+from deskflow.checklist import Checklist
 
 AGENTS = {
     "Grace": "grace@example.com",
@@ -75,7 +76,7 @@ class Call:
     subject: str
     category: str
     priority: str
-    steps: list[str]
+    steps: Checklist
 
 
 class Desk:
@@ -97,7 +98,7 @@ class Desk:
         self, email: str, subject: str, category: str, priority: str
     ) -> int:
         """Open a ticket for a customer, and return its number."""
-        call = Call(email, subject, category, priority, steps=[])
+        call = Call(email, subject, category, priority, Checklist([]))
         [number] = self.enter([call])
         return number
 

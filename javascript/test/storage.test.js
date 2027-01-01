@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, beforeEach, test } from 'node:test';
 
+import { Checklist } from '../src/checklist.js';
 import * as desk from '../src/desk.js';
 import * as storage from '../src/storage.js';
 
@@ -23,7 +24,7 @@ function draft() {
     subject: 'Refund, please',
     category: 'refund',
     priority: 'high',
-    steps: [],
+    steps: new Checklist([]),
   };
   return desk.draft(customers, call, 1_000);
 }

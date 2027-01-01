@@ -23,10 +23,10 @@ test('a step for one customer is in no other copy', () => {
   const template = templates.find('password');
   const ada = templates.clone(template, 'ada@example.com');
   const ben = templates.clone(template, 'ben@example.com');
-  ada.steps.push('Call back in an hour');
-  assert.ok(ada.steps.includes('Call back in an hour'));
-  assert.ok(!ben.steps.includes('Call back in an hour'));
-  assert.ok(!template.steps.includes('Call back in an hour'));
+  ada.steps.add('Call back in an hour');
+  assert.ok([...ada.steps].includes('Call back in an hour'));
+  assert.ok(![...ben.steps].includes('Call back in an hour'));
+  assert.ok(![...template.steps].includes('Call back in an hour'));
 });
 
 test('every template goes to a team that knows it', () => {

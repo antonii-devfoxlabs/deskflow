@@ -123,6 +123,7 @@ with the same names in all three languages:
 | `delivery`  | Hands an email to the mail provider, and logs it  |
 | `storage`   | SQLite: its tables, the tickets and the customers |
 | `templates` | Calls that are ready, all but the address         |
+| `checklist` | The steps for the agent, no step twice            |
 | `screens`   | What the support team reads: page, report, poster |
 | `memory`    | The same parts in memory: no file, no email       |
 | `wiring`    | One factory for each place, and how parts join    |
@@ -171,6 +172,11 @@ address of the customer: `password`, `crash` and `refund`. The repeat
 program makes a copy for every address, and the desk opens a ticket for
 each copy, or for none if one address is wrong. A new template is one
 more entry there.
+
+Every template brings the steps that the agent follows, in a checklist.
+A checklist makes its own copy with `clone`, so a step that the program
+adds for one customer is on no other page. A customer on the business
+plan gets one step more.
 
 ### Where the files go
 

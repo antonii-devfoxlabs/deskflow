@@ -1,5 +1,6 @@
 // The support desk: a ticket, from the first email to the last.
 
+import { Checklist } from './checklist.js';
 import * as emails from './emails.js';
 import * as rules from './rules.js';
 
@@ -84,7 +85,8 @@ export class Desk {
 
   // Open a ticket for a customer, and return its number.
   submit(email, subject, category, priority) {
-    const call = { email, subject, category, priority, steps: [] };
+    const steps = new Checklist([]);
+    const call = { email, subject, category, priority, steps };
     const [number] = this.enter([call]);
     return number;
   }

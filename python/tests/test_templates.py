@@ -19,7 +19,7 @@ def test_a_step_for_one_customer_is_in_no_other_copy() -> None:
     template = templates.find("password")
     ada = templates.clone(template, "ada@example.com")
     ben = templates.clone(template, "ben@example.com")
-    ada.steps.append("Call back in an hour")
+    ada.steps.add("Call back in an hour")
     assert "Call back in an hour" in ada.steps
     assert "Call back in an hour" not in ben.steps
     assert "Call back in an hour" not in template.steps

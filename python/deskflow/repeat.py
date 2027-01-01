@@ -27,7 +27,7 @@ def main() -> None:
         for number, call in zip(app.desk.enter(calls), calls, strict=True):
             ticket = desk.find(app.tickets, number)
             if ticket["customer"]["plan"] == "business":
-                call.steps.append("Call back in an hour")
+                call.steps.add("Call back in an hour")
             print(screens.page(app.tickets, number, call.steps))
         print(f"Emails sent: {len(outbox)}")
 

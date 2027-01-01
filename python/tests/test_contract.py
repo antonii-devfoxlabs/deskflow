@@ -8,6 +8,7 @@ from typing import Any
 import pytest
 
 from deskflow import desk, storage
+from deskflow.checklist import Checklist
 from deskflow.memory import MemoryCustomers, MemoryTickets
 
 
@@ -29,7 +30,7 @@ def tickets(
 
 def draft(priority: str = "high") -> dict[str, Any]:
     call = desk.Call(
-        "ada@example.com", "Refund, please", "refund", priority, steps=[]
+        "ada@example.com", "Refund, please", "refund", priority, Checklist([])
     )
     return desk.draft(MemoryCustomers(), call, now=1_000)
 

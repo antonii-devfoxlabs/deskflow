@@ -6,6 +6,7 @@
 import assert from 'node:assert/strict';
 import { after, beforeEach, test } from 'node:test';
 
+import { Checklist } from '../src/checklist.js';
 import * as desk from '../src/desk.js';
 import { MemoryCustomers, MemoryTickets } from '../src/memory.js';
 import * as storage from '../src/storage.js';
@@ -27,7 +28,7 @@ function draft(priority = 'high') {
     subject: 'Refund, please',
     category: 'refund',
     priority,
-    steps: [],
+    steps: new Checklist([]),
   };
   return desk.draft(new MemoryCustomers(), call, 1_000);
 }
