@@ -12,10 +12,10 @@ export type Call = {
 };
 
 export type Customer = {
-  id: number;
-  name: string;
-  email: string;
-  plan: string;
+  readonly id: number;
+  readonly name: string;
+  readonly email: string;
+  readonly plan: string;
 };
 
 // A ticket in brief or in a list: its customer is only a number.

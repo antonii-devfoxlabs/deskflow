@@ -1,0 +1,37 @@
+// A customer who is not loaded before somebody looks.
+
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import { LazyCustomer } from '../src/customer.js';
+
+const ADA = {
+  id: 1,
+  name: 'Ada',
+  email: 'ada@example.com',
+  plan: 'business',
+};
+
+// A customer, and the number of every customer who was loaded.
+function lazy() {
+  const loads = [];
+  const load = (number) => {
+    loads.push(number);
+    return ADA;
+  };
+  return { customer: new LazyCustomer(1, load), loads };
+}
+
+test('the number is known before the customer is loaded', () => {
+  const { customer, loads } = lazy();
+  assert.equal(customer.id, 1);
+  assert.deepEqual(loads, []);
+});
+
+test('the customer is loaded once, at the first look', () => {
+  const { customer, loads } = lazy();
+  assert.equal(customer.name, 'Ada');
+  assert.equal(customer.email, 'ada@example.com');
+  assert.equal(customer.plan, 'business');
+  assert.deepEqual(loads, [1]);
+});

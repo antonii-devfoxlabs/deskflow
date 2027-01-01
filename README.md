@@ -150,6 +150,7 @@ with the same names in all three languages:
 | `morning`    | Every morning: each agent's open tickets          |
 | `delivery`   | Hands an email to the mail provider, and logs it  |
 | `storage`    | SQLite: its tables, the tickets and the customers |
+| `customer`   | A customer who is loaded at the first look        |
 | `templates`  | Calls that are ready, all but the address         |
 | `checklist`  | The steps for the agent, no step twice            |
 | `screens`    | What the support team reads: page, report, lists  |
