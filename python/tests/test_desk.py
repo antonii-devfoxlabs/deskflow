@@ -238,6 +238,8 @@ def test_a_removed_ticket_is_gone_from_the_desk_not_from_the_database(
     desk.remove(duplicate)
     with pytest.raises(DeskError, match="there is no ticket 2"):
         screens.page(database, duplicate)
+    with pytest.raises(DeskError, match="there is no ticket 2"):
+        desk.remove(duplicate)
     assert (
         screens.report(database, clock.read())
         == "Open tickets\n  Billing: 1, late 0, soon 0"

@@ -221,6 +221,9 @@ test('a removed ticket is gone from the desk, not from the database', () => {
   assert.throws(() => screens.page(database, duplicate), {
     message: 'there is no ticket 2',
   });
+  assert.throws(() => desk.remove(duplicate), {
+    message: 'there is no ticket 2',
+  });
   assert.equal(
     screens.report(database, clock.read()),
     'Open tickets\n  Billing: 1, late 0, soon 0',
