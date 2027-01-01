@@ -6,6 +6,11 @@ import * as rules from './rules.js';
 
 /** @import { Message } from './emails.js' */
 
+/**
+ * The whole program shares this list, so nobody may change it. Whoever
+ * needs another list makes a copy.
+ * @type {ReadonlyMap<string, string>}
+ */
 export const AGENTS = new Map([
   ['Grace', 'grace@example.com'],
   ['Omar', 'omar@example.com'],

@@ -56,3 +56,8 @@ test('an agent who is away still gets the morning list', () => {
     ['omar@example.com'],
   );
 });
+
+test('if nobody is at work, the tickets wait', () => {
+  refund();
+  assert.deepEqual(desk.distribute(['Grace', 'Omar', 'Mia']), []);
+});

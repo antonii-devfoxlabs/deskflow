@@ -11,7 +11,9 @@ import type {
   TicketRow,
 } from './ticket.ts';
 
-export const AGENTS = new Map([
+// The whole program shares this list, so nobody may change it. Whoever
+// needs another list makes a copy.
+export const AGENTS: ReadonlyMap<string, string> = new Map([
   ['Grace', 'grace@example.com'],
   ['Omar', 'omar@example.com'],
   ['Mia', 'mia@example.com'],

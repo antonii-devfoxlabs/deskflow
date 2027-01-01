@@ -1,18 +1,23 @@
 """The support desk: a ticket, from the first email to the last."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from itertools import cycle
+from types import MappingProxyType
 from typing import Any, Protocol
 
 from deskflow import emails, rules
 from deskflow.checklist import Checklist
 
-AGENTS = {
-    "Grace": "grace@example.com",
-    "Omar": "omar@example.com",
-    "Mia": "mia@example.com",
-}
+# The whole program shares this list, so nobody may change it. Whoever
+# needs another list makes a copy.
+AGENTS: Mapping[str, str] = MappingProxyType(
+    {
+        "Grace": "grace@example.com",
+        "Omar": "omar@example.com",
+        "Mia": "mia@example.com",
+    }
+)
 
 # Send hands one email over for delivery. If it comes back without an
 # error, the email is on its way. If the email is refused, it raises
