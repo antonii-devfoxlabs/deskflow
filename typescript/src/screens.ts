@@ -13,7 +13,7 @@ export function page(
   number: number,
   steps: Iterable<string> = [],
 ): string {
-  const ticket = desk.find(tickets, number);
+  const ticket = desk.brief(tickets, number);
   const assignee = ticket.assignee;
   const answerIn = (ticket.due - ticket.opened) / 3_600;
   return [

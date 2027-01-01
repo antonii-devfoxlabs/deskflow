@@ -162,7 +162,7 @@ class Desk:
 
     def remove(self, number: int) -> None:
         """Remove a ticket that was opened by mistake; nobody is told."""
-        find(self._tickets, number)
+        brief(self._tickets, number)
         self._tickets.remove(number)
 
 
@@ -192,6 +192,14 @@ def draft(
 def find(tickets: TicketRepository, number: int) -> dict[str, Any]:
     """A ticket, with the customer who sent it."""
     ticket = tickets.get(number)
+    if ticket is None:
+        raise DeskError(f"there is no ticket {number}")
+    return ticket
+
+
+def brief(tickets: TicketRepository, number: int) -> dict[str, Any]:
+    """A ticket with only the number of its customer."""
+    ticket = tickets.brief(number)
     if ticket is None:
         raise DeskError(f"there is no ticket {number}")
     return ticket

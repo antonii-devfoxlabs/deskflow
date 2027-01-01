@@ -168,7 +168,7 @@ export class Desk {
 
   // Remove a ticket that was opened by mistake; nobody is told.
   remove(number) {
-    find(this.#tickets, number);
+    brief(this.#tickets, number);
     this.#tickets.remove(number);
   }
 }
@@ -199,6 +199,15 @@ export function draft(customers, call, now) {
 // A ticket, with the customer who sent it.
 export function find(tickets, number) {
   const ticket = tickets.get(number);
+  if (ticket === undefined) {
+    throw new DeskError(`there is no ticket ${number}`);
+  }
+  return ticket;
+}
+
+// A ticket with only the number of its customer.
+export function brief(tickets, number) {
+  const ticket = tickets.brief(number);
   if (ticket === undefined) {
     throw new DeskError(`there is no ticket ${number}`);
   }

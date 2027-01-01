@@ -8,7 +8,7 @@ from typing import Any
 
 import pytest
 
-from deskflow import desk, storage
+from deskflow import desk, screens, storage
 from deskflow.checklist import Checklist
 
 
@@ -51,6 +51,19 @@ def test_the_database_keeps_a_removed_ticket(
     assert tickets.get(number) is None
     assert tickets.active() == []
     assert len(database.execute("SELECT id FROM tickets").fetchall()) == 1
+
+
+def test_a_page_asks_no_question_about_the_customer(
+    tickets: desk.TicketRepository,
+    draft: dict[str, Any],
+    database: sqlite3.Connection,
+) -> None:
+    [number] = tickets.add([draft])
+    questions: list[str] = []
+    database.set_trace_callback(questions.append)
+    screens.page(tickets, number)
+    assert len(questions) == 1
+    assert "FROM tickets" in questions[0]
 
 
 def test_a_ticket_is_still_there_when_the_file_is_opened_again(

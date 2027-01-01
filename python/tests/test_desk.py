@@ -54,6 +54,8 @@ def test_an_unknown_address_cannot_open_a_ticket(
 def test_a_missing_ticket_is_refused(tickets: TicketRepository) -> None:
     with pytest.raises(DeskError, match="no ticket 7"):
         find(tickets, 7)
+    with pytest.raises(DeskError, match="no ticket 7"):
+        screens.page(tickets, 7)
 
 
 def test_an_assigned_ticket_is_in_progress(

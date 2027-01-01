@@ -11,7 +11,7 @@ def page(
     tickets: desk.TicketRepository, number: int, steps: Iterable[str] = ()
 ) -> str:
     """What an agent sees when they open a ticket, and what to do."""
-    ticket = desk.find(tickets, number)
+    ticket = desk.brief(tickets, number)
     assignee = ticket["assignee"]
     answer_in = (ticket["due"] - ticket["opened"]) // 3_600
     lines = [

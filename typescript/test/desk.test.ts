@@ -46,6 +46,7 @@ test('an unknown address cannot open a ticket', () => {
 
 test('a missing ticket is refused', () => {
   assert.throws(() => find(tickets, 7), /no ticket 7/);
+  assert.throws(() => screens.page(tickets, 7), /no ticket 7/);
 });
 
 test('an assigned ticket is in progress', () => {

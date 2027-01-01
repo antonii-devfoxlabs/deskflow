@@ -6,7 +6,7 @@ import * as rules from './rules.js';
 
 // What an agent sees when they open a ticket, and what to do.
 export function page(tickets, number, steps = []) {
-  const ticket = desk.find(tickets, number);
+  const ticket = desk.brief(tickets, number);
   const assignee = ticket.assignee;
   const answerIn = (ticket.due - ticket.opened) / 3_600;
   return [
