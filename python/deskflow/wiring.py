@@ -21,28 +21,45 @@ class App:
     desk: Desk
 
 
+@dataclass(frozen=True)
+class Family:
+    """Parts that belong together: all real, or all for practice."""
+
+    database: str
+    deliver: Send
+    log: str
+
+
 def build(settings: Mapping[str, str], deliver: Send | None = None) -> App:
     """Make every part, after the parts that it needs.
 
     A test passes its own deliver, so that no real email leaves.
     """
-    database = storage.connect(settings.get("DESKFLOW_DB", "deskflow.db"))
+    family = choose(settings)
+    database = storage.connect(family.database)
     tickets = storage.SqliteTickets(database)
     customers = storage.SqliteCustomers(database)
-    if deliver is None:
-        deliver = mail(settings)
-    send = delivery.logged(
-        deliver, settings.get("DESKFLOW_LOG", "emails.log")
-    )
+    send = delivery.logged(deliver or family.deliver, family.log)
     desk = Desk(tickets, customers, send, clock)
     return App(database, tickets, send, clock, desk)
 
 
-def mail(settings: Mapping[str, str]) -> Send:
-    """The real mail, or one that only pretends to send."""
-    if settings.get("DESKFLOW_MAIL") == "pretend":
-        return delivery.pretend
-    return delivery.through(Mailer("deskflow"))
+def choose(settings: Mapping[str, str]) -> Family:
+    """Choose every part that touches the world, in one decision."""
+    mode = settings.get("DESKFLOW_MODE", "real")
+    if mode == "real":
+        return Family(
+            database=settings.get("DESKFLOW_DB", "deskflow.db"),
+            deliver=delivery.through(Mailer("deskflow")),
+            log=settings.get("DESKFLOW_LOG", "emails.log"),
+        )
+    if mode == "practice":
+        return Family(
+            database="practice.db",
+            deliver=delivery.pretend,
+            log="practice.log",
+        )
+    raise ValueError(f"DESKFLOW_MODE is real or practice, not {mode}")
 
 
 def clock() -> int:

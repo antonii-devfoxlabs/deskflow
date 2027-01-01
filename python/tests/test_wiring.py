@@ -3,6 +3,8 @@
 from contextlib import closing
 from pathlib import Path
 
+import pytest
+
 from deskflow import morning, storage, wiring
 from deskflow.vendor.mailer import outbox
 from fakes import FakeMail
@@ -29,15 +31,21 @@ def test_the_desk_and_the_morning_use_the_same_parts(tmp_path: Path) -> None:
     assert len(mail.sent) == 3
 
 
-def test_the_mail_can_pretend(tmp_path: Path) -> None:
+def test_a_practice_touches_nothing_of_the_real_desk(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(tmp_path)
     outbox.clear()
-    settings = {
-        "DESKFLOW_DB": ":memory:",
-        "DESKFLOW_LOG": str(tmp_path / "emails.log"),
-        "DESKFLOW_MAIL": "pretend",
-    }
+    settings = {"DESKFLOW_MODE": "practice", "DESKFLOW_DB": "deskflow.db"}
     app = wiring.build(settings)
     with closing(app.database) as database:
         storage.reset(database)
         app.desk.submit("ada@example.com", "Refund, please", "refund", "high")
     assert outbox == []
+    files = sorted(file.name for file in tmp_path.iterdir())
+    assert files == ["practice.db", "practice.log"]
+
+
+def test_a_mode_that_nobody_knows_is_refused() -> None:
+    with pytest.raises(ValueError, match="not practise"):
+        wiring.build({"DESKFLOW_MODE": "practise"})

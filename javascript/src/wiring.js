@@ -7,24 +7,34 @@ import { Mailer } from './vendor/mailer.js';
 
 // Make every part, after the parts that it needs. A test passes its own
 // deliver, so that no real email leaves.
-export function build(settings, deliver = mail(settings)) {
-  const database = storage.connect(settings.DESKFLOW_DB ?? 'deskflow.db');
+export function build(settings, deliver) {
+  const family = choose(settings);
+  const database = storage.connect(family.database);
   const tickets = new storage.SqliteTickets(database);
   const customers = new storage.SqliteCustomers(database);
-  const send = delivery.logged(
-    deliver,
-    settings.DESKFLOW_LOG ?? 'emails.log',
-  );
+  const send = delivery.logged(deliver ?? family.deliver, family.log);
   const desk = new Desk(tickets, customers, send, clock);
   return { database, tickets, send, clock, desk };
 }
 
-// The real mail, or one that only pretends to send.
-function mail(settings) {
-  if (settings.DESKFLOW_MAIL === 'pretend') {
-    return delivery.pretend;
+// Choose every part that touches the world, in one decision.
+function choose(settings) {
+  const mode = settings.DESKFLOW_MODE ?? 'real';
+  if (mode === 'real') {
+    return {
+      database: settings.DESKFLOW_DB ?? 'deskflow.db',
+      deliver: delivery.through(new Mailer('deskflow')),
+      log: settings.DESKFLOW_LOG ?? 'emails.log',
+    };
   }
-  return delivery.through(new Mailer('deskflow'));
+  if (mode === 'practice') {
+    return {
+      database: 'practice.db',
+      deliver: delivery.pretend,
+      log: 'practice.log',
+    };
+  }
+  throw new Error(`DESKFLOW_MODE is real or practice, not ${mode}`);
 }
 
 // The real time, in seconds since 1970.

@@ -1,7 +1,7 @@
 // The wiring, tested with settings of the test's own.
 
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -39,17 +39,31 @@ test('the desk and the morning use the same parts', (t) => {
   assert.equal(mail.sent.length, 3);
 });
 
-test('the mail can pretend', (t) => {
+test('a practice touches nothing of the real desk', (t) => {
   const folder = mkdtempSync(join(tmpdir(), 'deskflow-'));
-  t.after(() => rmSync(folder, { recursive: true }));
-  outbox.length = 0;
-  const app = wiring.build({
-    DESKFLOW_DB: ':memory:',
-    DESKFLOW_LOG: join(folder, 'emails.log'),
-    DESKFLOW_MAIL: 'pretend',
+  const before = process.cwd();
+  process.chdir(folder);
+  t.after(() => {
+    process.chdir(before);
+    rmSync(folder, { recursive: true });
   });
+  outbox.length = 0;
+  const settings = {
+    DESKFLOW_MODE: 'practice',
+    DESKFLOW_DB: 'deskflow.db',
+  };
+  const app = wiring.build(settings);
   using database = app.database;
   storage.reset(database);
   app.desk.submit('ada@example.com', 'Refund, please', 'refund', 'high');
   assert.deepEqual(outbox, []);
+  const files = readdirSync(folder).sort();
+  assert.deepEqual(files, ['practice.db', 'practice.log']);
+});
+
+test('a mode that nobody knows is refused', () => {
+  assert.throws(
+    () => wiring.build({ DESKFLOW_MODE: 'practise' }),
+    /not practise/,
+  );
 });

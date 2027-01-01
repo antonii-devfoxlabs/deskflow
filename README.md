@@ -163,8 +163,11 @@ when a program opens it. Its tickets stay.
 | `DESKFLOW_DB`  | The tickets                 |
 | `DESKFLOW_LOG` | The log of the emails       |
 
-Set `DESKFLOW_MAIL` to `pretend`, and no email leaves: the mail only
-pretends to send.
+To practise, set `DESKFLOW_MODE` to `practice`. Then no email leaves,
+the tickets are in `practice.db` and the log is `practice.log`. The
+two settings above are not read, so nothing of the real desk changes.
+`real` is the other mode, and the one you get without the setting. Any
+other word is an error.
 
 `wiring` is the only file that reads these three settings. The tests
 bring parts of their own, from the file `fakes` beside them: emails that
