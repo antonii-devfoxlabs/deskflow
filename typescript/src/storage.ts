@@ -84,9 +84,13 @@ export class SqliteTickets implements TicketRepository {
   }
 
   #customer(number: number): Customer {
-    return this.#database
+    const row = this.#database
       .prepare('SELECT * FROM customers WHERE id = ?')
-      .get(number) as Customer;
+      .get(number) as Customer | undefined;
+    if (row === undefined) {
+      throw new Error(`there is no customer ${number}`);
+    }
+    return row;
   }
 
   active(): TicketRow[] {

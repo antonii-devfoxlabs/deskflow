@@ -80,9 +80,13 @@ export class SqliteTickets {
   }
 
   #customer(number) {
-    return this.#database
+    const row = this.#database
       .prepare('SELECT * FROM customers WHERE id = ?')
       .get(number);
+    if (row === undefined) {
+      throw new Error(`there is no customer ${number}`);
+    }
+    return row;
   }
 
   active() {

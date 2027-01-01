@@ -7,6 +7,7 @@ import {
   GuardedCustomer,
   LazyCustomer,
   NotAllowed,
+  NotLoaded,
 } from '../src/customer.ts';
 import type { Customer } from '../src/ticket.ts';
 
@@ -39,6 +40,22 @@ test('the customer is loaded once, at the first look', () => {
   assert.equal(customer.email, 'ada@example.com');
   assert.equal(customer.plan, 'business');
   assert.deepEqual(loads, [1]);
+});
+
+test('after a failed load, the next look asks again', () => {
+  let busy = true;
+  const customer = new LazyCustomer(1, () => {
+    if (busy) {
+      throw new Error('the disk is busy');
+    }
+    return ADA;
+  });
+  assert.throws(() => customer.name, {
+    name: 'NotLoaded',
+    message: 'customer 1 could not be loaded',
+  });
+  busy = false;
+  assert.equal(customer.name, 'Ada');
 });
 
 test('an allowed look goes through the guard', () => {

@@ -10,7 +10,7 @@ from contextlib import closing
 from typing import Any
 
 from deskflow import desk, screens, wiring
-from deskflow.customer import NotAllowed
+from deskflow.customer import NotAllowed, NotLoaded
 
 
 def main() -> None:
@@ -34,7 +34,7 @@ def more(ticket: dict[str, Any], word: str) -> str:
         if word == "customer":
             return screens.contact(ticket)
         return screens.greeting(ticket)
-    except NotAllowed as problem:
+    except (NotAllowed, NotLoaded) as problem:
         return f"  {word}  {problem}"
 
 

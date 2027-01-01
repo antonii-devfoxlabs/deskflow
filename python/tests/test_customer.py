@@ -4,7 +4,12 @@ from typing import Any
 
 import pytest
 
-from deskflow.customer import GuardedCustomer, LazyCustomer, NotAllowed
+from deskflow.customer import (
+    GuardedCustomer,
+    LazyCustomer,
+    NotAllowed,
+    NotLoaded,
+)
 
 ADA = {
     "id": 1,
@@ -43,6 +48,21 @@ def test_the_customer_is_loaded_once_at_the_first_look(
     assert customer["email"] == "ada@example.com"
     assert customer == ADA
     assert loads == [1]
+
+
+def test_after_a_failed_load_the_next_look_asks_again() -> None:
+    busy = True
+
+    def load(number: int) -> dict[str, Any]:
+        if busy:
+            raise OSError("the disk is busy")
+        return ADA
+
+    customer = LazyCustomer(1, load)
+    with pytest.raises(NotLoaded, match="customer 1 could not be loaded"):
+        customer["name"]
+    busy = False
+    assert customer["name"] == "Ada"
 
 
 def test_an_allowed_look_goes_through_the_guard(

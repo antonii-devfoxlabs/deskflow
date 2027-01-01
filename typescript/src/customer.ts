@@ -7,6 +7,11 @@ export class NotAllowed extends Error {
   override name = 'NotAllowed';
 }
 
+// The customer did not come. The next look asks again.
+export class NotLoaded extends Error {
+  override name = 'NotLoaded';
+}
+
 // Stands where a customer stands, and can be read like one. It knows the
 // number. For anything else, it loads the customer.
 export class LazyCustomer implements Customer {
@@ -32,8 +37,13 @@ export class LazyCustomer implements Customer {
   }
 
   #customer(): Customer {
-    this.#loaded ??= this.#load(this.id);
-    return this.#loaded;
+    try {
+      this.#loaded ??= this.#load(this.id);
+      return this.#loaded;
+    } catch (error) {
+      const problem = `customer ${this.id} could not be loaded`;
+      throw new NotLoaded(problem, { cause: error });
+    }
   }
 }
 

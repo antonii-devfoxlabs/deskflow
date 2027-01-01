@@ -2,7 +2,7 @@
 // `node src/look.ts 2`, `node src/look.ts 2 customer Omar` or
 // `node src/look.ts 2 greeting Omar`.
 
-import { NotAllowed } from './customer.ts';
+import { NotAllowed, NotLoaded } from './customer.ts';
 import { findFor } from './desk.ts';
 import * as screens from './screens.ts';
 import type { Ticket } from './ticket.ts';
@@ -29,7 +29,7 @@ function more(ticket: Ticket, word: string): string {
       ? screens.contact(ticket)
       : screens.greeting(ticket);
   } catch (error) {
-    if (error instanceof NotAllowed) {
+    if (error instanceof NotAllowed || error instanceof NotLoaded) {
       return `  ${word}  ${error.message}`;
     }
     throw error;

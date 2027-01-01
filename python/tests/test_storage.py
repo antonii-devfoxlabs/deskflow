@@ -10,7 +10,7 @@ import pytest
 
 from deskflow import desk, screens, storage
 from deskflow.checklist import Checklist
-from deskflow.customer import NotAllowed
+from deskflow.customer import NotAllowed, NotLoaded
 from deskflow.memory import FakeMail
 from fakes import FakeClock
 
@@ -102,6 +102,19 @@ def test_a_refused_look_asks_no_question_about_the_customer(
         screens.contact(ticket)
     assert len(questions) == 1
     assert "FROM tickets" in questions[0]
+
+
+def test_a_page_is_still_there_when_its_customer_is_gone(
+    tickets: desk.TicketRepository,
+    draft: dict[str, Any],
+    database: sqlite3.Connection,
+) -> None:
+    [number] = tickets.add([draft])
+    database.execute("DELETE FROM customers")
+    ticket = desk.find(tickets, number)
+    assert screens.page(ticket).startswith("Ticket 1: Refund, please\n")
+    with pytest.raises(NotLoaded):
+        screens.contact(ticket)
 
 
 def test_a_ticket_is_still_there_when_the_file_is_opened_again(

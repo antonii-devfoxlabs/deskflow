@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { after, beforeEach, test, type TestContext } from 'node:test';
 
 import { Checklist } from '../src/checklist.ts';
-import { NotAllowed } from '../src/customer.ts';
+import { NotAllowed, NotLoaded } from '../src/customer.ts';
 import * as desk from '../src/desk.ts';
 import { FakeMail } from '../src/memory.ts';
 import * as screens from '../src/screens.ts';
@@ -39,6 +39,13 @@ function newFile(t: TestContext): string {
   const folder = mkdtempSync(join(tmpdir(), 'deskflow-'));
   t.after(() => rmSync(folder, { recursive: true }));
   return join(folder, 'deskflow.db');
+}
+
+// Node.js refuses to delete a customer who still has a ticket. Another
+// program may allow it, so this check is off until the test is over.
+function removeCustomers(t: TestContext): void {
+  database.exec('PRAGMA foreign_keys = OFF; DELETE FROM customers');
+  t.after(() => database.exec('PRAGMA foreign_keys = ON'));
 }
 
 test('one broken draft, and no ticket is added', () => {
@@ -93,6 +100,14 @@ test('a refused look asks no question about the customer', (t) => {
   const questions = mock.calls.map((call) => call.arguments[0]);
   assert.equal(questions.length, 1);
   assert.match(questions[0]!, /FROM tickets/);
+});
+
+test('a page is still there when its customer is gone', (t) => {
+  const [number] = tickets.add([draft()]);
+  removeCustomers(t);
+  const ticket = desk.find(tickets, number!);
+  assert.match(screens.page(ticket), /^Ticket 1: Refund, please\n/);
+  assert.throws(() => screens.contact(ticket), NotLoaded);
 });
 
 test('a ticket is still there when the file is opened again', (t) => {

@@ -83,6 +83,8 @@ class SqliteTickets:
         row = self._database.execute(
             "SELECT * FROM customers WHERE id = ?", (number,)
         ).fetchone()
+        if row is None:
+            raise LookupError(f"there is no customer {number}")
         return dict(row)
 
     def active(self) -> list[dict[str, Any]]:

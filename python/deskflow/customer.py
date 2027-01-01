@@ -8,6 +8,10 @@ class NotAllowed(Exception):
     """Whoever looks may not see this customer."""
 
 
+class NotLoaded(Exception):
+    """The customer did not come. The next look asks again."""
+
+
 class LazyCustomer(Mapping[str, Any]):
     """Stands where a customer stands, and can be read like one.
 
@@ -34,7 +38,11 @@ class LazyCustomer(Mapping[str, Any]):
 
     def _customer(self) -> dict[str, Any]:
         if self._loaded is None:
-            self._loaded = self._load(self._number)
+            try:
+                self._loaded = self._load(self._number)
+            except Exception as error:
+                problem = f"customer {self._number} could not be loaded"
+                raise NotLoaded(problem) from error
         return self._loaded
 
 

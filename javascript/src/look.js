@@ -2,7 +2,7 @@
 // `node src/look.js 2`, `node src/look.js 2 customer Omar` or
 // `node src/look.js 2 greeting Omar`.
 
-import { NotAllowed } from './customer.js';
+import { NotAllowed, NotLoaded } from './customer.js';
 import { findFor } from './desk.js';
 import * as screens from './screens.js';
 import * as wiring from './wiring.js';
@@ -28,7 +28,7 @@ function more(ticket, word) {
       ? screens.contact(ticket)
       : screens.greeting(ticket);
   } catch (error) {
-    if (error instanceof NotAllowed) {
+    if (error instanceof NotAllowed || error instanceof NotLoaded) {
       return `  ${word}  ${error.message}`;
     }
     throw error;
