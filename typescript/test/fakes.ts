@@ -1,7 +1,19 @@
 // The parts that a test hands in, in place of the real ones.
 
-import { type Clock, NotSent, type Send } from '../src/desk.ts';
+import {
+  type Clock,
+  type CustomerRepository,
+  NotSent,
+  type Send,
+  type TicketRepository,
+} from '../src/desk.ts';
 import type { Message } from '../src/emails.ts';
+import type {
+  Customer,
+  NewTicket,
+  Ticket,
+  TicketRow,
+} from '../src/ticket.ts';
 
 // Keeps every email it gets. Nothing leaves the test.
 export class FakeMail {
@@ -35,5 +47,66 @@ export class FakeClock {
   // Move the time on.
   forward(hours: number): void {
     this.now += hours * 3_600;
+  }
+}
+
+// Keeps the tickets in a Map, only while the test runs.
+export class MemoryTickets implements TicketRepository {
+  readonly #kept = new Map<number, Ticket>();
+  readonly #removed = new Set<number>();
+
+  get(number: number): Ticket | undefined {
+    if (this.#removed.has(number)) {
+      return undefined;
+    }
+    return structuredClone(this.#kept.get(number));
+  }
+
+  active(): TicketRow[] {
+    return [...this.#kept.values()]
+      .filter((ticket) => !ticket.closed && !this.#removed.has(ticket.id))
+      .map((ticket) => ({ ...ticket, customer: ticket.customer.id }))
+      .sort((one, other) => one.due - other.due);
+  }
+
+  add(drafts: NewTicket[]): number[] {
+    return drafts.map((draft) => this.#insert(draft));
+  }
+
+  #insert(draft: NewTicket): number {
+    const id = this.#kept.size + 1;
+    this.save({ ...draft, id });
+    return id;
+  }
+
+  save(ticket: Ticket): void {
+    this.#kept.set(ticket.id, structuredClone(ticket));
+  }
+
+  remove(number: number): void {
+    this.#removed.add(number);
+  }
+}
+
+// The same two customers that storage.reset writes.
+export class MemoryCustomers implements CustomerRepository {
+  readonly #kept = new Map<string, Customer>([
+    [
+      'ada@example.com',
+      {
+        id: 1,
+        name: 'Ada',
+        email: 'ada@example.com',
+        plan: 'business',
+      },
+    ],
+    [
+      'ben@example.com',
+      { id: 2, name: 'Ben', email: 'ben@example.com', plan: 'basic' },
+    ],
+  ]);
+
+  get(email: string): Customer | undefined {
+    return structuredClone(this.#kept.get(email));
   }
 }

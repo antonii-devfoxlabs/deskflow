@@ -1,4 +1,4 @@
-// The tickets in SQLite: what the collection promises.
+// What only the SQLite storage can show.
 
 import assert from 'node:assert/strict';
 import { after, beforeEach, test } from 'node:test';
@@ -24,20 +24,6 @@ function draft(): NewTicket {
   };
   return desk.draft(customers, call, 1_000);
 }
-
-test('a saved ticket comes back as it was', () => {
-  const [id] = tickets.add([draft()]);
-  const changed = {
-    ...draft(),
-    id: id!,
-    subject: 'Refund for order 1042',
-    assignee: 'Grace',
-    started: 1,
-    due: 2_000,
-  };
-  tickets.save(changed);
-  assert.deepEqual(tickets.get(changed.id), changed);
-});
 
 test('one broken draft, and no ticket is added', () => {
   const broken = { ...draft(), subject: null as unknown as string };

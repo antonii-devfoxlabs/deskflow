@@ -1,0 +1,107 @@
+// What the desk relies on, asked of every storage.
+//
+// A row from SQLite has no prototype, and deepEqual minds that. So the
+// tests compare a structuredClone of it, which is a plain object.
+
+import assert from 'node:assert/strict';
+import { after, beforeEach, test } from 'node:test';
+
+import * as desk from '../src/desk.ts';
+import * as storage from '../src/storage.ts';
+import type { NewTicket } from '../src/ticket.ts';
+import { MemoryCustomers, MemoryTickets } from './fakes.ts';
+
+const database = storage.connect(':memory:');
+
+beforeEach(() => storage.reset(database));
+
+after(() => database.close());
+
+const storages: { name: string; open: () => desk.TicketRepository }[] = [
+  { name: 'memory', open: () => new MemoryTickets() },
+  { name: 'SQLite', open: () => new storage.SqliteTickets(database) },
+];
+
+function draft(priority = 'high'): NewTicket {
+  const call = {
+    email: 'ada@example.com',
+    subject: 'Refund, please',
+    category: 'refund',
+    priority,
+  };
+  return desk.draft(new MemoryCustomers(), call, 1_000);
+}
+
+for (const { name, open } of storages) {
+  test(`${name}: a ticket comes back as it was kept`, () => {
+    const tickets = open();
+    const [number] = tickets.add([draft()]);
+    const added = { ...draft(), id: number! };
+    assert.deepEqual(structuredClone(tickets.get(added.id)), added);
+    const changed = {
+      ...added,
+      subject: 'Refund for order 1042',
+      assignee: 'Grace',
+      started: 1,
+      due: 2_000,
+    };
+    tickets.save(changed);
+    assert.deepEqual(structuredClone(tickets.get(added.id)), changed);
+  });
+
+  test(`${name}: only save keeps a change`, () => {
+    const tickets = open();
+    const [number] = tickets.add([draft()]);
+    const ticket = desk.find(tickets, number!);
+    ticket.assignee = 'Grace';
+    assert.equal(desk.find(tickets, number!).assignee, null);
+    tickets.save(ticket);
+    ticket.assignee = 'Omar';
+    assert.equal(desk.find(tickets, number!).assignee, 'Grace');
+  });
+
+  test(`${name}: the active tickets come most urgent first`, () => {
+    const tickets = open();
+    const [slow, closed, fast] = tickets.add([
+      draft('normal'),
+      draft('vip'),
+      draft('vip'),
+    ]);
+    tickets.save({ ...desk.find(tickets, closed!), closed: 1 });
+    assert.deepEqual(
+      tickets.active().map((ticket) => [ticket.id, ticket.customer]),
+      [
+        [fast, 1],
+        [slow, 1],
+      ],
+    );
+  });
+
+  test(`${name}: a removed ticket is hidden, its number stays taken`, () => {
+    const tickets = open();
+    const [mistake, other] = tickets.add([draft(), draft()]);
+    tickets.remove(mistake!);
+    assert.equal(tickets.get(mistake!), undefined);
+    assert.deepEqual(
+      tickets.active().map((ticket) => ticket.id),
+      [other],
+    );
+    const [next] = tickets.add([draft()]);
+    assert.ok(![mistake, other].includes(next));
+  });
+}
+
+test('every storage knows the same customers', () => {
+  for (const customers of [
+    new MemoryCustomers(),
+    new storage.SqliteCustomers(database),
+  ]) {
+    assert.deepEqual(structuredClone(customers.get('ada@example.com')), {
+      id: 1,
+      name: 'Ada',
+      email: 'ada@example.com',
+      plan: 'business',
+    });
+    assert.equal(customers.get('nobody@example.com'), undefined);
+  }
+});

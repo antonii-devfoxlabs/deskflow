@@ -31,7 +31,8 @@ export const AGENTS = new Map([
  * that uses it does not know where the tickets are kept.
  * @typedef {object} TicketRepository
  * @property {(number: number) => object | undefined} get
- *   One ticket with the customer who sent it, or undefined.
+ *   One ticket with the customer who sent it, or undefined. It is a
+ *   copy: a change counts only after save.
  * @property {() => object[]} active
  *   The tickets the desk still works on, the most urgent first. In this
  *   list, a ticket has only the number of its customer.
@@ -40,7 +41,8 @@ export const AGENTS = new Map([
  * @property {(ticket: object) => void} save
  *   Keep a ticket that came from get, as it is now.
  * @property {(number: number) => void} remove
- *   Hide a ticket from get and active; it is not deleted.
+ *   Hide a ticket from get and active; it is not deleted. Its number
+ *   stays taken.
  */
 
 /**

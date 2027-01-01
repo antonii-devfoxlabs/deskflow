@@ -36,3 +36,64 @@ export class FakeClock {
     this.now += hours * 3_600;
   }
 }
+
+// Keeps the tickets in a Map, only while the test runs.
+export class MemoryTickets {
+  #kept = new Map();
+  #removed = new Set();
+
+  get(number) {
+    if (this.#removed.has(number)) {
+      return undefined;
+    }
+    return structuredClone(this.#kept.get(number));
+  }
+
+  active() {
+    return [...this.#kept.values()]
+      .filter((ticket) => !ticket.closed && !this.#removed.has(ticket.id))
+      .map((ticket) => ({ ...ticket, customer: ticket.customer.id }))
+      .sort((one, other) => one.due - other.due);
+  }
+
+  add(drafts) {
+    return drafts.map((draft) => this.#insert(draft));
+  }
+
+  #insert(draft) {
+    const id = this.#kept.size + 1;
+    this.save({ ...draft, id });
+    return id;
+  }
+
+  save(ticket) {
+    this.#kept.set(ticket.id, structuredClone(ticket));
+  }
+
+  remove(number) {
+    this.#removed.add(number);
+  }
+}
+
+// The same two customers that storage.reset writes.
+export class MemoryCustomers {
+  #kept = new Map([
+    [
+      'ada@example.com',
+      {
+        id: 1,
+        name: 'Ada',
+        email: 'ada@example.com',
+        plan: 'business',
+      },
+    ],
+    [
+      'ben@example.com',
+      { id: 2, name: 'Ben', email: 'ben@example.com', plan: 'basic' },
+    ],
+  ]);
+
+  get(email) {
+    return structuredClone(this.#kept.get(email));
+  }
+}

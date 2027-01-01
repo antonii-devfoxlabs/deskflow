@@ -28,7 +28,10 @@ class TicketRepository(Protocol):
     """
 
     def get(self, number: int) -> dict[str, Any] | None:
-        """One ticket with the customer who sent it, or None."""
+        """One ticket with the customer who sent it, or None.
+
+        It is a copy: a change counts only after save.
+        """
 
     def active(self) -> list[dict[str, Any]]:
         """The tickets the desk still works on, the most urgent first.
@@ -43,7 +46,10 @@ class TicketRepository(Protocol):
         """Keep a ticket that came from get, as it is now."""
 
     def remove(self, number: int) -> None:
-        """Hide a ticket from get and active; it is not deleted."""
+        """Hide a ticket from get and active; it is not deleted.
+
+        Its number stays taken.
+        """
 
 
 class CustomerRepository(Protocol):

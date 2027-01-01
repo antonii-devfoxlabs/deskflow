@@ -1,4 +1,4 @@
-"""The tickets in SQLite: what the collection promises."""
+"""What only the SQLite storage can show."""
 
 import sqlite3
 from collections.abc import Iterator
@@ -26,22 +26,6 @@ def tickets(database: sqlite3.Connection) -> desk.TicketRepository:
 def draft(database: sqlite3.Connection) -> dict[str, Any]:
     call = desk.Call("ada@example.com", "Refund, please", "refund", "high")
     return desk.draft(storage.SqliteCustomers(database), call, now=1_000)
-
-
-def test_a_saved_ticket_comes_back_as_it_was(
-    tickets: desk.TicketRepository, draft: dict[str, Any]
-) -> None:
-    [number] = tickets.add([draft])
-    changed = {
-        **draft,
-        "id": number,
-        "subject": "Refund for order 1042",
-        "assignee": "Grace",
-        "started": 1,
-        "due": 2_000,
-    }
-    tickets.save(changed)
-    assert tickets.get(number) == changed
 
 
 def test_one_broken_draft_and_no_ticket_is_added(
