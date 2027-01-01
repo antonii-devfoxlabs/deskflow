@@ -67,7 +67,7 @@ for (const [priority, expected] of [
   ['high', 0],
   ['urgent', 1],
 ] as const) {
-  test(`${priority}: an email asks about the customer ${expected} times`, (t) => {
+  test(`${priority}: asks for the customer ${expected} times`, (t) => {
     const [number] = tickets.add([{ ...draft(), priority }]);
     const send = new FakeMail().send;
     const team = new desk.Desk(
