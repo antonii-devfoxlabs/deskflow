@@ -154,10 +154,15 @@ on every run. The log only grows; delete it when you like.
 | `DESKFLOW_DB`  | The tickets                 |
 | `DESKFLOW_LOG` | The log of the emails       |
 
-`wiring` is the only file that reads these two settings. The tests use
-`:memory:`, a database without a file. They also bring their own emails
-and their own clock, from the file `fakes` beside them, so a test sends
-nothing and can move the time on.
+`wiring` is the only file that reads these two settings. The tests
+bring parts of their own, from the file `fakes` beside them: emails that
+are only kept in a list, a clock they can move on, and a storage in
+memory. So the tests of the desk need no database.
+
+The storage in memory has to answer as SQLite does. The `contract` tests
+ask both the same questions. Only they, the tests of `storage` and the
+test of `wiring` open a database, and it is `:memory:`, one without a
+file.
 
 ## The course's tags
 
