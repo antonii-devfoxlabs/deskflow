@@ -38,6 +38,30 @@ test('the real send and the fake refuse in the same way', () => {
   }
 });
 
+test('a guarded send refuses a stopped address', () => {
+  const mail = new FakeMail();
+  const send = delivery.guarded(mail.send, ['omar@example.com']);
+  const yours = {
+    to: 'omar@example.com',
+    subject: 'Ticket 2 is yours',
+    body: 'Hello Omar',
+  };
+  assert.throws(() => send(yours), NotSent);
+  assert.deepEqual(mail.sent, []);
+});
+
+test('a guarded send hands on every other email', () => {
+  const mail = new FakeMail();
+  const send = delivery.guarded(mail.send, ['omar@example.com']);
+  const yours = {
+    to: 'grace@example.com',
+    subject: 'Ticket 1 is yours',
+    body: 'Hello Grace',
+  };
+  send(yours);
+  assert.deepEqual(mail.sent, [yours]);
+});
+
 test('a logged send sends, and writes a line', (t) => {
   const folder = mkdtempSync(join(tmpdir(), 'deskflow-'));
   t.after(() => rmSync(folder, { recursive: true }));

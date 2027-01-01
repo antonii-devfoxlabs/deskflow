@@ -37,6 +37,21 @@ export function through(mailer) {
 export function pretend() {}
 
 /**
+ * Stand in front of a send, and refuse every stopped address.
+ * @param {Send} send
+ * @param {string[]} stopped
+ * @returns {Send}
+ */
+export function guarded(send, stopped) {
+  return (message) => {
+    if (stopped.includes(message.to)) {
+      throw new NotSent(`emails to ${message.to} are stopped`);
+    }
+    send(message);
+  };
+}
+
+/**
  * Wrap a send, so that every email also gets a line in this file. No
  * email goes to a stopped address.
  * @param {Send} send

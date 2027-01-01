@@ -30,6 +30,17 @@ def pretend(message: Message) -> None:
     """Take an email as a send does, and send it to nobody."""
 
 
+def guarded(send: Send, stopped: Collection[str]) -> Send:
+    """Stand in front of a send, and refuse every stopped address."""
+
+    def send_or_refuse(message: Message) -> None:
+        if message.to in stopped:
+            raise NotSent(f"emails to {message.to} are stopped")
+        send(message)
+
+    return send_or_refuse
+
+
 def logged(send: Send, path: str, stopped: Collection[str] = ()) -> Send:
     """Wrap a send, so that every email also gets a line in this file.
 

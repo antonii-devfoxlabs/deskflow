@@ -29,6 +29,16 @@ export function through(mailer: Mailer): Send {
 // Take an email as a send does, and send it to nobody.
 export function pretend(): void {}
 
+// Stand in front of a send, and refuse every stopped address.
+export function guarded(send: Send, stopped: string[]): Send {
+  return (message) => {
+    if (stopped.includes(message.to)) {
+      throw new NotSent(`emails to ${message.to} are stopped`);
+    }
+    send(message);
+  };
+}
+
 // Wrap a send, so that every email also gets a line in this file. No
 // email goes to a stopped address.
 export function logged(
