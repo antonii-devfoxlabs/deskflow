@@ -115,7 +115,7 @@ export class Desk {
     }
   }
 
-  // Take out a ticket that was opened by mistake; nobody is told.
+  // Remove a ticket that was opened by mistake; nobody is told.
   remove(number: number): void {
     find(this.#database, number);
     storage.remove(this.#database, number);

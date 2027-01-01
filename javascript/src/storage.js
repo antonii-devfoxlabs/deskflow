@@ -58,7 +58,7 @@ export function active(database) {
   return database.prepare(`${TICKETS} AND closed = 0 ORDER BY due`).all();
 }
 
-// Hide a ticket from every question; the file keeps it.
+// Hide a ticket from every question; the database keeps it.
 export function remove(database, number) {
   database.prepare('UPDATE tickets SET removed = 1 WHERE id = ?').run(number);
 }

@@ -67,7 +67,7 @@ export function active(database: DatabaseSync): TicketRow[] {
     .all() as TicketRow[];
 }
 
-// Hide a ticket from every question; the file keeps it.
+// Hide a ticket from every question; the database keeps it.
 export function remove(database: DatabaseSync, number: number): void {
   database.prepare('UPDATE tickets SET removed = 1 WHERE id = ?').run(number);
 }

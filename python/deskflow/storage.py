@@ -65,5 +65,5 @@ def active(database: sqlite3.Connection) -> list[dict[str, Any]]:
 
 
 def remove(database: sqlite3.Connection, number: int) -> None:
-    """Hide a ticket from every question; the file keeps it."""
+    """Hide a ticket from every question; the database keeps it."""
     database.execute("UPDATE tickets SET removed = 1 WHERE id = ?", (number,))
