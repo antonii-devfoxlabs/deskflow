@@ -2,9 +2,10 @@
 
 A support desk: customers send tickets, each ticket goes to a team
 with a deadline, an agent answers it and closes it, and everyone it
-concerns gets a message: by email, in a chat or by SMS. It is the project of **Design Patterns in
-Practice**, Level 2, on [devfoxlabs.com](https://www.devfoxlabs.com):
-every module of the level refactors it one pattern further.
+concerns gets a message: by email, in a chat or by SMS. It is the
+project of **Design Patterns in Practice**, Level 2, on
+[devfoxlabs.com](https://www.devfoxlabs.com): every module of the level
+refactors it one pattern further.
 
 The same desk is written three times, once per language. Pick the
 one you chose in the course and work in its folder only:
@@ -148,10 +149,11 @@ with the same names in all three languages:
 | `rules`      | Which team, how fast, late or soon, the status    |
 | `categories` | Every team's categories, one inside another       |
 | `tree`       | The kinds of category, and what each one answers  |
-| `messages`   | The words of every message, for every channel     |
+| `messages`   | The words of every message, for any channel       |
+| `channels`   | How a message goes out: email, chat and SMS       |
 | `contacts`   | Which channel each person wants                   |
 | `morning`    | Every morning: each agent's open tickets          |
-| `delivery`   | Hands a message to its provider: a guard, a log   |
+| `delivery`   | The way to the channel: a guard and a log         |
 | `storage`    | SQLite: its tables, the tickets and the customers |
 | `customer`   | Two stand-ins: a customer who waits, and a guard  |
 | `guard`      | A stand-in for any object, with a list of names   |
@@ -249,10 +251,26 @@ a guard, from the file `guard`. Its list is short: `get` and `active`. Any
 other name stops the program with an error, and so does a new method that
 nobody thought of. The guard works in front of any object.
 
-### Channels
+### Messages and channels
 
-Ada reads the desk in the chat, and Ben on his phone. Everyone else gets
-an email. The list is in the file `contacts`.
+There are two short lists. The file `messages` has one function for every
+kind of message. It knows the ticket and the words, and no channel. The
+file `channels` has one function for every channel. It knows the provider
+and its limits, and no kind of message. So a new kind is one function, and
+it goes out on every channel. A new channel is one function too, and it
+takes every kind.
+
+The two lists meet in one place: every channel is a `Send` of the file
+`desk`, which takes any `Message`. `delivery.reach` looks up the person in
+the file `contacts` and takes their channel. Ada reads the desk in the
+chat, and Ben on his phone. Everyone else gets an email.
+
+One SMS holds 160 characters here. A longer text goes out in parts, cut at
+the spaces.
+
+To add a channel, write its function in `channels`, and give it a name in
+`wiring`. Then people in `contacts` can have it. `delivery.sent` counts
+what left, so it needs the new channel too.
 
 ### Addresses that get no message
 
