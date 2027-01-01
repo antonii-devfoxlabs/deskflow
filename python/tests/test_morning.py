@@ -9,9 +9,7 @@ import pytest
 from deskflow import morning, storage
 from deskflow.desk import AGENTS, Desk
 from deskflow.emails import Message
-
-# Every email the desk sends in a test, oldest first.
-sent: list[Message] = []
+from fakes import FakeMail
 
 # The time at the desk in every test, in seconds since 1970.
 NOW = 1_800_000_000
@@ -25,9 +23,13 @@ def database() -> Iterator[sqlite3.Connection]:
 
 
 @pytest.fixture
-def desk(database: sqlite3.Connection) -> Desk:
-    sent.clear()
-    return Desk(database, sent.append, lambda: NOW)
+def mail() -> FakeMail:
+    return FakeMail()
+
+
+@pytest.fixture
+def desk(database: sqlite3.Connection, mail: FakeMail) -> Desk:
+    return Desk(database, mail.send, lambda: NOW)
 
 
 def refund(desk: Desk) -> int:
@@ -35,15 +37,15 @@ def refund(desk: Desk) -> int:
 
 
 def test_an_agent_gets_a_list_of_their_open_tickets(
-    desk: Desk, database: sqlite3.Connection
+    desk: Desk, database: sqlite3.Connection, mail: FakeMail
 ) -> None:
     first, second = refund(desk), refund(desk)
     desk.assign(first, "Grace")
     desk.assign(second, "Grace")
     desk.reply(second, "It is on its way.")
-    sent.clear()
-    morning.remind(database, sent.append)
-    assert sent == [
+    mail.sent.clear()
+    morning.remind(database, mail.send)
+    assert mail.sent == [
         Message(
             "grace@example.com",
             "Your open tickets",
@@ -55,21 +57,21 @@ def test_an_agent_gets_a_list_of_their_open_tickets(
 
 
 def test_an_agent_without_open_tickets_gets_no_list(
-    desk: Desk, database: sqlite3.Connection
+    desk: Desk, database: sqlite3.Connection, mail: FakeMail
 ) -> None:
     number = refund(desk)
     desk.assign(number, "Grace")
     desk.close(number)
-    sent.clear()
-    morning.remind(database, sent.append)
-    assert sent == []
+    mail.sent.clear()
+    morning.remind(database, mail.send)
+    assert mail.sent == []
 
 
 def test_every_agent_of_the_desk_gets_a_list(
-    desk: Desk, database: sqlite3.Connection
+    desk: Desk, database: sqlite3.Connection, mail: FakeMail
 ) -> None:
     for agent in AGENTS:
         desk.assign(refund(desk), agent)
-    sent.clear()
-    morning.remind(database, sent.append)
-    assert [email.to for email in sent] == list(AGENTS.values())
+    mail.sent.clear()
+    morning.remind(database, mail.send)
+    assert [email.to for email in mail.sent] == list(AGENTS.values())

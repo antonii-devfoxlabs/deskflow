@@ -4,23 +4,21 @@ import assert from 'node:assert/strict';
 import { after, beforeEach, test } from 'node:test';
 
 import { AGENTS, Desk } from '../src/desk.ts';
-import type { Message } from '../src/emails.ts';
 import * as morning from '../src/morning.ts';
 import * as storage from '../src/storage.ts';
-
-// Every email the desk sends in a test, oldest first.
-const sent: Message[] = [];
-const send = (message: Message) => sent.push(message);
+import { FakeMail } from './fakes.ts';
 
 // The time at the desk in every test, in seconds since 1970.
 const NOW = 1_800_000_000;
 
 const database = storage.connect(':memory:');
-const desk = new Desk(database, send, () => NOW);
+let mail: FakeMail;
+let desk: Desk;
 
 beforeEach(() => {
   storage.reset(database);
-  sent.length = 0;
+  mail = new FakeMail();
+  desk = new Desk(database, mail.send, () => NOW);
 });
 
 after(() => database.close());
@@ -34,9 +32,9 @@ test('an agent gets a list of their open tickets', () => {
   desk.assign(first, 'Grace');
   desk.assign(second, 'Grace');
   desk.reply(second, 'It is on its way.');
-  sent.length = 0;
-  morning.remind(database, send);
-  assert.deepEqual(sent, [
+  mail.sent.length = 0;
+  morning.remind(database, mail.send);
+  assert.deepEqual(mail.sent, [
     {
       to: 'grace@example.com',
       subject: 'Your open tickets',
@@ -54,19 +52,19 @@ test('an agent without open tickets gets no list', () => {
   const number = refund();
   desk.assign(number, 'Grace');
   desk.close(number);
-  sent.length = 0;
-  morning.remind(database, send);
-  assert.deepEqual(sent, []);
+  mail.sent.length = 0;
+  morning.remind(database, mail.send);
+  assert.deepEqual(mail.sent, []);
 });
 
 test('every agent of the desk gets a list', () => {
   for (const agent of AGENTS.keys()) {
     desk.assign(refund(), agent);
   }
-  sent.length = 0;
-  morning.remind(database, send);
+  mail.sent.length = 0;
+  morning.remind(database, mail.send);
   assert.deepEqual(
-    sent.map((email) => email.to),
+    mail.sent.map((email) => email.to),
     [...AGENTS.values()],
   );
 });

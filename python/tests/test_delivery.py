@@ -8,6 +8,7 @@ from deskflow import delivery
 from deskflow.desk import NotSent
 from deskflow.emails import Message
 from deskflow.vendor.mailer import Mailer, outbox
+from fakes import FakeMail
 
 
 def test_every_email_goes_to_the_mailer_that_was_passed_in() -> None:
@@ -24,10 +25,12 @@ def test_every_email_goes_to_the_mailer_that_was_passed_in() -> None:
     ]
 
 
-def test_a_refused_email_is_not_sent() -> None:
-    send = delivery.through(Mailer("deskflow"))
-    with pytest.raises(NotSent, match="grace"):
-        send(Message("grace", "Ticket 1", "Hello Grace"))
+def test_the_real_send_and_the_fake_refuse_in_the_same_way() -> None:
+    mail = FakeMail()
+    mail.refuse("grace")
+    for send in [delivery.through(Mailer("deskflow")), mail.send]:
+        with pytest.raises(NotSent, match="grace"):
+            send(Message("grace", "Ticket 1", "Hello Grace"))
 
 
 def test_a_logged_send_sends_and_writes_a_line(tmp_path: Path) -> None:

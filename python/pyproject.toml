@@ -21,3 +21,4 @@ check_untyped_defs = true
 
 [tool.ruff]
 line-length = 78
+src = [".", "tests"]

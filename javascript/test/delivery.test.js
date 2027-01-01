@@ -9,6 +9,7 @@ import { test } from 'node:test';
 import * as delivery from '../src/delivery.js';
 import { NotSent } from '../src/desk.js';
 import { Mailer, outbox } from '../src/vendor/mailer.js';
+import { FakeMail } from './fakes.js';
 
 test('every email goes to the mailer that was passed in', () => {
   outbox.length = 0;
@@ -28,12 +29,13 @@ test('every email goes to the mailer that was passed in', () => {
   ]);
 });
 
-test('a refused email is not sent', () => {
-  const send = delivery.through(new Mailer('deskflow'));
-  assert.throws(
-    () => send({ to: 'grace', subject: 'Ticket 1', body: 'Hello Grace' }),
-    NotSent,
-  );
+test('the real send and the fake refuse in the same way', () => {
+  const mail = new FakeMail();
+  mail.refuse('grace');
+  const hello = { to: 'grace', subject: 'Ticket 1', body: 'Hello Grace' };
+  for (const send of [delivery.through(new Mailer('deskflow')), mail.send]) {
+    assert.throws(() => send(hello), NotSent);
+  }
 });
 
 test('a logged send sends, and writes a line', (t) => {
