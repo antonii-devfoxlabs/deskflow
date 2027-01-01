@@ -78,10 +78,10 @@ def test_a_very_long_word_is_cut_too() -> None:
     assert sum(text["words"].count("x") for text in texts) == 400
 
 
-def test_an_alert_has_a_title_a_text_and_a_sound() -> None:
+def test_an_urgent_alert_has_the_loud_sound() -> None:
     alerts.clear()
     send = channels.push(Push("deskflow"))
-    send(Message("phone-17", "Ticket 1", "Hello", sound="critical"))
+    send(Message("phone-17", "Ticket 1", "Hello", urgent=True))
     assert alerts == [
         {
             "device": "phone-17",
@@ -90,6 +90,12 @@ def test_an_alert_has_a_title_a_text_and_a_sound() -> None:
             "sound": "critical",
         }
     ]
+
+
+def test_any_other_alert_has_no_sound() -> None:
+    alerts.clear()
+    channels.push(Push("deskflow"))(Message("phone-17", "Ticket 1", "Hello"))
+    assert alerts[-1]["sound"] == "none"
 
 
 def test_a_refusal_is_heard_as_not_sent_on_every_channel() -> None:

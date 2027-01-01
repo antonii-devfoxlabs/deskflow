@@ -105,7 +105,7 @@ test('an urgent message says who the customer is', () => {
   assert.equal(body, 'It is down\nCustomer: Ada, ada@example.com');
 });
 
-test('only an urgent message is loud', () => {
+test('only an urgent ticket makes an urgent message', () => {
   const calm = refund(desk);
   const number = desk.submit(
     'ada@example.com',
@@ -114,9 +114,9 @@ test('only an urgent message is loud', () => {
     'urgent',
   );
   desk.assign(calm, 'Omar');
-  assert.equal(mail.sent.at(-1)?.sound, 'none');
+  assert.equal(mail.sent.at(-1)?.urgent, false);
   desk.assign(number, 'Omar');
-  assert.equal(mail.sent.at(-1)?.sound, 'critical');
+  assert.equal(mail.sent.at(-1)?.urgent, true);
 });
 
 test('a page shows a ticket nobody has', () => {

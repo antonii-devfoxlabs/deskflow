@@ -7,8 +7,6 @@
  * @property {string} subject
  * @property {string} body
  * @property {boolean} [urgent]
- * @property {string} [sound] what a phone plays: 'none', or 'critical' if
- *   it is urgent
  */
 
 /** @returns {Message} */
@@ -28,15 +26,13 @@ export function opened(ticket) {
 // If it is urgent, the agent also reads who the customer is.
 export function assigned(ticket, to) {
   let body = ticket.subject;
-  let sound = 'none';
   const urgent = ticket.priority === 'urgent';
   if (urgent) {
     const { customer } = ticket;
     body += `\nCustomer: ${customer.name}, ${customer.email}`;
-    sound = 'critical';
   }
   const yours = message(to, `Ticket ${ticket.id} is yours`, body);
-  return { ...yours, urgent, sound };
+  return { ...yours, urgent };
 }
 
 export function answered(ticket, text) {

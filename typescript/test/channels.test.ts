@@ -88,10 +88,10 @@ test('a very long word is cut too', () => {
   assert.equal(words.replaceAll(/[^x]/g, '').length, 400);
 });
 
-test('an alert has a title, a text and a sound', () => {
+test('an urgent alert has the loud sound', () => {
   alerts.length = 0;
   const send = channels.push(new Push('deskflow'));
-  send({ ...message('phone-17', 'Ticket 1', 'Hello'), sound: 'critical' });
+  send({ ...message('phone-17', 'Ticket 1', 'Hello'), urgent: true });
   assert.deepEqual(alerts, [
     {
       device: 'phone-17',
@@ -100,6 +100,13 @@ test('an alert has a title, a text and a sound', () => {
       sound: 'critical',
     },
   ]);
+});
+
+test('any other alert has no sound', () => {
+  alerts.length = 0;
+  const send = channels.push(new Push('deskflow'));
+  send(message('phone-17', 'Ticket 1', 'Hello'));
+  assert.equal(alerts.at(-1)?.sound, 'none');
 });
 
 test('a refusal is heard as not sent on every channel', () => {

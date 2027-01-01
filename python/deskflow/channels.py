@@ -69,10 +69,9 @@ def push(provider: Push) -> Send:
     """An alert pops up on the phone, and it can make a sound."""
 
     def deliver(message: Message) -> None:
+        sound = "critical" if message.urgent else "none"
         try:
-            provider.alert(
-                message.to, message.subject, message.body, message.sound
-            )
+            provider.alert(message.to, message.subject, message.body, sound)
         except Dropped as error:
             raise NotSent(str(error)) from error
 

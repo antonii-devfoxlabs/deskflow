@@ -83,7 +83,7 @@ export function push(provider: Push): Send {
         device: message.to,
         title: message.subject,
         text: message.body,
-        sound: message.sound ?? 'none',
+        sound: message.urgent ? 'critical' : 'none',
       });
     } catch (error) {
       if (error instanceof Dropped) {
