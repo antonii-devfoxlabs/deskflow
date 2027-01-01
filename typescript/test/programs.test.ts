@@ -73,8 +73,9 @@ test('a template opens a ticket for every address', (t) => {
   const pages = run(folder, 'practice', 'repeat.ts', 'password', ...both);
   assert.match(pages, /Ticket 3: I forgot my password\n/);
   assert.match(pages, /Ticket 4: I forgot my password\n/);
-  const third = run(folder, 'practice', 'look.ts', '3', 'customer');
-  const fourth = run(folder, 'practice', 'look.ts', '4', 'customer');
+  run(folder, 'practice', 'daily.ts');
+  const third = run(folder, 'practice', 'look.ts', '3', 'customer', 'Grace');
+  const fourth = run(folder, 'practice', 'look.ts', '4', 'customer', 'Omar');
   assert.match(third, /  customer  Ben, ben@example\.com\n$/);
   assert.match(fourth, /  customer  Ada, ada@example\.com\n$/);
 });
@@ -110,6 +111,21 @@ test('a page names the customer only on request', (t) => {
   const page = run(folder, 'practice', 'look.ts', '2');
   assert.match(page, /^Ticket 2: The app is slow\n/);
   assert.doesNotMatch(page, /Ben/);
-  const more = run(folder, 'practice', 'look.ts', '2', 'customer');
+  const more = run(folder, 'practice', 'look.ts', '2', 'customer', 'Omar');
   assert.equal(more, `${page}  customer  Ben, ben@example.com\n`);
+});
+
+test('another agent may not see the customer', (t) => {
+  const folder = emptyFolder(t);
+  run(folder, 'practice', 'main.ts');
+  const printed = run(folder, 'practice', 'look.ts', '2', 'customer', 'Mia');
+  assert.match(printed, /  customer  you may not see this customer\n$/);
+  assert.doesNotMatch(printed, /Ben/);
+});
+
+test('an agent gets the first words of an answer', (t) => {
+  const folder = emptyFolder(t);
+  run(folder, 'practice', 'main.ts');
+  const printed = run(folder, 'practice', 'look.ts', '2', 'greeting', 'Omar');
+  assert.match(printed, /  greeting  Hello Ben,\n$/);
 });

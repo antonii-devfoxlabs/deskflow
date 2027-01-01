@@ -63,8 +63,13 @@ def test_a_template_opens_a_ticket_for_every_address(tmp_path: Path) -> None:
     pages = run(tmp_path, "practice", "deskflow.repeat", "password", *both)
     assert "Ticket 3: I forgot my password\n" in pages
     assert "Ticket 4: I forgot my password\n" in pages
-    third = run(tmp_path, "practice", "deskflow.look", "3", "customer")
-    fourth = run(tmp_path, "practice", "deskflow.look", "4", "customer")
+    run(tmp_path, "practice", "deskflow.daily")
+    third = run(
+        tmp_path, "practice", "deskflow.look", "3", "customer", "Grace"
+    )
+    fourth = run(
+        tmp_path, "practice", "deskflow.look", "4", "customer", "Omar"
+    )
     assert third.endswith("  customer  Ben, ben@example.com\n")
     assert fourth.endswith("  customer  Ada, ada@example.com\n")
 
@@ -98,5 +103,22 @@ def test_a_page_names_the_customer_only_on_request(tmp_path: Path) -> None:
     page = run(tmp_path, "practice", "deskflow.look", "2")
     assert page.startswith("Ticket 2: The app is slow\n")
     assert "Ben" not in page
-    more = run(tmp_path, "practice", "deskflow.look", "2", "customer")
+    more = run(tmp_path, "practice", "deskflow.look", "2", "customer", "Omar")
     assert more == page + "  customer  Ben, ben@example.com\n"
+
+
+def test_another_agent_may_not_see_the_customer(tmp_path: Path) -> None:
+    run(tmp_path, "practice", "deskflow")
+    printed = run(
+        tmp_path, "practice", "deskflow.look", "2", "customer", "Mia"
+    )
+    assert printed.endswith("  customer  you may not see this customer\n")
+    assert "Ben" not in printed
+
+
+def test_an_agent_gets_the_first_words_of_an_answer(tmp_path: Path) -> None:
+    run(tmp_path, "practice", "deskflow")
+    printed = run(
+        tmp_path, "practice", "deskflow.look", "2", "greeting", "Omar"
+    )
+    assert printed.endswith("  greeting  Hello Ben,\n")

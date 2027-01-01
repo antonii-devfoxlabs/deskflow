@@ -141,11 +141,13 @@ def test_a_page_shows_a_ticket_nobody_has(
     ]
 
 
-def test_the_customer_is_shown_to_an_agent_who_asks(
+def test_the_customer_is_shown_to_the_agent_who_has_the_ticket(
     desk: Desk, tickets: TicketRepository
 ) -> None:
-    ticket = find(tickets, refund(desk))
-    assert screens.contact(ticket) == "  customer  Ada, ada@example.com"
+    number = refund(desk)
+    desk.assign(number, "Grace")
+    line = screens.contact(find(tickets, number), "Grace")
+    assert line == "  customer  Ada, ada@example.com"
 
 
 def test_the_report_counts_the_open_tickets(

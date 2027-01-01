@@ -1,6 +1,7 @@
-"""An agent opens a ticket, and sees its customer only on request.
+"""An agent opens a ticket, and gives their name to ask for more.
 
-`python -m deskflow.look 2` or `python -m deskflow.look 2 customer`
+`python -m deskflow.look 2`, `python -m deskflow.look 2 customer Omar`
+or `python -m deskflow.look 2 greeting Omar`
 """
 
 import os
@@ -11,15 +12,20 @@ from deskflow import desk, screens, wiring
 
 
 def main() -> None:
-    if len(sys.argv) < 2 or sys.argv[2:] not in ([], ["customer"]):
-        sys.exit("Give the number of the ticket, then customer or nothing.")
-    number = int(sys.argv[1])
+    words = sys.argv[1:]
+    if len(words) == 1:
+        words += ["", ""]
+    if len(words) != 3 or words[1] not in ("", "customer", "greeting"):
+        sys.exit("Give a number, or also customer or greeting, and a name.")
+    number, word, agent = words
     with closing(wiring.choose(os.environ)) as factory:
         app = wiring.build(factory)
-        ticket = desk.find(app.tickets, number)
+        ticket = desk.find(app.tickets, int(number))
         print(screens.page(ticket))
-        if sys.argv[2:] == ["customer"]:
-            print(screens.contact(ticket))
+        if word == "customer":
+            print(screens.contact(ticket, agent))
+        if word == "greeting":
+            print(screens.greeting(ticket))
 
 
 if __name__ == "__main__":

@@ -129,9 +129,11 @@ test('a page shows a ticket nobody has', () => {
   ]);
 });
 
-test('the customer is shown to an agent who asks', () => {
-  const ticket = find(tickets, refund(desk));
-  assert.equal(screens.contact(ticket), '  customer  Ada, ada@example.com');
+test('the customer is shown to the agent who has the ticket', () => {
+  const number = refund(desk);
+  desk.assign(number, 'Grace');
+  const line = screens.contact(find(tickets, number), 'Grace');
+  assert.equal(line, '  customer  Ada, ada@example.com');
 });
 
 test('the report counts the open tickets', () => {

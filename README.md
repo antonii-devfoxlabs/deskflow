@@ -36,8 +36,9 @@ tickets that nobody has to the agents, sends each agent their open
 tickets and prints the report. Name the agents who are away, and they get
 no new ticket. The answer program
 answers one ticket: give it the number of the ticket and your text.
-The look program shows the page of one ticket: give it the number, and
-the word `customer` if you need to know who sent it. The new program
+The look program shows the page of one ticket: give it the number. Add
+the word `customer` and your name to read who sent it, or `greeting` and
+your name for the first words of your answer. The new program
 opens a ticket for a customer who calls: give it the address, the
 subject, the category and the priority. The repeat program opens the same
 ticket for one customer or for many: give it the name of a template, or
@@ -57,7 +58,7 @@ uv run python -m deskflow.daily
 uv run python -m deskflow.daily Grace
 uv run python -m deskflow.answer 2 "Try it again now."
 uv run python -m deskflow.look 2
-uv run python -m deskflow.look 2 customer
+uv run python -m deskflow.look 2 customer Omar
 uv run python -m deskflow.choices
 uv run python -m deskflow.overview
 uv run python -m deskflow.new ada@example.com "The app is slow" slow normal
@@ -80,7 +81,7 @@ python -m deskflow.daily
 python -m deskflow.daily Grace
 python -m deskflow.answer 2 "Try it again now."
 python -m deskflow.look 2
-python -m deskflow.look 2 customer
+python -m deskflow.look 2 customer Omar
 python -m deskflow.choices
 python -m deskflow.overview
 python -m deskflow.new ada@example.com "The app is slow" slow normal
@@ -100,7 +101,7 @@ npm run daily
 node src/daily.js Grace
 node src/answer.js 2 "Try it again now."
 node src/look.js 2
-node src/look.js 2 customer
+node src/look.js 2 customer Omar
 node src/choices.js
 node src/overview.js
 node src/new.js ada@example.com "The app is slow" slow normal
@@ -118,7 +119,7 @@ npm run daily
 node src/daily.ts Grace
 node src/answer.ts 2 "Try it again now."
 node src/look.ts 2
-node src/look.ts 2 customer
+node src/look.ts 2 customer Omar
 node src/choices.ts
 node src/overview.ts
 node src/new.ts ada@example.com "The app is slow" slow normal
