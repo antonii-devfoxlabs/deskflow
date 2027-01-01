@@ -1,10 +1,10 @@
-"""A customer who is not loaded before somebody looks."""
+"""The two stand-ins for a customer, tested without a database."""
 
 from typing import Any
 
 import pytest
 
-from deskflow.customer import LazyCustomer
+from deskflow.customer import GuardedCustomer, LazyCustomer, NotAllowed
 
 ADA = {
     "id": 1,
@@ -43,3 +43,24 @@ def test_the_customer_is_loaded_once_at_the_first_look(
     assert customer["email"] == "ada@example.com"
     assert customer == ADA
     assert loads == [1]
+
+
+def test_an_allowed_look_goes_through_the_guard(
+    customer: LazyCustomer, loads: list[int]
+) -> None:
+    guarded = GuardedCustomer(customer, allowed=True)
+    assert guarded["id"] == 1
+    assert loads == []
+    assert guarded == ADA
+    assert loads == [1]
+
+
+def test_a_refused_look_loads_nothing(
+    customer: LazyCustomer, loads: list[int]
+) -> None:
+    guarded = GuardedCustomer(customer, allowed=False)
+    assert guarded["id"] == 1
+    for field in ["name", "email", "plan"]:
+        with pytest.raises(NotAllowed):
+            guarded[field]
+    assert loads == []

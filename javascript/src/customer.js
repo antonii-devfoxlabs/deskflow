@@ -1,4 +1,9 @@
-// A customer who is loaded at the first look, and only once.
+// Two stand-ins for a customer: one that waits, and one that guards.
+
+// Whoever looks may not see this customer.
+export class NotAllowed extends Error {
+  name = 'NotAllowed';
+}
 
 // Stands where a customer stands, and can be read like one. It knows the
 // number. For anything else, it loads the customer.
@@ -26,5 +31,37 @@ export class LazyCustomer {
   #customer() {
     this.#loaded ??= this.#load(this.id);
     return this.#loaded;
+  }
+}
+
+// Stands before a customer, and lets nobody look without a yes. Everybody
+// may read the number, because a ticket is saved with it.
+export class GuardedCustomer {
+  #customer;
+  #allowed;
+
+  constructor(customer, allowed) {
+    this.id = customer.id;
+    this.#customer = customer;
+    this.#allowed = allowed;
+  }
+
+  get name() {
+    return this.#checked().name;
+  }
+
+  get email() {
+    return this.#checked().email;
+  }
+
+  get plan() {
+    return this.#checked().plan;
+  }
+
+  #checked() {
+    if (!this.#allowed) {
+      throw new NotAllowed('you may not see this customer');
+    }
+    return this.#customer;
   }
 }

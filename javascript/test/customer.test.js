@@ -1,9 +1,13 @@
-// A customer who is not loaded before somebody looks.
+// The two stand-ins for a customer, tested without a database.
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { LazyCustomer } from '../src/customer.js';
+import {
+  GuardedCustomer,
+  LazyCustomer,
+  NotAllowed,
+} from '../src/customer.js';
 
 const ADA = {
   id: 1,
@@ -34,4 +38,25 @@ test('the customer is loaded once, at the first look', () => {
   assert.equal(customer.email, 'ada@example.com');
   assert.equal(customer.plan, 'business');
   assert.deepEqual(loads, [1]);
+});
+
+test('an allowed look goes through the guard', () => {
+  const { customer, loads } = lazy();
+  const guarded = new GuardedCustomer(customer, true);
+  assert.equal(guarded.id, 1);
+  assert.deepEqual(loads, []);
+  assert.equal(guarded.name, 'Ada');
+  assert.equal(guarded.email, 'ada@example.com');
+  assert.equal(guarded.plan, 'business');
+  assert.deepEqual(loads, [1]);
+});
+
+test('a refused look loads nothing', () => {
+  const { customer, loads } = lazy();
+  const guarded = new GuardedCustomer(customer, false);
+  assert.equal(guarded.id, 1);
+  assert.throws(() => guarded.name, NotAllowed);
+  assert.throws(() => guarded.email, NotAllowed);
+  assert.throws(() => guarded.plan, NotAllowed);
+  assert.deepEqual(loads, []);
 });
