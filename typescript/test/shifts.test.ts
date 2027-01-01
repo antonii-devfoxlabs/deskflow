@@ -5,6 +5,7 @@ import { beforeEach, test } from 'node:test';
 
 import { Desk } from '../src/desk.ts';
 import { FakeMail, MemoryCustomers, MemoryTickets } from '../src/memory.ts';
+import * as morning from '../src/morning.ts';
 import { FakeClock } from './fakes.ts';
 
 let tickets: MemoryTickets;
@@ -43,4 +44,15 @@ test('an agent who is away gets no new ticket', () => {
     [2, 'Omar'],
     [3, 'Grace'],
   ]);
+});
+
+test('an agent who is away still gets the morning list', () => {
+  desk.assign(refund(), 'Omar');
+  desk.distribute(['Omar']);
+  mail.sent.length = 0;
+  morning.remind(tickets, mail.send);
+  assert.deepEqual(
+    mail.sent.map((email) => email.to),
+    ['omar@example.com'],
+  );
 });

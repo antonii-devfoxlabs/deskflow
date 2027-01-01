@@ -122,7 +122,7 @@ class Desk:
 
     def distribute(self, away: list[str]) -> list[tuple[int, str]]:
         """Give each ticket that nobody has to an agent who is at work."""
-        at_work = AGENTS
+        at_work = dict(AGENTS)
         for agent in away:
             if agent not in at_work:
                 raise DeskError(f"no agent is called {agent}")

@@ -115,7 +115,7 @@ export class Desk {
 
   // Give each ticket that nobody has to an agent who is at work.
   distribute(away) {
-    const atWork = AGENTS;
+    const atWork = new Map(AGENTS);
     for (const agent of away) {
       if (!atWork.has(agent)) {
         throw new DeskError(`no agent is called ${agent}`);

@@ -2,6 +2,7 @@
 
 import pytest
 
+from deskflow import morning
 from deskflow.desk import Desk, TicketRepository
 from deskflow.memory import FakeMail, MemoryCustomers, MemoryTickets
 from fakes import FakeClock
@@ -45,3 +46,13 @@ def test_an_agent_who_is_away_gets_no_new_ticket(desk: Desk) -> None:
         (2, "Omar"),
         (3, "Grace"),
     ]
+
+
+def test_an_agent_who_is_away_still_gets_the_morning_list(
+    desk: Desk, tickets: TicketRepository, mail: FakeMail
+) -> None:
+    desk.assign(refund(desk), "Omar")
+    desk.distribute(away=["Omar"])
+    mail.sent.clear()
+    morning.remind(tickets, mail.send)
+    assert [email.to for email in mail.sent] == ["omar@example.com"]
