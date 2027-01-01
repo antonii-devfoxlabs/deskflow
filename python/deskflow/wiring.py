@@ -43,7 +43,10 @@ class PartsFactory(Protocol):
 
 
 class SqliteFactory:
-    """Keeps the data in one SQLite file, and sends with its send."""
+    """Keeps the data in one SQLite file.
+
+    Emails go out through the send that it was given.
+    """
 
     def __init__(self, path: str, send: Send) -> None:
         self._database = storage.connect(path)

@@ -19,7 +19,8 @@ import { Mailer } from './vendor/mailer.js';
  *   The way out for every email.
  */
 
-// Keeps the data in one SQLite file, and sends with its send.
+// Keeps the data in one SQLite file. Emails go out through the send
+// that it was given.
 export class SqliteFactory {
   #database;
   #send;

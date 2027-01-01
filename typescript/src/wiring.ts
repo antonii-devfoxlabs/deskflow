@@ -34,7 +34,8 @@ export interface PartsFactory {
 
 type Settings = Record<string, string | undefined>;
 
-// Keeps the data in one SQLite file, and sends with its send.
+// Keeps the data in one SQLite file. Emails go out through the send
+// that it was given.
 export class SqliteFactory implements PartsFactory {
   readonly #database: DatabaseSync;
   readonly #send: Send;
