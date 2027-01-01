@@ -63,7 +63,9 @@ export class NotSent extends Error {
   override name = 'NotSent';
 }
 
-// The steps of a ticket, with the parts that they share.
+// The steps of a ticket, with the parts that they share. A step reads the
+// customer before it saves. Then a customer who cannot be loaded stops the
+// step while nothing is changed.
 export class Desk {
   readonly #tickets: TicketRepository;
   readonly #customers: CustomerRepository;
@@ -113,8 +115,9 @@ export class Desk {
       throw new DeskError(`no agent is called ${agent}`);
     }
     const ticket = find(this.#tickets, number);
+    const email = emails.assigned(ticket, address);
     this.#tickets.save({ ...ticket, assignee: agent, started: 1 });
-    this.#send(emails.assigned(ticket, address));
+    this.#send(email);
   }
 
   // Give each ticket that nobody has to an agent who is at work.
@@ -146,18 +149,19 @@ export class Desk {
     if (ticket.assignee === null) {
       throw new DeskError(`nobody has ticket ${number} yet`);
     }
+    const email = emails.answered(ticket, text);
     this.#tickets.save({ ...ticket, waiting: 1 });
-    this.#send(emails.answered(ticket, text));
+    this.#send(email);
   }
 
   // Close a ticket, and tell everyone who worked on it.
   close(number: number): void {
     const ticket = find(this.#tickets, number);
-    this.#tickets.save({ ...ticket, closed: 1 });
     const recipients = [ticket.customer.email];
     if (ticket.assignee !== null) {
       recipients.push(AGENTS.get(ticket.assignee)!);
     }
+    this.#tickets.save({ ...ticket, closed: 1 });
     for (const recipient of recipients) {
       this.#send(emails.closed(ticket, recipient));
     }

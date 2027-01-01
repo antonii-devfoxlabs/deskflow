@@ -110,6 +110,30 @@ test('a page is still there when its customer is gone', (t) => {
   assert.throws(() => screens.contact(ticket), NotLoaded);
 });
 
+const steps: Record<string, (team: desk.Desk, number: number) => void> = {
+  assign: (team, number) => team.assign(number, 'Omar'),
+  reply: (team, number) => team.reply(number, 'Try it again.'),
+  close: (team, number) => team.close(number),
+};
+
+for (const [name, step] of Object.entries(steps)) {
+  test(`${name}: nothing is saved without its email`, (t) => {
+    const urgent = { ...draft(), priority: 'urgent', assignee: 'Grace' };
+    const [number] = tickets.add([urgent]);
+    const send = new FakeMail().send;
+    const team = new desk.Desk(
+      tickets,
+      customers,
+      send,
+      new FakeClock().read,
+    );
+    removeCustomers(t);
+    const before = tickets.active();
+    assert.throws(() => step(team, number!), NotLoaded);
+    assert.deepEqual(tickets.active(), before);
+  });
+}
+
 test('a ticket is still there when the file is opened again', (t) => {
   const path = newFile(t);
   const today = storage.connect(path);

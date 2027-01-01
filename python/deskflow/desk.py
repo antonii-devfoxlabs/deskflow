@@ -88,7 +88,11 @@ class Call:
 
 
 class Desk:
-    """The steps of a ticket, with the parts that they share."""
+    """The steps of a ticket, with the parts that they share.
+
+    A step reads the customer before it saves. Then a customer who cannot
+    be loaded stops the step while nothing is changed.
+    """
 
     def __init__(
         self,
@@ -124,8 +128,9 @@ class Desk:
         if agent not in AGENTS:
             raise DeskError(f"no agent is called {agent}")
         ticket = find(self._tickets, number)
+        email = emails.assigned(ticket, to=AGENTS[agent])
         self._tickets.save({**ticket, "assignee": agent, "started": 1})
-        self._send(emails.assigned(ticket, to=AGENTS[agent]))
+        self._send(email)
 
     def distribute(self, away: list[str]) -> list[tuple[int, str]]:
         """Give each ticket that nobody has to an agent who is at work."""
@@ -146,16 +151,17 @@ class Desk:
         ticket = find(self._tickets, number)
         if ticket["assignee"] is None:
             raise DeskError(f"nobody has ticket {number} yet")
+        email = emails.answered(ticket, text)
         self._tickets.save({**ticket, "waiting": 1})
-        self._send(emails.answered(ticket, text))
+        self._send(email)
 
     def close(self, number: int) -> None:
         """Close a ticket, and tell everyone who worked on it."""
         ticket = find(self._tickets, number)
-        self._tickets.save({**ticket, "closed": 1})
         recipients = [ticket["customer"]["email"]]
         if ticket["assignee"] is not None:
             recipients.append(AGENTS[ticket["assignee"]])
+        self._tickets.save({**ticket, "closed": 1})
         for recipient in recipients:
             self._send(emails.closed(ticket, to=recipient))
 

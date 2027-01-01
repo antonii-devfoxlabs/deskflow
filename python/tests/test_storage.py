@@ -117,6 +117,29 @@ def test_a_page_is_still_there_when_its_customer_is_gone(
         screens.contact(ticket)
 
 
+@pytest.mark.parametrize("step", ["assign", "reply", "close"])
+def test_no_step_is_saved_without_its_email(
+    tickets: desk.TicketRepository,
+    draft: dict[str, Any],
+    database: sqlite3.Connection,
+    step: str,
+) -> None:
+    urgent = {**draft, "priority": "urgent", "assignee": "Grace"}
+    [number] = tickets.add([urgent])
+    customers = storage.SqliteCustomers(database)
+    team = desk.Desk(tickets, customers, FakeMail().send, FakeClock().read)
+    database.execute("DELETE FROM customers")
+    before = tickets.active()
+    with pytest.raises(NotLoaded):
+        if step == "assign":
+            team.assign(number, "Omar")
+        elif step == "reply":
+            team.reply(number, "Try it again.")
+        else:
+            team.close(number)
+    assert tickets.active() == before
+
+
 def test_a_ticket_is_still_there_when_the_file_is_opened_again(
     tmp_path: Path, draft: dict[str, Any]
 ) -> None:

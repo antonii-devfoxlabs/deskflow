@@ -151,7 +151,7 @@ with the same names in all three languages:
 | `morning`    | Every morning: each agent's open tickets          |
 | `delivery`   | Hands an email to the mail provider, and logs it  |
 | `storage`    | SQLite: its tables, the tickets and the customers |
-| `customer`   | A customer who is loaded at the first look        |
+| `customer`   | Two stand-ins: a customer who waits, and a guard  |
 | `templates`  | Calls that are ready, all but the address         |
 | `checklist`  | The steps for the agent, no step twice            |
 | `screens`    | What the support team reads: page, report, lists  |
@@ -224,6 +224,19 @@ names that an agent can choose, one after the other. For a new question,
 the code that asks it writes this loop, and `tree` stays as it is. To
 split a category into smaller ones, change only the data. A new kind is
 one more class in `tree`.
+
+### Who may see a customer
+
+Only the agent who has a ticket may see its customer. The rule is in the
+file `rules`. For one agent, the desk gives out the ticket with
+`find_for` (`findFor` in JavaScript and TypeScript), and a guard stands
+before the customer. So a screen that gets its ticket there cannot
+forget the check. If the agent may not look, the database is not asked.
+The look program believes the name that you type: nobody signs in here.
+
+The customer is loaded at the first look. If this fails, the page of the
+ticket is still there, and the next look asks again. Each step of the desk
+reads the customer before it saves, so a failed load changes nothing.
 
 ### Where the files go
 
