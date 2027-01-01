@@ -61,9 +61,10 @@ test('the overview counts a ticket with the name of a group', () => {
   assert.ok(lines.includes('    crash     1'));
 });
 
-test('the overview ends with everything inside crash', () => {
+test('the overview ends with the crashes that have no ticket', () => {
   const tickets = ['crash', 'photo', 'slow'].map((category) => ({
     category,
   }));
-  assert.ok(screens.overview(tickets).endsWith('\n  All crashes: 2'));
+  const last = screens.overview(tickets).split('\n').at(-1);
+  assert.equal(last, '  Crashes without a ticket: startup, upload, video');
 });

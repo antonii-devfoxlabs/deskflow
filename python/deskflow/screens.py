@@ -72,6 +72,7 @@ def overview(tickets: list[dict[str, Any]]) -> str:
         width = max(len(name) for name in names)
         for name in names:
             lines.append(f"    {name.ljust(width)}  {numbers[name]}")
-    crashes = sum(numbers[name] for name in categories.CRASH)
-    lines.append(f"  All crashes: {crashes}")
+    quiet = [name for name in categories.CRASH if numbers[name] == 0]
+    crashes = ", ".join(quiet) or "none"
+    lines.append(f"  Crashes without a ticket: {crashes}")
     return "\n".join(lines)

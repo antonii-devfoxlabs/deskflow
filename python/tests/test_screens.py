@@ -55,6 +55,7 @@ def test_the_overview_counts_a_ticket_with_the_name_of_a_group() -> None:
     assert "    crash     1" in lines
 
 
-def test_the_overview_ends_with_everything_inside_crash() -> None:
+def test_the_overview_ends_with_the_crashes_that_have_no_ticket() -> None:
     tickets = [{"category": name} for name in ["crash", "photo", "slow"]]
-    assert screens.overview(tickets).endswith("\n  All crashes: 2")
+    last = screens.overview(tickets).splitlines()[-1]
+    assert last == "  Crashes without a ticket: startup, upload, video"

@@ -82,10 +82,8 @@ export function overview(tickets: readonly { category: string }[]): string {
       lines.push(`    ${name.padEnd(width)}  ${numbers.get(name) ?? 0}`);
     }
   }
-  let crashes = 0;
-  for (const name of categories.CRASH) {
-    crashes += numbers.get(name) ?? 0;
-  }
-  lines.push(`  All crashes: ${crashes}`);
+  const quiet = [...categories.CRASH].filter((name) => !numbers.has(name));
+  const crashes = quiet.join(', ') || 'none';
+  lines.push(`  Crashes without a ticket: ${crashes}`);
   return lines.join('\n');
 }
