@@ -3,9 +3,10 @@
 import { DatabaseSync } from 'node:sqlite';
 
 // Every question about tickets starts here, so none sees a removed one.
+// The table says agent_name, and a ticket says assignee.
 const TICKETS = `
   SELECT id, customer, subject, category, priority, team,
-    assignee, started, waiting, closed, opened, due
+    agent_name AS assignee, started, waiting, closed, opened, due
   FROM tickets WHERE removed = 0
 `;
 
@@ -31,7 +32,7 @@ export function reset(database) {
       category TEXT NOT NULL,
       priority TEXT NOT NULL,
       team TEXT NOT NULL,
-      assignee TEXT,
+      agent_name TEXT,
       started INTEGER NOT NULL DEFAULT 0,
       waiting INTEGER NOT NULL DEFAULT 0,
       closed INTEGER NOT NULL DEFAULT 0,
@@ -88,7 +89,7 @@ export class SqliteTickets {
       .prepare(
         `INSERT INTO tickets
           (customer, subject, category, priority, team,
-          assignee, started, waiting, closed, opened, due)
+          agent_name, started, waiting, closed, opened, due)
           VALUES
           (:customer, :subject, :category, :priority, :team,
           :assignee, :started, :waiting, :closed, :opened, :due)`,
@@ -103,7 +104,7 @@ export class SqliteTickets {
         `UPDATE tickets SET
           customer = :customer, subject = :subject,
           category = :category, priority = :priority, team = :team,
-          assignee = :assignee, started = :started,
+          agent_name = :assignee, started = :started,
           waiting = :waiting, closed = :closed,
           opened = :opened, due = :due
           WHERE id = :id`,
