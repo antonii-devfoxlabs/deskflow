@@ -86,3 +86,16 @@ def test_one_refused_email_does_not_stop_the_others(
         "omar@example.com",
         "mia@example.com",
     ]
+
+
+def test_a_list_starts_with_the_most_urgent_ticket(
+    desk: Desk, database: sqlite3.Connection, mail: FakeMail
+) -> None:
+    slow = desk.submit("ada@example.com", "It is slow", "slow", "normal")
+    desk.assign(slow, "Grace")
+    desk.assign(refund(desk), "Grace")
+    morning.remind(database, mail.send)
+    assert mail.sent[-1].body.splitlines()[:2] == [
+        "Ticket 2: Refund, please, in progress",
+        "Ticket 1: It is slow, in progress",
+    ]

@@ -80,3 +80,14 @@ test('one refused email does not stop the others', () => {
     ['omar@example.com', 'mia@example.com'],
   );
 });
+
+test('a list starts with the most urgent ticket', () => {
+  const slow = desk.submit('ada@example.com', 'It is slow', 'slow', 'normal');
+  desk.assign(slow, 'Grace');
+  desk.assign(refund(), 'Grace');
+  morning.remind(database, mail.send);
+  assert.deepEqual(mail.sent.at(-1)!.body.split('\n').slice(0, 2), [
+    'Ticket 2: Refund, please, in progress',
+    'Ticket 1: It is slow, in progress',
+  ]);
+});
