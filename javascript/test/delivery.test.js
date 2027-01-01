@@ -81,3 +81,21 @@ test('a logged send sends, and writes a line', (t) => {
     'ada@example.com: Ticket 1\nada@example.com: Ticket 1\n',
   );
 });
+
+test('a logged send shows a refused email, and hands on the no', (t) => {
+  const folder = mkdtempSync(join(tmpdir(), 'deskflow-'));
+  t.after(() => rmSync(folder, { recursive: true }));
+  const log = join(folder, 'emails.log');
+  const guarded = delivery.guarded(new FakeMail().send, ['omar@example.com']);
+  const send = delivery.logged(guarded, log);
+  const yours = {
+    to: 'omar@example.com',
+    subject: 'Ticket 2 is yours',
+    body: 'Hello Omar',
+  };
+  assert.throws(() => send(yours), NotSent);
+  assert.equal(
+    readFileSync(log, 'utf8'),
+    'omar@example.com: Ticket 2 is yours (not sent)\n',
+  );
+});

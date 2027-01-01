@@ -52,14 +52,24 @@ export function guarded(send, stopped) {
 }
 
 /**
- * Wrap a send, so that every email also gets a line in this file.
+ * Wrap a send, so that every email also gets a line in this file. A
+ * refused email gets a line too. The caller still hears the refusal.
  * @param {Send} send
  * @param {string} path
  * @returns {Send}
  */
 export function logged(send, path) {
+  const write = (line) => appendFileSync(path, `${line}\n`);
   return (message) => {
-    send(message);
-    appendFileSync(path, `${message.to}: ${message.subject}\n`);
+    const line = `${message.to}: ${message.subject}`;
+    try {
+      send(message);
+    } catch (error) {
+      if (error instanceof NotSent) {
+        write(`${line} (not sent)`);
+      }
+      throw error;
+    }
+    write(line);
   };
 }

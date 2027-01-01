@@ -42,11 +42,22 @@ def guarded(send: Send, stopped: Collection[str]) -> Send:
 
 
 def logged(send: Send, path: str) -> Send:
-    """Wrap a send, so that every email also gets a line in this file."""
+    """Wrap a send, so that every email also gets a line in this file.
+
+    A refused email gets a line too. The caller still hears the refusal.
+    """
+
+    def write(line: str) -> None:
+        with open(path, "a", encoding="utf-8") as log:
+            log.write(f"{line}\n")
 
     def send_and_log(message: Message) -> None:
-        send(message)
-        with open(path, "a", encoding="utf-8") as log:
-            log.write(f"{message.to}: {message.subject}\n")
+        line = f"{message.to}: {message.subject}"
+        try:
+            send(message)
+        except NotSent:
+            write(f"{line} (not sent)")
+            raise
+        write(line)
 
     return send_and_log

@@ -61,3 +61,16 @@ def test_a_logged_send_sends_and_writes_a_line(tmp_path: Path) -> None:
         "ada@example.com: Ticket 1",
         "ada@example.com: Ticket 1",
     ]
+
+
+def test_a_logged_send_shows_a_refused_email_and_hands_on_the_no(
+    tmp_path: Path,
+) -> None:
+    log = tmp_path / "emails.log"
+    guarded = delivery.guarded(FakeMail().send, ["omar@example.com"])
+    send = delivery.logged(guarded, str(log))
+    with pytest.raises(NotSent):
+        send(Message("omar@example.com", "Ticket 2 is yours", "Hello Omar"))
+    assert log.read_text(encoding="utf-8") == (
+        "omar@example.com: Ticket 2 is yours (not sent)\n"
+    )
