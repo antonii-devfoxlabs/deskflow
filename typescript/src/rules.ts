@@ -1,43 +1,16 @@
 // The desk's rules: which team, how fast, and where a ticket is.
 
+import * as categories from './categories.ts';
 import type { Ticket, TicketRow } from './ticket.ts';
-
-// Each team's categories, the sub-categories under each of them, and the
-// parts of a sub-category. An empty list: it has no parts.
-export const TEAMS: Record<
-  string,
-  Record<string, Record<string, string[]>>
-> = {
-  Billing: {
-    payments: { refund: [], receipt: [] },
-    plans: { upgrade: [], cancel: [] },
-  },
-  Technical: {
-    account: { login: [], password: [] },
-    app: { crash: ['startup', 'upload'], slow: [] },
-  },
-};
 
 // The team that takes a new ticket.
 export function route(category: string, priority: string): string {
   if (priority === 'urgent') {
     return 'On call';
   }
-  for (const [team, categories] of Object.entries(TEAMS)) {
-    for (const [name, subcategories] of Object.entries(categories)) {
-      if (category === name) {
-        return team;
-      }
-      for (const [subcategory, parts] of Object.entries(subcategories)) {
-        if (category === subcategory) {
-          return team;
-        }
-        for (const part of parts) {
-          if (category === part) {
-            return team;
-          }
-        }
-      }
+  for (const [team, inside] of Object.entries(categories.TEAMS)) {
+    if (inside.some((part) => categories.has(part, category))) {
+      return team;
     }
   }
   return 'General';

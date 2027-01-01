@@ -4,34 +4,16 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
-# Each team's categories, the sub-categories under each of them, and the
-# parts of a sub-category. An empty list: it has no parts.
-TEAMS: dict[str, dict[str, dict[str, list[str]]]] = {
-    "Billing": {
-        "payments": {"refund": [], "receipt": []},
-        "plans": {"upgrade": [], "cancel": []},
-    },
-    "Technical": {
-        "account": {"login": [], "password": []},
-        "app": {"crash": ["startup", "upload"], "slow": []},
-    },
-}
+from deskflow import categories
 
 
 def route(category: str, priority: str) -> str:
     """The team that takes a new ticket."""
     if priority == "urgent":
         return "On call"
-    for team, categories in TEAMS.items():
-        for name, subcategories in categories.items():
-            if category == name:
-                return team
-            for subcategory, parts in subcategories.items():
-                if category == subcategory:
-                    return team
-                for part in parts:
-                    if category == part:
-                        return team
+    for team, inside in categories.TEAMS.items():
+        if any(categories.has(part, category) for part in inside):
+            return team
     return "General"
 
 

@@ -1,5 +1,6 @@
 // What the support team reads: a page, the report and two lists.
 
+import * as categories from './categories.js';
 import * as desk from './desk.js';
 import * as rules from './rules.js';
 
@@ -49,17 +50,23 @@ export function poster() {
 // For an agent: every category a ticket can have, under its team.
 export function choices() {
   const lines = ['Categories'];
-  for (const [team, categories] of Object.entries(rules.TEAMS)) {
+  for (const [team, inside] of Object.entries(categories.TEAMS)) {
     lines.push(`  ${team}`);
-    for (const [name, subcategories] of Object.entries(categories)) {
-      lines.push(`    ${name}`);
-      for (const [subcategory, parts] of Object.entries(subcategories)) {
-        lines.push(`      ${subcategory}`);
-        for (const part of parts) {
-          lines.push(`        ${part}`);
-        }
-      }
+    for (const category of inside) {
+      lines.push(...names(category, '    '));
     }
   }
   return lines.join('\n');
+}
+
+// A line for the category, then the lines of everything inside it.
+function names(category, space) {
+  if (typeof category === 'string') {
+    return [space + category];
+  }
+  const lines = [space + category.name];
+  for (const part of category.inside) {
+    lines.push(...names(part, space + '  '));
+  }
+  return lines;
 }

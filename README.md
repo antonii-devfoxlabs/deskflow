@@ -125,24 +125,25 @@ One file per person who asks for changes, one for the morning email,
 one at the edge for the mail provider, and one that joins them all,
 with the same names in all three languages:
 
-| File        | What it holds                                     |
-| ----------- | ------------------------------------------------- |
-| `desk`      | The steps of a ticket, and the slots they need    |
-| `rules`     | Which team, how fast, late or soon, the status    |
-| `emails`    | The words of every email                          |
-| `morning`   | Every morning: each agent's open tickets          |
-| `delivery`  | Hands an email to the mail provider, and logs it  |
-| `storage`   | SQLite: its tables, the tickets and the customers |
-| `templates` | Calls that are ready, all but the address         |
-| `checklist` | The steps for the agent, no step twice            |
-| `screens`   | What the support team reads: page, report, lists  |
-| `memory`    | The same parts in memory: no file, no email       |
-| `wiring`    | One factory for each place, and how parts join    |
-| `daily`     | The morning's program: who does what today        |
-| `answer`    | An agent's program: answers one ticket            |
-| `choices`   | An agent's program: every category                |
-| `new`       | An agent's program: opens a ticket by hand        |
-| `repeat`    | An agent's program: one ticket for many           |
+| File         | What it holds                                     |
+| ------------ | ------------------------------------------------- |
+| `desk`       | The steps of a ticket, and the slots they need    |
+| `rules`      | Which team, how fast, late or soon, the status    |
+| `categories` | Every team's categories, one inside another       |
+| `emails`     | The words of every email                          |
+| `morning`    | Every morning: each agent's open tickets          |
+| `delivery`   | Hands an email to the mail provider, and logs it  |
+| `storage`    | SQLite: its tables, the tickets and the customers |
+| `templates`  | Calls that are ready, all but the address         |
+| `checklist`  | The steps for the agent, no step twice            |
+| `screens`    | What the support team reads: page, report, lists  |
+| `memory`     | The same parts in memory: no file, no email       |
+| `wiring`     | One factory for each place, and how parts join    |
+| `daily`      | The morning's program: who does what today        |
+| `answer`     | An agent's program: answers one ticket            |
+| `choices`    | An agent's program: every category                |
+| `new`        | An agent's program: opens a ticket by hand        |
+| `repeat`     | An agent's program: one ticket for many           |
 
 TypeScript has one more, `ticket`: the types the others share.
 
@@ -189,6 +190,14 @@ Every template brings the steps that the agent follows, in a checklist.
 A checklist makes its own copy with `clone`, so a step that the program
 adds for one customer is on no other page. A customer on the business
 plan gets one step more.
+
+### Categories
+
+A category is a name, or a group: a name with more categories inside it.
+So a group can hold groups, as deep as the desk needs. The file
+`categories` holds the categories of every team, and one question, `has`:
+is this name the category itself, or anywhere inside it? To split a
+category into smaller ones, change only the data there.
 
 ### Where the files go
 
