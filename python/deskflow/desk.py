@@ -14,7 +14,8 @@ AGENTS = {
 }
 
 # Send hands one email over for delivery. If it comes back without an
-# error, the email is on its way.
+# error, the email is on its way. If the email is refused, it raises
+# NotSent.
 Send = Callable[[emails.Message], None]
 
 # Clock answers with the time at this moment, in seconds since 1970.
@@ -23,6 +24,10 @@ Clock = Callable[[], int]
 
 class DeskError(Exception):
     """The desk cannot do what it was asked."""
+
+
+class NotSent(Exception):
+    """An email was refused, so it is not on its way."""
 
 
 @dataclass(frozen=True)

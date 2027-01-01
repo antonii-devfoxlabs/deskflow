@@ -13,7 +13,8 @@ export const AGENTS = new Map([
 ]);
 
 // Send hands one email over for delivery. If it comes back without an
-// error, the email is on its way.
+// error, the email is on its way. If the email is refused, it throws
+// NotSent.
 export type Send = (message: emails.Message) => void;
 
 // Clock answers with the time at this moment, in seconds since 1970.
@@ -22,6 +23,11 @@ export type Clock = () => number;
 // The desk cannot do what it was asked.
 export class DeskError extends Error {
   override name = 'DeskError';
+}
+
+// An email was refused, so it is not on its way.
+export class NotSent extends Error {
+  override name = 'NotSent';
 }
 
 // The steps of a ticket, with the parts that they share.

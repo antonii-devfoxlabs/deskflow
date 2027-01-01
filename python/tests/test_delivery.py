@@ -2,7 +2,10 @@
 
 from pathlib import Path
 
+import pytest
+
 from deskflow import delivery
+from deskflow.desk import NotSent
 from deskflow.emails import Message
 from deskflow.vendor.mailer import Mailer, outbox
 
@@ -19,6 +22,12 @@ def test_every_email_goes_to_the_mailer_that_was_passed_in() -> None:
             "text": "Hello Ada",
         }
     ]
+
+
+def test_a_refused_email_is_not_sent() -> None:
+    send = delivery.through(Mailer("deskflow"))
+    with pytest.raises(NotSent, match="grace"):
+        send(Message("grace", "Ticket 1", "Hello Grace"))
 
 
 def test_a_logged_send_sends_and_writes_a_line(tmp_path: Path) -> None:

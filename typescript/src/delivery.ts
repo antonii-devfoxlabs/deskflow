@@ -2,20 +2,27 @@
 
 import { appendFileSync } from 'node:fs';
 
-import type { Send } from './desk.ts';
-import type { Mailer } from './vendor/mailer.ts';
+import { NotSent, type Send } from './desk.ts';
+import { type Mailer, Refused } from './vendor/mailer.ts';
 
 const DESK_EMAIL = 'desk@example.com';
 
 // Make the send that hands every email to this mailer.
 export function through(mailer: Mailer): Send {
   return (message) => {
-    mailer.send({
-      from: DESK_EMAIL,
-      to: [message.to],
-      subject: message.subject,
-      text: message.body,
-    });
+    try {
+      mailer.send({
+        from: DESK_EMAIL,
+        to: [message.to],
+        subject: message.subject,
+        text: message.body,
+      });
+    } catch (error) {
+      if (error instanceof Refused) {
+        throw new NotSent(error.message, { cause: error });
+      }
+      throw error;
+    }
   };
 }
 

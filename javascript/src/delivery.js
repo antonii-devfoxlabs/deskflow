@@ -2,6 +2,9 @@
 
 import { appendFileSync } from 'node:fs';
 
+import { NotSent } from './desk.js';
+import { Refused } from './vendor/mailer.js';
+
 /** @import { Send } from './desk.js' */
 /** @import { Mailer } from './vendor/mailer.js' */
 
@@ -14,12 +17,19 @@ const DESK_EMAIL = 'desk@example.com';
  */
 export function through(mailer) {
   return (message) => {
-    mailer.send({
-      from: DESK_EMAIL,
-      to: [message.to],
-      subject: message.subject,
-      text: message.body,
-    });
+    try {
+      mailer.send({
+        from: DESK_EMAIL,
+        to: [message.to],
+        subject: message.subject,
+        text: message.body,
+      });
+    } catch (error) {
+      if (error instanceof Refused) {
+        throw new NotSent(error.message, { cause: error });
+      }
+      throw error;
+    }
   };
 }
 

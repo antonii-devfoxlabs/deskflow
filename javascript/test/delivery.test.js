@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 
 import * as delivery from '../src/delivery.js';
+import { NotSent } from '../src/desk.js';
 import { Mailer, outbox } from '../src/vendor/mailer.js';
 
 test('every email goes to the mailer that was passed in', () => {
@@ -25,6 +26,14 @@ test('every email goes to the mailer that was passed in', () => {
       text: 'Hello Ada',
     },
   ]);
+});
+
+test('a refused email is not sent', () => {
+  const send = delivery.through(new Mailer('deskflow'));
+  assert.throws(
+    () => send({ to: 'grace', subject: 'Ticket 1', body: 'Hello Grace' }),
+    NotSent,
+  );
 });
 
 test('a logged send sends, and writes a line', (t) => {

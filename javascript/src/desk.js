@@ -14,7 +14,8 @@ export const AGENTS = new Map([
 
 /**
  * Send hands one email over for delivery. If it comes back without an
- * error, the email is on its way.
+ * error, the email is on its way. If the email is refused, it throws
+ * NotSent.
  * @callback Send
  * @param {Message} message
  * @returns {void}
@@ -29,6 +30,11 @@ export const AGENTS = new Map([
 // The desk cannot do what it was asked.
 export class DeskError extends Error {
   name = 'DeskError';
+}
+
+// An email was refused, so it is not on its way.
+export class NotSent extends Error {
+  name = 'NotSent';
 }
 
 // The steps of a ticket, with the parts that they share.

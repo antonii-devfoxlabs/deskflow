@@ -10,6 +10,11 @@ export type Email = {
 // Every email the provider was handed, by any Mailer, oldest first.
 export const outbox: Email[] = [];
 
+// The provider does not take this email.
+export class Refused extends Error {
+  override name = 'Refused';
+}
+
 export class Mailer {
   readonly account: string;
 
@@ -18,6 +23,11 @@ export class Mailer {
   }
 
   send(email: Email): void {
+    for (const address of email.to) {
+      if (!address.includes('@')) {
+        throw new Refused(`${address} is not an address`);
+      }
+    }
     outbox.push({ ...email });
   }
 }
