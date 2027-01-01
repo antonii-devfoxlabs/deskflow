@@ -23,6 +23,8 @@ def main() -> None:
     with closing(wiring.choose(os.environ)) as factory:
         app = wiring.build(factory)
         ticket = desk.find_for(app.tickets, int(number), agent)
+        # Whoever opens a ticket starts work on it.
+        app.tickets.save({**ticket, "started": 1})
         print(screens.page(ticket))
         if word:
             print(more(ticket, word))

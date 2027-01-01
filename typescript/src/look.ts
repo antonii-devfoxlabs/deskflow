@@ -17,6 +17,8 @@ if (![1, 3].includes(words.length) || !known) {
 using factory = wiring.choose(process.env);
 const app = wiring.build(factory);
 const ticket = findFor(app.tickets, Number(number), agent);
+// Whoever opens a ticket starts work on it.
+app.tickets.save({ ...ticket, started: 1 });
 console.log(screens.page(ticket));
 if (word !== '') {
   console.log(more(ticket, word));

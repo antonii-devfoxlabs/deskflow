@@ -132,3 +132,13 @@ test('an agent gets the first words of an answer', (t) => {
   const printed = run(folder, 'practice', 'look.ts', '2', 'greeting', 'Omar');
   assert.match(printed, /  greeting  Hello Ben,\n$/);
 });
+
+test('a ticket that was opened is in progress', (t) => {
+  const folder = emptyFolder(t);
+  run(folder, 'practice', 'main.ts');
+  const call = ['ada@example.com', 'The app is slow', 'slow', 'normal'];
+  run(folder, 'practice', 'new.ts', ...call);
+  run(folder, 'practice', 'look.ts', '3');
+  const page = run(folder, 'practice', 'look.ts', '3');
+  assert.match(page, /  status    in progress\n/);
+});
