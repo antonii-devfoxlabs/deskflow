@@ -3,7 +3,7 @@
 import time
 from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Protocol
+from typing import Protocol, cast
 
 from deskflow import delivery, storage
 from deskflow.desk import (
@@ -13,8 +13,12 @@ from deskflow.desk import (
     Send,
     TicketRepository,
 )
+from deskflow.guard import Guard
 from deskflow.memory import MemoryFactory
 from deskflow.vendor.mailer import Mailer
+
+# What a program may ask the tickets for, if it only shows something.
+READS = ["get", "active"]
 
 
 @dataclass(frozen=True)
@@ -87,6 +91,11 @@ def build(factory: PartsFactory) -> App:
     send = factory.send()
     desk = Desk(tickets, factory.customers(), send, clock)
     return App(tickets, send, clock, desk)
+
+
+def reader(factory: PartsFactory) -> TicketRepository:
+    """The tickets for a program that only shows something."""
+    return cast(TicketRepository, Guard(factory.tickets(), READS))
 
 
 def choose(settings: Mapping[str, str]) -> ProgramFactory:

@@ -4,5 +4,5 @@ import * as screens from './screens.ts';
 import * as wiring from './wiring.ts';
 
 using factory = wiring.choose(process.env);
-const app = wiring.build(factory);
-console.log(screens.overview(app.tickets.active()));
+const tickets = wiring.reader(factory);
+console.log(screens.overview(tickets.active()));

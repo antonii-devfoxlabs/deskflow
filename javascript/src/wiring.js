@@ -2,6 +2,7 @@
 
 import * as delivery from './delivery.js';
 import { Desk } from './desk.js';
+import { guard } from './guard.js';
 import { MemoryFactory } from './memory.js';
 import * as storage from './storage.js';
 import { Mailer } from './vendor/mailer.js';
@@ -26,6 +27,9 @@ import { Mailer } from './vendor/mailer.js';
  * calls.
  * @typedef {PartsFactory & Disposable & { reset: () => void }} ProgramFactory
  */
+
+// What a program may ask the tickets for, if it only shows something.
+const READS = ['get', 'active'];
 
 // Keeps the data in one SQLite file. Emails go out through the send
 // that it was given.
@@ -71,6 +75,15 @@ export function build(factory) {
   const send = factory.send();
   const desk = new Desk(tickets, factory.customers(), send, clock);
   return { tickets, send, clock, desk };
+}
+
+/**
+ * The tickets for a program that only shows something.
+ * @param {PartsFactory} factory
+ * @returns {TicketRepository}
+ */
+export function reader(factory) {
+  return guard(factory.tickets(), READS);
 }
 
 /**

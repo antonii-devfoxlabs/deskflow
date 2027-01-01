@@ -14,10 +14,8 @@ if (![1, 3].includes(words.length) || !known) {
   throw new Error('Give a number, or also customer or greeting, and a name.');
 }
 using factory = wiring.choose(process.env);
-const app = wiring.build(factory);
-const ticket = findFor(app.tickets, Number(number), agent);
-// Whoever opens a ticket starts work on it.
-app.tickets.save({ ...ticket, started: 1 });
+const tickets = wiring.reader(factory);
+const ticket = findFor(tickets, Number(number), agent);
 console.log(screens.page(ticket));
 if (word !== '') {
   console.log(more(ticket, word));

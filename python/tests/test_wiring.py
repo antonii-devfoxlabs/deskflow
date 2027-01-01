@@ -5,7 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from deskflow import delivery, morning, wiring
+from deskflow import delivery, desk, morning, wiring
+from deskflow.guard import NotOpen
 from deskflow.memory import MemoryFactory
 from deskflow.vendor.mailer import outbox
 
@@ -80,6 +81,19 @@ def test_reset_empties_a_desk_that_is_already_built() -> None:
             )
             factory.reset()
             assert app.tickets.get(number) is None
+
+
+def test_a_reader_shows_a_ticket_and_saves_none() -> None:
+    factory = MemoryFactory()
+    app = wiring.build(factory)
+    number = app.desk.submit(
+        "ada@example.com", "Refund, please", "refund", "high"
+    )
+    tickets = wiring.reader(factory)
+    ticket = desk.find(tickets, number)
+    assert ticket["subject"] == "Refund, please"
+    with pytest.raises(NotOpen, match="save is not open here"):
+        tickets.save({**ticket, "started": 1})
 
 
 def test_a_mode_that_nobody_knows_is_refused() -> None:

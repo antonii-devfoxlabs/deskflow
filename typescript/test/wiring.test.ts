@@ -7,6 +7,8 @@ import { join } from 'node:path';
 import { type TestContext, test } from 'node:test';
 
 import * as delivery from '../src/delivery.ts';
+import { find } from '../src/desk.ts';
+import { NotOpen } from '../src/guard.ts';
 import { MemoryFactory } from '../src/memory.ts';
 import * as morning from '../src/morning.ts';
 import { outbox } from '../src/vendor/mailer.ts';
@@ -103,6 +105,24 @@ test('reset empties a desk that is already built', () => {
     factory.reset();
     assert.equal(app.tickets.get(number), undefined);
   }
+});
+
+test('a reader shows a ticket and saves none', () => {
+  const factory = new MemoryFactory();
+  const app = wiring.build(factory);
+  const number = app.desk.submit(
+    'ada@example.com',
+    'Refund, please',
+    'refund',
+    'high',
+  );
+  const tickets = wiring.reader(factory);
+  const ticket = find(tickets, number);
+  assert.equal(ticket.subject, 'Refund, please');
+  assert.throws(
+    () => tickets.save({ ...ticket, started: 1 }),
+    new NotOpen('save is not open here'),
+  );
 });
 
 test('a mode that nobody knows is refused', () => {

@@ -4,5 +4,5 @@ import * as screens from './screens.js';
 import * as wiring from './wiring.js';
 
 using factory = wiring.choose(process.env);
-const app = wiring.build(factory);
-console.log(screens.overview(app.tickets.active()));
+const tickets = wiring.reader(factory);
+console.log(screens.overview(tickets.active()));

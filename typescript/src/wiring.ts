@@ -10,9 +10,13 @@ import {
   type Send,
   type TicketRepository,
 } from './desk.ts';
+import { guard } from './guard.ts';
 import { MemoryFactory } from './memory.ts';
 import * as storage from './storage.ts';
 import { Mailer } from './vendor/mailer.ts';
+
+// What a program may ask the tickets for, if it only shows something.
+const READS: (keyof TicketRepository)[] = ['get', 'active'];
 
 // The parts of Deskflow, made and joined.
 export type App = {
@@ -83,6 +87,11 @@ export function build(factory: PartsFactory): App {
   const send = factory.send();
   const desk = new Desk(tickets, factory.customers(), send, clock);
   return { tickets, send, clock, desk };
+}
+
+// The tickets for a program that only shows something.
+export function reader(factory: PartsFactory): TicketRepository {
+  return guard(factory.tickets(), READS);
 }
 
 // Choose the factory for the place where the program runs.

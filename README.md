@@ -239,6 +239,14 @@ The customer is loaded at the first look. If this fails, the page of the
 ticket is still there, and the next look asks again. Each step of the desk
 reads the customer before it saves, so a failed load changes nothing.
 
+### Programs that only show something
+
+The look program and the overview program change nothing. So they do not
+get the tickets themselves. `wiring.reader` gives them the tickets behind
+a guard, from the file `guard`. Its list is short: `get` and `active`. Any
+other name stops the program with an error, and so does a new method that
+nobody thought of. The guard works in front of any object.
+
 ### Where the files go
 
 The programs keep the tickets in `deskflow.db`, and write a line to

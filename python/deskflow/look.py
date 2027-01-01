@@ -21,10 +21,8 @@ def main() -> None:
         sys.exit("Give a number, or also customer or greeting, and a name.")
     number, word, agent = words
     with closing(wiring.choose(os.environ)) as factory:
-        app = wiring.build(factory)
-        ticket = desk.find_for(app.tickets, int(number), agent)
-        # Whoever opens a ticket starts work on it.
-        app.tickets.save({**ticket, "started": 1})
+        tickets = wiring.reader(factory)
+        ticket = desk.find_for(tickets, int(number), agent)
         print(screens.page(ticket))
         if word:
             print(more(ticket, word))

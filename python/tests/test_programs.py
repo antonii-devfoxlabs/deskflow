@@ -127,10 +127,11 @@ def test_an_agent_gets_the_first_words_of_an_answer(tmp_path: Path) -> None:
     assert printed.endswith("  greeting  Hello Ben,\n")
 
 
-def test_a_ticket_that_was_opened_is_in_progress(tmp_path: Path) -> None:
+def test_a_look_at_a_ticket_changes_nothing(tmp_path: Path) -> None:
     run(tmp_path, "practice", "deskflow")
     call = ["ada@example.com", "The app is slow", "slow", "normal"]
     run(tmp_path, "practice", "deskflow.new", *call)
-    run(tmp_path, "practice", "deskflow.look", "3")
-    page = run(tmp_path, "practice", "deskflow.look", "3")
-    assert "  status    in progress\n" in page
+    first = run(tmp_path, "practice", "deskflow.look", "3")
+    second = run(tmp_path, "practice", "deskflow.look", "3")
+    assert "  status    open\n" in first
+    assert second == first

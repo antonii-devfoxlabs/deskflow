@@ -11,8 +11,8 @@ from deskflow import screens, wiring
 
 def main() -> None:
     with closing(wiring.choose(os.environ)) as factory:
-        app = wiring.build(factory)
-        print(screens.overview(app.tickets.active()))
+        tickets = wiring.reader(factory)
+        print(screens.overview(tickets.active()))
 
 
 if __name__ == "__main__":
