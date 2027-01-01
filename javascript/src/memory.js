@@ -35,6 +35,14 @@ export class MemoryTickets {
     return structuredClone(this.#kept.get(number));
   }
 
+  brief(number) {
+    const ticket = this.get(number);
+    if (ticket === undefined) {
+      return undefined;
+    }
+    return { ...ticket, customer: ticket.customer.id };
+  }
+
   active() {
     return [...this.#kept.values()]
       .filter((ticket) => !ticket.closed && !this.#removed.has(ticket.id))

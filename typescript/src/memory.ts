@@ -43,6 +43,14 @@ export class MemoryTickets implements TicketRepository {
     return structuredClone(this.#kept.get(number));
   }
 
+  brief(number: number): TicketRow | undefined {
+    const ticket = this.get(number);
+    if (ticket === undefined) {
+      return undefined;
+    }
+    return { ...ticket, customer: ticket.customer.id };
+  }
+
   active(): TicketRow[] {
     return [...this.#kept.values()]
       .filter((ticket) => !ticket.closed && !this.#removed.has(ticket.id))

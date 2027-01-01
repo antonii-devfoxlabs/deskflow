@@ -72,9 +72,7 @@ export class SqliteTickets implements TicketRepository {
   }
 
   get(number: number): Ticket | undefined {
-    const row = this.#database
-      .prepare(`${TICKETS} AND id = ?`)
-      .get(number) as TicketRow | undefined;
+    const row = this.brief(number);
     if (row === undefined) {
       return undefined;
     }
@@ -82,6 +80,12 @@ export class SqliteTickets implements TicketRepository {
       .prepare('SELECT * FROM customers WHERE id = ?')
       .get(row.customer) as Customer;
     return { ...row, customer };
+  }
+
+  brief(number: number): TicketRow | undefined {
+    return this.#database.prepare(`${TICKETS} AND id = ?`).get(number) as
+      | TicketRow
+      | undefined;
   }
 
   active(): TicketRow[] {

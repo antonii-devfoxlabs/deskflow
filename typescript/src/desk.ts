@@ -33,6 +33,8 @@ export interface TicketRepository {
   // One ticket with the customer who sent it, or undefined. It is a
   // copy: a change counts only after save.
   get(number: number): Ticket | undefined;
+  // One ticket with only the number of its customer, or undefined.
+  brief(number: number): TicketRow | undefined;
   // The tickets the desk still works on, the most urgent first. In this
   // list, a ticket has only the number of its customer.
   active(): TicketRow[];
@@ -40,7 +42,7 @@ export interface TicketRepository {
   add(drafts: NewTicket[]): number[];
   // Keep a ticket that came from get, as it is now.
   save(ticket: Ticket): void;
-  // Hide a ticket from get and active; it is not deleted. Its number
+  // Hide a ticket from get, brief and active; it is not deleted. Its number
   // stays taken.
   remove(number: number): void;
 }

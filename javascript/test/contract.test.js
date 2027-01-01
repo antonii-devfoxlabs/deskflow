@@ -50,6 +50,15 @@ for (const { name, open } of storages) {
     assert.deepEqual(structuredClone(tickets.get(added.id)), changed);
   });
 
+  test(`${name}: a brief ticket has only its customer's number`, () => {
+    const tickets = open();
+    const [number] = tickets.add([draft()]);
+    const expected = { ...draft(), id: number, customer: 1 };
+    assert.deepEqual(structuredClone(tickets.brief(number)), expected);
+    tickets.remove(number);
+    assert.equal(tickets.brief(number), undefined);
+  });
+
   test(`${name}: only save keeps a change`, () => {
     const tickets = open();
     const [number] = tickets.add([draft()]);

@@ -39,6 +39,8 @@ export const AGENTS = new Map([
  * @property {(number: number) => object | undefined} get
  *   One ticket with the customer who sent it, or undefined. It is a
  *   copy: a change counts only after save.
+ * @property {(number: number) => object | undefined} brief
+ *   One ticket with only the number of its customer, or undefined.
  * @property {() => object[]} active
  *   The tickets the desk still works on, the most urgent first. In this
  *   list, a ticket has only the number of its customer.
@@ -47,8 +49,8 @@ export const AGENTS = new Map([
  * @property {(ticket: object) => void} save
  *   Keep a ticket that came from get, as it is now.
  * @property {(number: number) => void} remove
- *   Hide a ticket from get and active; it is not deleted. Its number
- *   stays taken.
+ *   Hide a ticket from get, brief and active; it is not deleted. Its
+ *   number stays taken.
  */
 
 /**

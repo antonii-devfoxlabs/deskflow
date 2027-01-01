@@ -69,15 +69,19 @@ class SqliteTickets:
         self._database = database
 
     def get(self, number: int) -> dict[str, Any] | None:
-        row = self._database.execute(
-            f"{TICKETS} AND id = ?", (number,)
-        ).fetchone()
+        row = self.brief(number)
         if row is None:
             return None
         customer = self._database.execute(
             "SELECT * FROM customers WHERE id = ?", (row["customer"],)
         ).fetchone()
         return {**row, "customer": dict(customer)}
+
+    def brief(self, number: int) -> dict[str, Any] | None:
+        row = self._database.execute(
+            f"{TICKETS} AND id = ?", (number,)
+        ).fetchone()
+        return None if row is None else dict(row)
 
     def active(self) -> list[dict[str, Any]]:
         rows = self._database.execute(

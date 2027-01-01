@@ -18,7 +18,7 @@ export type Customer = {
   plan: string;
 };
 
-// A ticket in a list: its customer is only a number.
+// A ticket in brief or in a list: its customer is only a number.
 export type TicketRow = {
   id: number;
   customer: number;
