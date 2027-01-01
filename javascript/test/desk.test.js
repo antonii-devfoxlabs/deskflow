@@ -115,7 +115,7 @@ test('only an urgent message is loud', () => {
   desk.assign(calm, 'Omar');
   assert.equal(mail.sent.at(-1)?.sound, 'none');
   desk.assign(number, 'Omar');
-  assert.equal(mail.sent.at(-1)?.sound, 'siren');
+  assert.equal(mail.sent.at(-1)?.sound, 'critical');
 });
 
 test('a page shows a ticket nobody has', () => {

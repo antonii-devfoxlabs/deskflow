@@ -1,7 +1,7 @@
-// The push provider's SDK, version 1. No alert leaves: see the list.
+// The push provider's SDK, version 2. No alert leaves: see the list.
 
 // What a phone can play. The loud one rings, even at night.
-const SOUNDS = ['none', 'siren'];
+const SOUNDS = ['none', 'critical'];
 
 // Every alert the provider was handed, by any Push, oldest first.
 export const alerts = [];

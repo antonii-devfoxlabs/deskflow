@@ -129,7 +129,7 @@ def test_only_an_urgent_message_is_loud(desk: Desk, mail: FakeMail) -> None:
     desk.assign(calm, "Omar")
     assert mail.sent[-1].sound == "none"
     desk.assign(number, "Omar")
-    assert mail.sent[-1].sound == "siren"
+    assert mail.sent[-1].sound == "critical"
 
 
 def test_a_page_shows_a_ticket_nobody_has(

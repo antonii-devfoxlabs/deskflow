@@ -6,7 +6,7 @@
  * @property {string} to
  * @property {string} subject
  * @property {string} body
- * @property {string} [sound] what a phone plays: 'none', or 'siren' if
+ * @property {string} [sound] what a phone plays: 'none', or 'critical' if
  *   it is urgent
  */
 
@@ -31,7 +31,7 @@ export function assigned(ticket, to) {
   if (ticket.priority === 'urgent') {
     const { customer } = ticket;
     body += `\nCustomer: ${customer.name}, ${customer.email}`;
-    sound = 'siren';
+    sound = 'critical';
   }
   return { ...message(to, `Ticket ${ticket.id} is yours`, body), sound };
 }

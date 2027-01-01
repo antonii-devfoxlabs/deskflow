@@ -91,9 +91,14 @@ test('a very long word is cut too', () => {
 test('an alert has a title, a text and a sound', () => {
   alerts.length = 0;
   const send = channels.push(new Push('deskflow'));
-  send({ ...message('phone-17', 'Ticket 1', 'Hello'), sound: 'siren' });
+  send({ ...message('phone-17', 'Ticket 1', 'Hello'), sound: 'critical' });
   assert.deepEqual(alerts, [
-    { device: 'phone-17', title: 'Ticket 1', text: 'Hello', sound: 'siren' },
+    {
+      device: 'phone-17',
+      title: 'Ticket 1',
+      text: 'Hello',
+      sound: 'critical',
+    },
   ]);
 });
 

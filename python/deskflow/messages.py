@@ -11,7 +11,7 @@ class Message:
     to: str
     subject: str
     body: str
-    # What a phone plays: "none", or "siren" if it is urgent.
+    # What a phone plays: "none", or "critical" if it is urgent.
     sound: str = "none"
 
 
@@ -32,7 +32,7 @@ def assigned(ticket: dict[str, Any], to: str) -> Message:
     if ticket["priority"] == "urgent":
         customer = ticket["customer"]
         body += f"\nCustomer: {customer['name']}, {customer['email']}"
-        sound = "siren"
+        sound = "critical"
     subject = f"Ticket {ticket['id']} is yours"
     return Message(to, subject, body, sound)
 

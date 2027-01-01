@@ -81,13 +81,13 @@ def test_a_very_long_word_is_cut_too() -> None:
 def test_an_alert_has_a_title_a_text_and_a_sound() -> None:
     alerts.clear()
     send = channels.push(Push("deskflow"))
-    send(Message("phone-17", "Ticket 1", "Hello", sound="siren"))
+    send(Message("phone-17", "Ticket 1", "Hello", sound="critical"))
     assert alerts == [
         {
             "device": "phone-17",
             "title": "Ticket 1",
             "text": "Hello",
-            "sound": "siren",
+            "sound": "critical",
         }
     ]
 
