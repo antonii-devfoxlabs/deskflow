@@ -1,0 +1,56 @@
+"""The channels: each one hands a message to its own provider."""
+
+import textwrap
+
+from deskflow.desk import NotSent, Send
+from deskflow.messages import Message
+from deskflow.vendor.chat import Chat, Unknown
+from deskflow.vendor.mailer import Mailer, Refused
+from deskflow.vendor.sms import LIMIT, Rejected, Sms
+
+DESK_EMAIL = "desk@example.com"
+LAST_LINE = "Deskflow Ltd, 5 Mill Road, Leeds"
+
+
+def email(mailer: Mailer) -> Send:
+    """An email has a subject, and ends with the company's address."""
+
+    def deliver(message: Message) -> None:
+        try:
+            mailer.send(
+                sender=DESK_EMAIL,
+                to=[message.to],
+                subject=message.subject,
+                text=f"{message.body}\n\n{LAST_LINE}",
+            )
+        except Refused as error:
+            raise NotSent(str(error)) from error
+
+    return deliver
+
+
+def chat(provider: Chat) -> Send:
+    """A post has no subject, so its first line is bold."""
+
+    def deliver(message: Message) -> None:
+        text = f"*{message.subject}*\n{message.body}"
+        try:
+            provider.post(message.to, text)
+        except Unknown as error:
+            raise NotSent(str(error)) from error
+
+    return deliver
+
+
+def sms(provider: Sms) -> Send:
+    """A long text goes out in parts, and no word is lost."""
+
+    def deliver(message: Message) -> None:
+        words = f"{message.subject}. {message.body}"
+        try:
+            for part in textwrap.wrap(words, LIMIT, replace_whitespace=False):
+                provider.text(message.to, part)
+        except Rejected as error:
+            raise NotSent(str(error)) from error
+
+    return deliver

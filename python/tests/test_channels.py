@@ -1,0 +1,63 @@
+"""The channels, tested against the providers' stand-ins."""
+
+import pytest
+
+from deskflow import channels
+from deskflow.desk import NotSent
+from deskflow.messages import Message
+from deskflow.vendor.chat import Chat, posts
+from deskflow.vendor.mailer import Mailer, outbox
+from deskflow.vendor.sms import Sms, texts
+
+BEN = "+44 7700 900456"
+
+
+def test_an_email_has_a_subject_and_ends_with_the_address() -> None:
+    outbox.clear()
+    send = channels.email(Mailer("deskflow"))
+    send(Message("ada@example.com", "Ticket 1", "Hello Ada"))
+    assert outbox == [
+        {
+            "from": "desk@example.com",
+            "to": ["ada@example.com"],
+            "subject": "Ticket 1",
+            "text": "Hello Ada\n\nDeskflow Ltd, 5 Mill Road, Leeds",
+        }
+    ]
+
+
+def test_a_post_starts_with_the_subject_in_bold() -> None:
+    posts.clear()
+    channels.chat(Chat("deskflow"))(Message("@ada", "Ticket 1", "Hello Ada"))
+    assert posts == [{"name": "@ada", "text": "*Ticket 1*\nHello Ada"}]
+
+
+def test_a_short_text_is_one_sms() -> None:
+    texts.clear()
+    channels.sms(Sms("deskflow"))(Message(BEN, "Ticket 2", "Hello Ben"))
+    assert texts == [{"number": BEN, "words": "Ticket 2. Hello Ben"}]
+
+
+def test_a_long_text_goes_out_in_parts_and_no_word_is_lost() -> None:
+    texts.clear()
+    body = " ".join(f"word{number}" for number in range(60))
+    channels.sms(Sms("deskflow"))(Message(BEN, "Ticket 2", body))
+    parts = [text["words"] for text in texts]
+    assert len(parts) == 3
+    assert " ".join(parts) == f"Ticket 2. {body}"
+
+
+def test_a_very_long_word_is_cut_too() -> None:
+    texts.clear()
+    channels.sms(Sms("deskflow"))(Message(BEN, "Ticket 2", "x" * 400))
+    assert sum(text["words"].count("x") for text in texts) == 400
+
+
+def test_a_refusal_is_heard_as_not_sent_on_every_channel() -> None:
+    for send in [
+        channels.email(Mailer("deskflow")),
+        channels.chat(Chat("deskflow")),
+        channels.sms(Sms("deskflow")),
+    ]:
+        with pytest.raises(NotSent, match="nobody"):
+            send(Message("nobody", "Ticket 1", "Hello"))
