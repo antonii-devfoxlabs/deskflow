@@ -193,6 +193,9 @@ def draft(
     customer = customers.get(call.email)
     if customer is None:
         raise DeskError(f"no customer has the address {call.email}")
+    if call.priority not in rules.PRIORITIES:
+        words = ", ".join(rules.PRIORITIES)
+        raise DeskError(f"{call.priority} is not one of {words}")
     facts = rules.Facts(call.category, call.priority, customer["plan"])
     return {
         "customer": customer,

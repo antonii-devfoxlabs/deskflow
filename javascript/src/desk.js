@@ -201,6 +201,10 @@ export function draft(customers, call, now) {
   if (customer === undefined) {
     throw new DeskError(`no customer has the address ${email}`);
   }
+  if (!rules.PRIORITIES.includes(priority)) {
+    const words = rules.PRIORITIES.join(', ');
+    throw new DeskError(`${priority} is not one of ${words}`);
+  }
   const facts = { category, priority, plan: customer.plan };
   return {
     customer,

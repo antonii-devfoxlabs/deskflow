@@ -30,6 +30,8 @@ const HOURS = new Map([
   ['normal', 24],
 ]);
 
+export const PRIORITIES = ['urgent', 'high', 'normal', 'low', 'vip'];
+
 // Every ticket has a limit, by its priority: 72 hours if not listed.
 function usual({ priority }: Facts): number {
   return HOURS.get(priority) ?? 72;

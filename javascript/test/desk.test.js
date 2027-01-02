@@ -63,6 +63,15 @@ test('a ticket can get more time', () => {
   assert.ok(find(tickets, number).due > before);
 });
 
+test('a misspelt priority is refused', () => {
+  assert.throws(
+    () => desk.submit('ada@example.com', 'It is down', 'crash', 'urgnt'),
+    /urgnt is not one of/,
+  );
+  assert.deepEqual(tickets.active(), []);
+  assert.deepEqual(mail.sent, []);
+});
+
 test('a missing ticket is refused', () => {
   assert.throws(() => find(tickets, 7), /no ticket 7/);
   assert.throws(() => desk.assign(7, 'Grace'), /no ticket 7/);

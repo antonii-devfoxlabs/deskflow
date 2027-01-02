@@ -33,6 +33,8 @@ Limit = Callable[[Facts], int | None]
 
 HOURS = {"urgent": 2, "high": 8, "normal": 24}
 
+PRIORITIES = ["urgent", "high", "normal", "low", "vip"]
+
 
 def usual(facts: Facts) -> int:
     """Every ticket has a limit, by its priority: 72 hours if not listed."""

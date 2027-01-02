@@ -78,6 +78,15 @@ def test_a_ticket_can_get_more_time(
     assert find(tickets, number)["due"] > before
 
 
+def test_a_misspelt_priority_is_refused(
+    desk: Desk, tickets: TicketRepository, mail: FakeMail
+) -> None:
+    with pytest.raises(DeskError, match="urgnt is not one of"):
+        desk.submit("ada@example.com", "It is down", "crash", "urgnt")
+    assert tickets.active() == []
+    assert mail.sent == []
+
+
 def test_a_missing_ticket_is_refused(
     desk: Desk, tickets: TicketRepository
 ) -> None:
