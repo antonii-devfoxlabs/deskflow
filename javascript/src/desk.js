@@ -9,6 +9,7 @@ import * as messages from './messages.js';
 import { TicketId } from './number.js';
 import * as rules from './rules.js';
 import { move, State } from './state.js';
+import { count, Turns } from './ways.js';
 
 /**
  * @import { Message } from './messages.js'
@@ -149,16 +150,19 @@ export class Desk {
       }
       atWork.delete(agent);
     }
-    const agents = [...atWork.keys()];
-    if (agents.length === 0) return [];
+    if (atWork.size === 0) return [];
     const active = this.#tickets.active();
-    const free = active.filter((ticket) => ticket.assignee === null);
-    const given = free.map((ticket, index) => [
-      ticket.id,
-      agents[index % agents.length],
-    ]);
-    for (const [number, agent] of given) {
-      this.assign(number, agent);
+    const loads = count(active, atWork.keys());
+    const given = [];
+    let way = new Turns();
+    for (const row of active) {
+      if (row.assignee === null) {
+        const agent = way.pick(loads, given.length);
+        this.assign(row.id, agent);
+        given.push([row.id, agent]);
+        loads.set(agent, loads.get(agent) + 1);
+        way = way.after(loads, given.length);
+      }
     }
     return given;
   }

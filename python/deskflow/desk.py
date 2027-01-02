@@ -2,7 +2,6 @@
 
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from itertools import cycle
 from types import MappingProxyType
 from typing import Any, Protocol
 
@@ -14,6 +13,7 @@ from deskflow.deadline import Hours, SlaDeadline
 from deskflow.errors import DeskError
 from deskflow.number import TicketId
 from deskflow.state import State, move
+from deskflow.ways import Turns, Way, count
 
 # The whole program shares this list, so nobody may change it. Whoever
 # needs another list makes a copy.
@@ -155,11 +155,19 @@ class Desk:
             if agent not in at_work:
                 raise DeskError(f"no agent is called {agent}")
             del at_work[agent]
+        given: list[tuple[int, str]] = []
+        if not at_work:
+            return given
         active = self._tickets.active()
-        free = [row["id"] for row in active if row["assignee"] is None]
-        given = list(zip(free, cycle(at_work)))
-        for number, agent in given:
-            self.assign(number, agent)
+        loads = count(active, at_work)
+        way: Way = Turns()
+        for row in active:
+            if row["assignee"] is None:
+                agent = way.pick(loads, len(given))
+                self.assign(row["id"], agent)
+                given.append((row["id"], agent))
+                loads[agent] += 1
+                way = way.after(loads, len(given))
         return given
 
     def postpone(self, ticket: TicketId, hours: Hours) -> None:

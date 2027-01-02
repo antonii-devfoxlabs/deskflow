@@ -61,3 +61,19 @@ def test_an_agent_who_is_away_still_gets_the_morning_list(
 def test_if_nobody_is_at_work_the_tickets_wait(desk: Desk) -> None:
     refund(desk)
     assert desk.distribute(away=["Grace", "Omar", "Mia"]) == []
+
+
+def test_after_one_round_the_agent_with_the_fewest_is_next(
+    desk: Desk,
+) -> None:
+    for _ in range(7):
+        refund(desk)
+    desk.assign(1, "Omar")
+    desk.assign(2, "Omar")
+    assert desk.distribute(away=[]) == [
+        (3, "Grace"),
+        (4, "Omar"),
+        (5, "Mia"),
+        (6, "Grace"),
+        (7, "Mia"),
+    ]

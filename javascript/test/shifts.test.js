@@ -61,3 +61,16 @@ test('if nobody is at work, the tickets wait', () => {
   refund();
   assert.deepEqual(desk.distribute(['Grace', 'Omar', 'Mia']), []);
 });
+
+test('after one round, the agent with the fewest is next', () => {
+  for (let i = 0; i < 7; i += 1) refund();
+  desk.assign(1, 'Omar');
+  desk.assign(2, 'Omar');
+  assert.deepEqual(desk.distribute([]), [
+    [3, 'Grace'],
+    [4, 'Omar'],
+    [5, 'Mia'],
+    [6, 'Grace'],
+    [7, 'Mia'],
+  ]);
+});
