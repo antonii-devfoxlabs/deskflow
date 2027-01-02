@@ -1,5 +1,6 @@
 // The one place that makes every part and joins them.
 
+import { Email } from './address.js';
 import * as channels from './channels.js';
 import * as delivery from './delivery.js';
 import { Desk } from './desk.js';
@@ -96,7 +97,11 @@ export function reader(factory) {
  */
 export function choose(settings) {
   const mode = settings.DESKFLOW_MODE ?? 'real';
-  const stopped = (settings.DESKFLOW_STOPPED ?? '').split(' ');
+  const words = (settings.DESKFLOW_STOPPED ?? '').split(' ');
+  // A text with nothing in it still gives one word, an empty one.
+  const stopped = words
+    .filter((word) => word !== '')
+    .map((word) => new Email(word));
   if (mode === 'real') {
     const reached = delivery.reach({
       email: channels.email(new Mailer('deskflow')),

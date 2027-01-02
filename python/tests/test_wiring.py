@@ -82,6 +82,12 @@ def test_a_stopped_address_is_refused_in_both_modes(
         send(Message("grace@example.com", "Hello", "Hello"))
 
 
+def test_a_wrong_word_in_the_setting_stops_the_program() -> None:
+    settings = {"DESKFLOW_STOPPED": "ben@example.com,mia@example.com"}
+    with pytest.raises(ValueError, match="is not an email address"):
+        wiring.choose(settings)
+
+
 def test_a_stopped_person_is_reached_on_no_channel(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

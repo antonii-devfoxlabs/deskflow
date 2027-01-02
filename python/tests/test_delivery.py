@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 from deskflow import channels, delivery
+from deskflow.address import Email
 from deskflow.desk import NotSent
 from deskflow.memory import FakeMail
 from deskflow.messages import Message
@@ -34,7 +35,7 @@ def test_the_real_send_and_the_fake_refuse_in_the_same_way() -> None:
 
 def test_a_guarded_send_refuses_a_stopped_address() -> None:
     mail = FakeMail()
-    send = delivery.guarded(mail.send, ["omar@example.com"])
+    send = delivery.guarded(mail.send, [Email("omar@example.com")])
     with pytest.raises(NotSent, match="omar@example.com"):
         send(Message("omar@example.com", "Ticket 2 is yours", "Hello Omar"))
     assert mail.sent == []
@@ -42,7 +43,7 @@ def test_a_guarded_send_refuses_a_stopped_address() -> None:
 
 def test_a_guarded_send_hands_on_every_other_message() -> None:
     mail = FakeMail()
-    send = delivery.guarded(mail.send, ["omar@example.com"])
+    send = delivery.guarded(mail.send, [Email("omar@example.com")])
     hello = Message("grace@example.com", "Ticket 1 is yours", "Hello Grace")
     send(hello)
     assert mail.sent == [hello]
@@ -66,7 +67,7 @@ def test_a_logged_send_shows_a_refused_message_and_hands_on_the_no(
     tmp_path: Path,
 ) -> None:
     log = tmp_path / "messages.log"
-    guarded = delivery.guarded(FakeMail().send, ["omar@example.com"])
+    guarded = delivery.guarded(FakeMail().send, [Email("omar@example.com")])
     send = delivery.logged(guarded, str(log))
     with pytest.raises(NotSent):
         send(Message("omar@example.com", "Ticket 2 is yours", "Hello Omar"))

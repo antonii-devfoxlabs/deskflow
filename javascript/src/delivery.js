@@ -9,6 +9,7 @@ import { outbox } from './vendor/mailer.js';
 import { alerts } from './vendor/push.js';
 import { texts } from './vendor/sms.js';
 
+/** @import { Email } from './address.js' */
 /** @import { Contact } from './contacts.js' */
 /** @import { Send } from './desk.js' */
 
@@ -37,12 +38,12 @@ export function pretend() {}
 /**
  * Stand in front of a send, and refuse every stopped address.
  * @param {Send} send
- * @param {string[]} stopped
+ * @param {Email[]} stopped
  * @returns {Send}
  */
 export function guarded(send, stopped) {
   return (message) => {
-    if (stopped.includes(message.to)) {
+    if (stopped.some((email) => email.text === message.to)) {
       throw new NotSent(`messages to ${message.to} are stopped`);
     }
     send(message);

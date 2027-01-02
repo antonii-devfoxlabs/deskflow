@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
+import { Email } from '../src/address.js';
 import * as channels from '../src/channels.js';
 import * as delivery from '../src/delivery.js';
 import { NotSent } from '../src/desk.js';
@@ -44,7 +45,7 @@ test('the real send and the fake refuse in the same way', () => {
 
 test('a guarded send refuses a stopped address', () => {
   const mail = new FakeMail();
-  const send = delivery.guarded(mail.send, ['omar@example.com']);
+  const send = delivery.guarded(mail.send, [new Email('omar@example.com')]);
   const yours = {
     to: 'omar@example.com',
     subject: 'Ticket 2 is yours',
@@ -56,7 +57,7 @@ test('a guarded send refuses a stopped address', () => {
 
 test('a guarded send hands on every other message', () => {
   const mail = new FakeMail();
-  const send = delivery.guarded(mail.send, ['omar@example.com']);
+  const send = delivery.guarded(mail.send, [new Email('omar@example.com')]);
   const yours = {
     to: 'grace@example.com',
     subject: 'Ticket 1 is yours',
@@ -90,7 +91,9 @@ test('a logged send shows a refused message, and hands on the no', (t) => {
   const folder = mkdtempSync(join(tmpdir(), 'deskflow-'));
   t.after(() => rmSync(folder, { recursive: true }));
   const log = join(folder, 'messages.log');
-  const guarded = delivery.guarded(new FakeMail().send, ['omar@example.com']);
+  const guarded = delivery.guarded(new FakeMail().send, [
+    new Email('omar@example.com'),
+  ]);
   const send = delivery.logged(guarded, log);
   const yours = {
     to: 'omar@example.com',

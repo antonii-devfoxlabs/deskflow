@@ -102,6 +102,11 @@ for (const mode of ['real', 'practice']) {
   });
 }
 
+test('a wrong word in the setting stops the program', () => {
+  const settings = { DESKFLOW_STOPPED: 'ben@example.com,mia@example.com' };
+  assert.throws(() => wiring.choose(settings), /is not an email address/);
+});
+
 test('a stopped person is reached on no channel', (t) => {
   enterEmptyFolder(t);
   texts.length = 0;

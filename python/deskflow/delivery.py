@@ -4,6 +4,7 @@ import copy
 from collections.abc import Collection, Mapping
 
 from deskflow import contacts
+from deskflow.address import Email
 from deskflow.desk import NotSent, Send
 from deskflow.messages import Message
 from deskflow.vendor.chat import posts
@@ -33,11 +34,11 @@ def pretend(message: Message) -> None:
     """Take a message as a send does, and send it to nobody."""
 
 
-def guarded(send: Send, stopped: Collection[str]) -> Send:
+def guarded(send: Send, stopped: Collection[Email]) -> Send:
     """Stand in front of a send, and refuse every stopped address."""
 
     def send_or_refuse(message: Message) -> None:
-        if message.to in stopped:
+        if any(email.text == message.to for email in stopped):
             raise NotSent(f"messages to {message.to} are stopped")
         send(message)
 

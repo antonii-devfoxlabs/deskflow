@@ -2,6 +2,7 @@
 
 import type { DatabaseSync } from 'node:sqlite';
 
+import { Email } from './address.ts';
 import * as channels from './channels.ts';
 import * as delivery from './delivery.ts';
 import {
@@ -101,7 +102,11 @@ export function reader(factory: PartsFactory): TicketRepository {
 // Choose the factory for the place where the program runs.
 export function choose(settings: Settings): ProgramFactory {
   const mode = settings.DESKFLOW_MODE ?? 'real';
-  const stopped = (settings.DESKFLOW_STOPPED ?? '').split(' ');
+  const words = (settings.DESKFLOW_STOPPED ?? '').split(' ');
+  // A text with nothing in it still gives one word, an empty one.
+  const stopped = words
+    .filter((word) => word !== '')
+    .map((word) => new Email(word));
   if (mode === 'real') {
     const reached = delivery.reach({
       email: channels.email(new Mailer('deskflow')),

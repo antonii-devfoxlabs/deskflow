@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from typing import Protocol
 
 from deskflow import channels, delivery, storage
+from deskflow.address import Email
 from deskflow.desk import (
     Clock,
     CustomerRepository,
@@ -104,7 +105,8 @@ def reader(factory: PartsFactory) -> TicketRepository:
 def choose(settings: Mapping[str, str]) -> ProgramFactory:
     """Choose the factory for the place where the program runs."""
     mode = settings.get("DESKFLOW_MODE", "real")
-    stopped = settings.get("DESKFLOW_STOPPED", "").split()
+    words = settings.get("DESKFLOW_STOPPED", "").split()
+    stopped = [Email(word) for word in words]
     if mode == "real":
         reached = delivery.reach(
             {
