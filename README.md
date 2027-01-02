@@ -458,6 +458,34 @@ would get no ticket.
 The team is chosen once, when the ticket is opened. The ticket stays in
 this team, also when it is closed and opened again.
 
+### Who says yes, and who helps with a late ticket
+
+Every person at the desk knows one other person: whom to ask next. They are in
+the file `people`:
+
+| Person | May give back    | Asks next | A late ticket                          |
+| ------ | ---------------- | --------- | -------------------------------------- |
+| Mia    | Up to 20 euros   | Grace     | Goes up at once                        |
+| Grace  | Up to 50 euros   | Frida     | Goes up at once                        |
+| Omar   | Up to 50 euros   | Frida     | Goes up at once                        |
+| Frida  | Up to 500 euros  | Theo      | Goes up when it is two full hours late |
+| Theo   | Up to 5000 euros | Nobody    | Stays, however late it is              |
+
+Two questions go along this chain. `decides` starts with the person who wants
+to give money back, and stops at the first who may. More than 5000 euros is an
+error: nobody at the desk may say yes. `helps` starts with the agent who has the
+ticket, and the time decides how far it goes. Here the last person never says
+no. A ticket that nobody has starts with Frida.
+
+The refund program sends the question to the person who decides. This person
+says yes with the same command and their own name. Deskflow sends the messages
+only: it pays nothing, and it keeps no list of the questions. The program
+believes the name that you type: nobody signs in here.
+
+Start the escalate program once an hour. It remembers nothing, so if you start
+it twice, people get the message twice. Put a new person between two others
+with one more entry in `people`, and change whom the one below asks next.
+
 ### Who gets the new tickets
 
 Every morning the daily program gives the tickets that nobody has to the
