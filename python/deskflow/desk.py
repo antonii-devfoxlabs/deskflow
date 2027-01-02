@@ -67,6 +67,9 @@ class CustomerRepository(Protocol):
     def get(self, email: str) -> dict[str, Any] | None:
         """The customer with this address, or None."""
 
+    def add(self, name: str, email: str) -> None:
+        """Add a customer on the basic plan. The address must be new."""
+
 
 class DeskError(Exception):
     """The desk cannot do what it was asked."""
@@ -105,6 +108,12 @@ class Desk:
         self._customers = customers
         self._send = send
         self._clock = clock
+
+    def signup(self, name: str, email: str) -> None:
+        """Put a new customer on the list."""
+        if self._customers.get(email) is not None:
+            raise DeskError(f"{email} is on the list already")
+        self._customers.add(name, email)
 
     def submit(
         self, email: str, subject: str, category: str, priority: str
@@ -145,6 +154,12 @@ class Desk:
         for number, agent in given:
             self.assign(number, agent)
         return given
+
+    def postpone(self, number: int, hours: int) -> None:
+        """Give the desk more time to answer a ticket."""
+        ticket = find(self._tickets, number)
+        due = ticket["due"] + hours
+        self._tickets.save({**ticket, "due": due})
 
     def reply(self, number: int, text: str) -> None:
         """Send the agent's answer; the desk now waits for the customer."""

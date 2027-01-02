@@ -150,3 +150,9 @@ class SqliteCustomers:
             "SELECT * FROM customers WHERE email = ?", (email,)
         ).fetchone()
         return None if row is None else dict(row)
+
+    def add(self, name: str, email: str) -> None:
+        self._database.execute(
+            "INSERT INTO customers (name, email, plan) VALUES (?, ?, 'basic')",
+            (name, email),
+        )

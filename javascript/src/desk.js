@@ -58,6 +58,8 @@ export const AGENTS = new Map([
  * @typedef {object} CustomerRepository
  * @property {(email: string) => object | undefined} get
  *   The customer with this address, or undefined.
+ * @property {(name: string, email: string) => void} add
+ *   Add a customer on the basic plan. The address must be new.
  */
 
 // The desk cannot do what it was asked.
@@ -90,6 +92,14 @@ export class Desk {
     this.#customers = customers;
     this.#send = send;
     this.#clock = clock;
+  }
+
+  // Put a new customer on the list.
+  signup(name, email) {
+    if (this.#customers.get(email) !== undefined) {
+      throw new DeskError(`${email} is on the list already`);
+    }
+    this.#customers.add(name, email);
   }
 
   // Open a ticket for a customer, and return its number.
@@ -144,6 +154,13 @@ export class Desk {
       this.assign(number, agent);
     }
     return given;
+  }
+
+  // Give the desk more time to answer a ticket.
+  postpone(number, hours) {
+    const ticket = find(this.#tickets, number);
+    const due = ticket.due + hours;
+    this.#tickets.save({ ...ticket, due });
   }
 
   // Send the agent's answer; the desk now waits for the customer.

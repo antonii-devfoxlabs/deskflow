@@ -160,4 +160,12 @@ export class SqliteCustomers implements CustomerRepository {
       .prepare('SELECT * FROM customers WHERE email = ?')
       .get(email) as Customer | undefined;
   }
+
+  add(name: string, email: string): void {
+    this.#database
+      .prepare(
+        "INSERT INTO customers (name, email, plan) VALUES (?, ?, 'basic')",
+      )
+      .run(name, email);
+  }
 }

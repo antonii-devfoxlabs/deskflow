@@ -35,6 +35,8 @@ jobs:
           uv run python -m deskflow.new ada@example.com
           "The app is slow" slow normal
       - run: uv run python -m deskflow.repeat password ben@example.com
+      - run: uv run python -m deskflow.signup Cleo cleo@example.com
+      - run: uv run python -m deskflow.later 2 3
       - run: uv run pytest
 
   javascript:
@@ -56,6 +58,8 @@ jobs:
       - run: node src/overview.js
       - run: node src/new.js ada@example.com "The app is slow" slow normal
       - run: node src/repeat.js password ben@example.com
+      - run: node src/signup.js Cleo cleo@example.com
+      - run: node src/later.js 2 3
       - run: npm test
 
   typescript:
@@ -78,6 +82,8 @@ jobs:
       - run: node src/overview.ts
       - run: node src/new.ts ada@example.com "The app is slow" slow normal
       - run: node src/repeat.ts password ben@example.com
+      - run: node src/signup.ts Cleo cleo@example.com
+      - run: node src/later.ts 2 3
       - run: npm test
 
   formatting:

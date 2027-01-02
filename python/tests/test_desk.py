@@ -58,6 +58,26 @@ def test_an_unknown_address_cannot_open_a_ticket(
     assert mail.sent == []
 
 
+def test_a_new_customer_can_open_a_ticket(desk: Desk, mail: FakeMail) -> None:
+    desk.signup("Cleo", "cleo@example.com")
+    desk.submit("cleo@example.com", "Hello", "login", "low")
+    assert mail.sent[-1].to == "cleo@example.com"
+
+
+def test_an_address_is_on_the_list_only_once(desk: Desk) -> None:
+    with pytest.raises(DeskError, match="ada@example.com"):
+        desk.signup("Another Ada", "ada@example.com")
+
+
+def test_a_ticket_can_get_more_time(
+    desk: Desk, tickets: TicketRepository
+) -> None:
+    number = refund(desk)
+    before = find(tickets, number)["due"]
+    desk.postpone(number, 3)
+    assert find(tickets, number)["due"] > before
+
+
 def test_a_missing_ticket_is_refused(
     desk: Desk, tickets: TicketRepository
 ) -> None:

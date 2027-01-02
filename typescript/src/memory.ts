@@ -75,26 +75,38 @@ export class MemoryTickets implements TicketRepository {
   }
 }
 
-// The same two customers that storage.reset writes.
+const TWO_CUSTOMERS: readonly [string, Customer][] = [
+  [
+    'ada@example.com',
+    {
+      id: 1,
+      name: 'Ada',
+      email: 'ada@example.com',
+      plan: 'business',
+    },
+  ],
+  [
+    'ben@example.com',
+    { id: 2, name: 'Ben', email: 'ben@example.com', plan: 'basic' },
+  ],
+];
+
+// Starts with the same two customers that storage.reset writes.
 export class MemoryCustomers implements CustomerRepository {
-  readonly #kept = new Map<string, Customer>([
-    [
-      'ada@example.com',
-      {
-        id: 1,
-        name: 'Ada',
-        email: 'ada@example.com',
-        plan: 'business',
-      },
-    ],
-    [
-      'ben@example.com',
-      { id: 2, name: 'Ben', email: 'ben@example.com', plan: 'basic' },
-    ],
-  ]);
+  #kept: Map<string, Customer> = new Map(TWO_CUSTOMERS);
+
+  // Start again with the two customers.
+  reset(): void {
+    this.#kept = new Map(TWO_CUSTOMERS);
+  }
 
   get(email: string): Customer | undefined {
     return structuredClone(this.#kept.get(email));
+  }
+
+  add(name: string, email: string): void {
+    const id = this.#kept.size + 1;
+    this.#kept.set(email, { id, name, email, plan: 'basic' });
   }
 }
 
@@ -120,6 +132,7 @@ export class MemoryFactory implements ProgramFactory {
   // Start again: two customers and no tickets.
   reset(): void {
     this.#tickets.clear();
+    this.#customers.reset();
   }
 
   // Nothing to do: no file is open.

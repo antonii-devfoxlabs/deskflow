@@ -106,3 +106,18 @@ def test_every_storage_knows_the_same_customers(
             "plan": "basic",
         }
         assert customers.get("nobody@example.com") is None
+
+
+def test_every_storage_adds_a_customer(database: sqlite3.Connection) -> None:
+    storages: list[desk.CustomerRepository] = [
+        MemoryCustomers(),
+        storage.SqliteCustomers(database),
+    ]
+    for customers in storages:
+        customers.add("Cleo", "cleo@example.com")
+        assert customers.get("cleo@example.com") == {
+            "id": 3,
+            "name": "Cleo",
+            "email": "cleo@example.com",
+            "plan": "basic",
+        }

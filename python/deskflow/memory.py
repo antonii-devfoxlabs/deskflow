@@ -72,10 +72,15 @@ class MemoryTickets:
 
 
 class MemoryCustomers:
-    """The same two customers that storage.reset writes."""
+    """Starts with the same two customers that storage.reset writes."""
 
     def __init__(self) -> None:
-        self._kept: dict[str, dict[str, Any]] = {
+        self._kept: dict[str, dict[str, Any]] = {}
+        self.reset()
+
+    def reset(self) -> None:
+        """Start again with the two customers."""
+        self._kept = {
             "ada@example.com": {
                 "id": 1,
                 "name": "Ada",
@@ -92,6 +97,15 @@ class MemoryCustomers:
 
     def get(self, email: str) -> dict[str, Any] | None:
         return deepcopy(self._kept.get(email))
+
+    def add(self, name: str, email: str) -> None:
+        number = len(self._kept) + 1
+        self._kept[email] = {
+            "id": number,
+            "name": name,
+            "email": email,
+            "plan": "basic",
+        }
 
 
 class MemoryFactory:
@@ -115,6 +129,7 @@ class MemoryFactory:
     def reset(self) -> None:
         """Start again: two customers and no tickets."""
         self._tickets.clear()
+        self._customers.reset()
 
     def close(self) -> None:
         """Nothing to do: no file is open."""

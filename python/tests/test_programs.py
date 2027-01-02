@@ -139,3 +139,13 @@ def test_a_look_at_a_ticket_changes_nothing(tmp_path: Path) -> None:
     second = run(tmp_path, "practice", "deskflow.look", "3")
     assert "  status    open\n" in first
     assert second == first
+
+
+def test_a_new_customer_is_on_the_list(tmp_path: Path) -> None:
+    run(tmp_path, "practice", "deskflow")
+    cleo = ["Cleo", "cleo@example.com"]
+    printed = run(tmp_path, "practice", "deskflow.signup", *cleo)
+    assert printed == "Cleo is on the list: cleo@example.com\n"
+    call = ["cleo@example.com", "I cannot log in", "login", "normal"]
+    page = run(tmp_path, "practice", "deskflow.new", *call)
+    assert page.startswith("Ticket 3: I cannot log in\n")

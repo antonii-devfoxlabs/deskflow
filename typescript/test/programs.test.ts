@@ -143,3 +143,14 @@ test('a look at a ticket changes nothing', (t) => {
   assert.match(first, /  status    open\n/);
   assert.equal(second, first);
 });
+
+test('a new customer is on the list', (t) => {
+  const folder = emptyFolder(t);
+  run(folder, 'practice', 'main.ts');
+  const cleo = ['Cleo', 'cleo@example.com'];
+  const printed = run(folder, 'practice', 'signup.ts', ...cleo);
+  assert.equal(printed, 'Cleo is on the list: cleo@example.com\n');
+  const call = ['cleo@example.com', 'I cannot log in', 'login', 'normal'];
+  const page = run(folder, 'practice', 'new.ts', ...call);
+  assert.match(page, /^Ticket 3: I cannot log in\n/);
+});

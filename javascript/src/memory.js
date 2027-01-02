@@ -67,26 +67,38 @@ export class MemoryTickets {
   }
 }
 
-// The same two customers that storage.reset writes.
+const TWO_CUSTOMERS = [
+  [
+    'ada@example.com',
+    {
+      id: 1,
+      name: 'Ada',
+      email: 'ada@example.com',
+      plan: 'business',
+    },
+  ],
+  [
+    'ben@example.com',
+    { id: 2, name: 'Ben', email: 'ben@example.com', plan: 'basic' },
+  ],
+];
+
+// Starts with the same two customers that storage.reset writes.
 export class MemoryCustomers {
-  #kept = new Map([
-    [
-      'ada@example.com',
-      {
-        id: 1,
-        name: 'Ada',
-        email: 'ada@example.com',
-        plan: 'business',
-      },
-    ],
-    [
-      'ben@example.com',
-      { id: 2, name: 'Ben', email: 'ben@example.com', plan: 'basic' },
-    ],
-  ]);
+  #kept = new Map(TWO_CUSTOMERS);
+
+  // Start again with the two customers.
+  reset() {
+    this.#kept = new Map(TWO_CUSTOMERS);
+  }
 
   get(email) {
     return structuredClone(this.#kept.get(email));
+  }
+
+  add(name, email) {
+    const id = this.#kept.size + 1;
+    this.#kept.set(email, { id, name, email, plan: 'basic' });
   }
 }
 
@@ -112,6 +124,7 @@ export class MemoryFactory {
   // Start again: two customers and no tickets.
   reset() {
     this.#tickets.clear();
+    this.#customers.reset();
   }
 
   // Nothing to do: no file is open.

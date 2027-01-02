@@ -156,4 +156,12 @@ export class SqliteCustomers {
       .prepare('SELECT * FROM customers WHERE email = ?')
       .get(email);
   }
+
+  add(name, email) {
+    this.#database
+      .prepare(
+        "INSERT INTO customers (name, email, plan) VALUES (?, ?, 'basic')",
+      )
+      .run(name, email);
+  }
 }

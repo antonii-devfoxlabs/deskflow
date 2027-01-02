@@ -120,3 +120,18 @@ test('every storage knows the same customers', () => {
     assert.equal(customers.get('nobody@example.com'), undefined);
   }
 });
+
+test('every storage adds a customer', () => {
+  for (const customers of [
+    new MemoryCustomers(),
+    new storage.SqliteCustomers(database),
+  ]) {
+    customers.add('Cleo', 'cleo@example.com');
+    assert.deepEqual(structuredClone(customers.get('cleo@example.com')), {
+      id: 3,
+      name: 'Cleo',
+      email: 'cleo@example.com',
+      plan: 'basic',
+    });
+  }
+});

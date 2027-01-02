@@ -43,6 +43,26 @@ test('an unknown address cannot open a ticket', () => {
   assert.deepEqual(mail.sent, []);
 });
 
+test('a new customer can open a ticket', () => {
+  desk.signup('Cleo', 'cleo@example.com');
+  desk.submit('cleo@example.com', 'Hello', 'login', 'low');
+  assert.equal(mail.sent.at(-1)?.to, 'cleo@example.com');
+});
+
+test('an address is on the list only once', () => {
+  assert.throws(
+    () => desk.signup('Another Ada', 'ada@example.com'),
+    /ada@example\.com/,
+  );
+});
+
+test('a ticket can get more time', () => {
+  const number = refund(desk);
+  const before = find(tickets, number).due;
+  desk.postpone(number, 3);
+  assert.ok(find(tickets, number).due > before);
+});
+
 test('a missing ticket is refused', () => {
   assert.throws(() => find(tickets, 7), /no ticket 7/);
   assert.throws(() => desk.assign(7, 'Grace'), /no ticket 7/);
