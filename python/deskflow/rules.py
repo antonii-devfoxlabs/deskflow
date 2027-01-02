@@ -6,7 +6,7 @@ from typing import Any
 
 from deskflow import categories
 from deskflow.deadline import HOUR
-from deskflow.state import state_of
+from deskflow.state import TO_ANSWER, words
 
 
 def route(category: str, priority: str) -> str:
@@ -91,7 +91,7 @@ def hours(facts: Facts) -> int:
 
 def status(ticket: dict[str, Any]) -> str:
     """The state of a ticket, in the words of the page."""
-    return state_of(ticket).words
+    return words(ticket)
 
 
 def may_see(ticket: dict[str, Any], agent: str) -> bool:
@@ -101,10 +101,10 @@ def may_see(ticket: dict[str, Any], agent: str) -> bool:
 
 def late(ticket: dict[str, Any], now: int) -> bool:
     """The desk still has to answer, and the deadline has passed."""
-    return state_of(ticket).needs_answer and ticket["deadline"].due < now
+    return ticket["state"] in TO_ANSWER and ticket["deadline"].due < now
 
 
 def soon(ticket: dict[str, Any], now: int) -> bool:
     """The desk still has to answer, within the next hour."""
     due = ticket["deadline"].due
-    return state_of(ticket).needs_answer and now <= due <= now + HOUR
+    return ticket["state"] in TO_ANSWER and now <= due <= now + HOUR

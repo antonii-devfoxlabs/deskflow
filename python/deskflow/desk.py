@@ -13,7 +13,7 @@ from deskflow.customer import GuardedCustomer
 from deskflow.deadline import Hours, SlaDeadline
 from deskflow.errors import DeskError
 from deskflow.number import TicketId
-from deskflow.state import State, state_of
+from deskflow.state import State, move
 
 # The whole program shares this list, so nobody may change it. Whoever
 # needs another list makes a copy.
@@ -141,7 +141,7 @@ class Desk:
         if agent not in AGENTS:
             raise DeskError(f"no agent is called {agent}")
         ticket = find(self._tickets, number)
-        changed = state_of(ticket).assign(ticket, agent)
+        changed = {**move(ticket, "assign"), "assignee": agent}
         message = messages.assigned(ticket, to=AGENTS[agent])
         self._tickets.save(changed)
         if ticket["priority"] == "urgent":
@@ -165,7 +165,8 @@ class Desk:
     def postpone(self, ticket: TicketId, hours: Hours) -> None:
         """Give the desk more time to answer a ticket."""
         found = find(self._tickets, ticket.number)
-        self._tickets.save(state_of(found).postpone(found, hours))
+        later = found["deadline"].later(hours)
+        self._tickets.save({**move(found, "postpone"), "deadline": later})
 
     def postpone_all(self, hours: Hours) -> int:
         """Give every open ticket more time; return how many there are."""
@@ -177,7 +178,7 @@ class Desk:
     def reply(self, number: int, text: str) -> None:
         """Send the agent's answer; the desk now waits for the customer."""
         ticket = find(self._tickets, number)
-        changed = state_of(ticket).reply(ticket)
+        changed = move(ticket, "reply")
         message = messages.answered(ticket, text)
         self._tickets.save(changed)
         self._send(message)
@@ -185,7 +186,7 @@ class Desk:
     def receive(self, number: int, text: str) -> None:
         """A customer writes back, and somebody at the desk reads it."""
         ticket = find(self._tickets, number)
-        changed = state_of(ticket).receive(ticket)
+        changed = move(ticket, "receive")
         # Nobody has an open ticket yet, so every agent reads the message.
         readers = list(AGENTS.values())
         if changed["assignee"] is not None:
@@ -198,7 +199,7 @@ class Desk:
     def close(self, number: int) -> None:
         """Close a ticket, and tell everyone who worked on it."""
         ticket = find(self._tickets, number)
-        changed = state_of(ticket).close(ticket)
+        changed = move(ticket, "close")
         recipients = [ticket["customer"]["email"].text]
         if ticket["assignee"] is not None:
             recipients.append(AGENTS[ticket["assignee"]])
@@ -220,7 +221,7 @@ class Desk:
         if agent not in AGENTS:
             raise DeskError(f"no agent is called {agent}")
         ticket = find(self._tickets, number)
-        changed = state_of(ticket).reopen(ticket, agent)
+        changed = {**move(ticket, "reopen"), "assignee": agent}
         message = messages.taken(ticket, agent)
         self._tickets.save(changed)
         self._send(message)

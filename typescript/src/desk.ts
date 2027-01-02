@@ -8,7 +8,7 @@ import { DeskError } from './errors.ts';
 import * as messages from './messages.ts';
 import { TicketId } from './number.ts';
 import * as rules from './rules.ts';
-import { stateOf } from './state.ts';
+import { move } from './state.ts';
 import type {
   Call,
   Customer,
@@ -126,7 +126,7 @@ export class Desk {
       throw new DeskError(`no agent is called ${agent}`);
     }
     const ticket = find(this.#tickets, number);
-    const changed = stateOf(ticket).assign(ticket, agent);
+    const changed = { ...move(ticket, 'assign'), assignee: agent };
     const message = messages.assigned(ticket, address);
     this.#tickets.save(changed);
     if (ticket.priority === 'urgent') {
@@ -161,7 +161,8 @@ export class Desk {
   // Give the desk more time to answer a ticket.
   postpone(ticket: TicketId, hours: Hours): void {
     const found = find(this.#tickets, ticket.number);
-    this.#tickets.save(stateOf(found).postpone(found, hours));
+    const deadline = found.deadline.later(hours);
+    this.#tickets.save({ ...move(found, 'postpone'), deadline });
   }
 
   // Give every open ticket more time; return how many there are.
@@ -176,7 +177,7 @@ export class Desk {
   // Send the agent's answer; the desk now waits for the customer.
   reply(number: number, text: string): void {
     const ticket = find(this.#tickets, number);
-    const changed = stateOf(ticket).reply(ticket);
+    const changed = move(ticket, 'reply');
     const message = messages.answered(ticket, text);
     this.#tickets.save(changed);
     this.#send(message);
@@ -185,7 +186,7 @@ export class Desk {
   // A customer writes back, and somebody at the desk reads it.
   receive(number: number, text: string): void {
     const ticket = find(this.#tickets, number);
-    const changed = stateOf(ticket).receive(ticket);
+    const changed = move(ticket, 'receive');
     // Nobody has an open ticket yet, so every agent reads the message.
     let readers = [...AGENTS.values()];
     if (changed.assignee !== null) {
@@ -201,7 +202,7 @@ export class Desk {
   // Close a ticket, and tell everyone who worked on it.
   close(number: number): void {
     const ticket = find(this.#tickets, number);
-    const changed = stateOf(ticket).close(ticket);
+    const changed = move(ticket, 'close');
     const recipients = [ticket.customer.email.text];
     if (ticket.assignee !== null) {
       recipients.push(AGENTS.get(ticket.assignee)!);
@@ -230,7 +231,7 @@ export class Desk {
       throw new DeskError(`no agent is called ${agent}`);
     }
     const ticket = find(this.#tickets, number);
-    const changed = stateOf(ticket).reopen(ticket, agent);
+    const changed = { ...move(ticket, 'reopen'), assignee: agent };
     const message = messages.taken(ticket, agent);
     this.#tickets.save(changed);
     this.#send(message);
