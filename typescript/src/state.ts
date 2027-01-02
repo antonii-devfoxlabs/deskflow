@@ -23,6 +23,7 @@ export function readState(text: string): State {
 // state must allow each of its steps itself.
 export abstract class TicketState {
   abstract readonly words: string;
+  readonly needsAnswer: boolean = false;
 
   assign(ticket: Ticket, agent: string): Ticket {
     throw this.#refused(ticket);
@@ -71,6 +72,7 @@ abstract class Active extends TicketState {
 // Nobody has the ticket yet.
 class Open extends Active {
   override readonly words = 'open';
+  override readonly needsAnswer = true;
 
   override receive(ticket: Ticket): Ticket {
     return ticket;
@@ -80,6 +82,7 @@ class Open extends Active {
 // An agent works on the ticket.
 class InProgress extends Active {
   override readonly words = 'in progress';
+  override readonly needsAnswer = true;
 
   override reply(ticket: Ticket): Ticket {
     return { ...ticket, state: 'waiting' };

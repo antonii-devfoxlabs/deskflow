@@ -16,6 +16,13 @@ for (const state of Object.values(State)) {
   });
 }
 
+test('only two states need an answer', () => {
+  const need = Object.values(State).filter(
+    (state) => stateOf(ticket(state)).needsAnswer,
+  );
+  assert.deepEqual(need, [State.OPEN, State.IN_PROGRESS]);
+});
+
 test('a state refuses every step that it does not allow', () => {
   class Lost extends TicketState {
     words = 'lost';

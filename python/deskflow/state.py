@@ -26,6 +26,7 @@ class TicketState:
     """
 
     words: str
+    needs_answer = False
 
     def assign(self, ticket: Ticket, agent: str) -> Ticket:
         raise self._refused(ticket)
@@ -66,6 +67,7 @@ class Open(Active):
     """Nobody has the ticket yet."""
 
     words = "open"
+    needs_answer = True
 
     def receive(self, ticket: Ticket) -> Ticket:
         return ticket
@@ -75,6 +77,7 @@ class InProgress(Active):
     """An agent works on the ticket."""
 
     words = "in progress"
+    needs_answer = True
 
     def reply(self, ticket: Ticket) -> Ticket:
         return {**ticket, "state": State.WAITING}

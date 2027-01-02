@@ -2,7 +2,7 @@
 
 import * as categories from './categories.js';
 import { HOUR } from './deadline.js';
-import { State } from './state.js';
+import { stateOf } from './state.js';
 
 // The team that takes a new ticket.
 export function route(category, priority) {
@@ -105,10 +105,7 @@ export function hours(facts) {
 
 // The state of a ticket, in the words of the page.
 export function status(ticket) {
-  if (ticket.state === State.WAITING) {
-    return 'waiting for the customer';
-  }
-  return ticket.state;
+  return stateOf(ticket).words;
 }
 
 // Only the agent who has the ticket may see its customer.
@@ -118,15 +115,11 @@ export function maySee(ticket, agent) {
 
 // The desk still has to answer, and the deadline has passed.
 export function late(ticket, now) {
-  return needsAnAnswer(ticket) && ticket.deadline.due < now;
+  return stateOf(ticket).needsAnswer && ticket.deadline.due < now;
 }
 
 // The desk still has to answer, within the next hour.
 export function soon(ticket, now) {
   const { due } = ticket.deadline;
-  return needsAnAnswer(ticket) && now <= due && due <= now + HOUR;
-}
-
-function needsAnAnswer(ticket) {
-  return [State.OPEN, State.IN_PROGRESS].includes(ticket.state);
+  return stateOf(ticket).needsAnswer && now <= due && due <= now + HOUR;
 }

@@ -2,7 +2,7 @@
 
 import * as categories from './categories.ts';
 import { HOUR, type SlaDeadline } from './deadline.ts';
-import type { State } from './state.ts';
+import { stateOf, type State } from './state.ts';
 import type { Ticket, TicketRow } from './ticket.ts';
 
 // The team that takes a new ticket.
@@ -84,10 +84,7 @@ export function hours(facts: Facts): number {
 
 // The state of a ticket, in the words of the page.
 export function status(ticket: Ticket | TicketRow): string {
-  if (ticket.state === 'waiting') {
-    return 'waiting for the customer';
-  }
-  return ticket.state;
+  return stateOf(ticket).words;
 }
 
 // Only the agent who has the ticket may see its customer.
@@ -106,15 +103,11 @@ export type Due = {
 
 // The desk still has to answer, and the deadline has passed.
 export function late(ticket: Due, now: number): boolean {
-  return needsAnAnswer(ticket) && ticket.deadline.due < now;
+  return stateOf(ticket).needsAnswer && ticket.deadline.due < now;
 }
 
 // The desk still has to answer, within the next hour.
 export function soon(ticket: Due, now: number): boolean {
   const { due } = ticket.deadline;
-  return needsAnAnswer(ticket) && now <= due && due <= now + HOUR;
-}
-
-function needsAnAnswer(ticket: Due): boolean {
-  return ticket.state === 'open' || ticket.state === 'in progress';
+  return stateOf(ticket).needsAnswer && now <= due && due <= now + HOUR;
 }

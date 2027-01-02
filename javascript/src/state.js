@@ -22,6 +22,8 @@ export function readState(text) {
 // ticket, and gives back a changed copy. Here, every step is refused. So a
 // state must allow each of its steps itself.
 export class TicketState {
+  needsAnswer = false;
+
   assign(ticket, agent) {
     throw this.#refused(ticket);
   }
@@ -69,6 +71,7 @@ class Active extends TicketState {
 // Nobody has the ticket yet.
 class Open extends Active {
   words = 'open';
+  needsAnswer = true;
 
   receive(ticket) {
     return ticket;
@@ -78,6 +81,7 @@ class Open extends Active {
 // An agent works on the ticket.
 class InProgress extends Active {
   words = 'in progress';
+  needsAnswer = true;
 
   reply(ticket) {
     return { ...ticket, state: State.WAITING };

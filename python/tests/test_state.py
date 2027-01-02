@@ -18,6 +18,11 @@ def test_every_state_has_an_object(state: State) -> None:
     assert state_of(ticket(state)).words.startswith(state)
 
 
+def test_only_two_states_need_an_answer() -> None:
+    need = [each for each in State if state_of(ticket(each)).needs_answer]
+    assert need == [State.OPEN, State.IN_PROGRESS]
+
+
 def test_a_state_refuses_every_step_that_it_does_not_allow() -> None:
     class Lost(TicketState):
         words = "lost"

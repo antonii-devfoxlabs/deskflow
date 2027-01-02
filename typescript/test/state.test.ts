@@ -20,6 +20,13 @@ for (const state of ['open', 'in progress', 'waiting', 'closed'] as const) {
   });
 }
 
+test('only two states need an answer', () => {
+  const need = (['open', 'in progress', 'waiting', 'closed'] as const).filter(
+    (state) => stateOf(ticket(state)).needsAnswer,
+  );
+  assert.deepEqual(need, ['open', 'in progress']);
+});
+
 test('a state refuses every step that it does not allow', () => {
   class Lost extends TicketState {
     override readonly words = 'lost';
