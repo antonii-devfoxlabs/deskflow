@@ -270,8 +270,9 @@ One SMS holds 160 characters here. A longer text goes out in parts, cut at
 the spaces.
 
 A `Message` says everything in the desk's own words. An urgent one has
-`urgent`, and every channel says it in its own way: an email writes URGENT
-in the subject, and a push message makes the phone ring. So the providers'
+`urgent`, and each channel decides what to do with it: an email writes
+URGENT in the subject, and a push message makes the phone ring. The chat
+and the SMS leave it out, because only customers get those. The providers'
 words, such as the name of a sound, stay in `channels`, in the one
 function that talks to this provider. That function is an adapter. If the
 provider changes a word, nobody else notices.
