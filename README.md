@@ -158,6 +158,7 @@ with the same names in all three languages:
 | ------------ | ------------------------------------------------- |
 | `desk`       | The steps of a ticket, and the slots they need    |
 | `rules`      | Which team, how fast, late or soon, the status    |
+| `address`    | An email address, which checks itself             |
 | `categories` | Every team's categories, one inside another       |
 | `tree`       | The kinds of category, and what each one answers  |
 | `messages`   | The words of every message, for any channel       |
@@ -247,9 +248,18 @@ one more class in `tree`.
 
 The desk refuses two kinds of wrong text where they come in. A priority is
 one of the words in `PRIORITIES` in the file `rules`, and a new customer
-needs an address with one `@`. The check looks only at the form of an
-address. It cannot know if the address exists. A category that no team
-knows is no error: the ticket goes to the team General.
+needs an address with one `@`. A category that no team knows is no error:
+the ticket goes to the team General.
+
+An address is an object of the class `Email`, from the file `address`. It
+checks its text when it is made, so there is no `Email` with a wrong form.
+Nobody can change one: `hidden` gives back a new text, and the address
+stays as it is. The check looks only at the form. It cannot know if the
+address exists.
+
+Where the desk meets the world, an address is text: in the database, in a
+`Message`, in `contacts`, and in a call that somebody typed. Read `text` to
+get it, and make an `Email` from a text that should become an address.
 
 Every time is a whole number of seconds: the clock, `opened` and `due`. To
 add hours, multiply them by `HOUR` from the file `rules`.
@@ -296,10 +306,13 @@ the spaces.
 A `Message` says everything in the desk's own words. An urgent one has
 `urgent`, and each channel decides what to do with it: an email writes
 URGENT in the subject, and a push message makes the phone ring. The chat
-and the SMS leave it out, because only customers get those. The providers'
-words, such as the name of a sound, stay in `channels`, in the one
-function that talks to this provider. That function is an adapter. If the
-provider changes a word, nobody else notices.
+and the SMS leave it out, because only customers get those. An urgent
+message shows only the first letter of the customer's address, because
+other people can see the phone. And the customer of an urgent ticket hears
+at once who works on it. The providers' words, such as the name of a
+sound, stay in `channels`, in the one function that talks to this
+provider. That function is an adapter. If the provider changes a word,
+nobody else notices.
 
 To add a channel, write its function in `channels`, and give it a name in
 `wiring`. Then people in `contacts` can have it. `delivery.sent` counts
@@ -318,12 +331,14 @@ refused. `wiring` joins them, with the log on the outside. So the log
 also sees what the guard refuses. You can take the log out, and the guard
 still works.
 
-A wrong letter in the setting stops nobody. So check the daily program:
-it prints `Not sent` and the address if this agent has open tickets. The
-desk saves before it sends a message. If you give a ticket to an agent
-with a stopped address, the ticket is theirs, and then the program stops
-with the error. So name this agent when you start the daily program. Then
-they get no new ticket.
+If a word in the setting has not the form of an address, the program stops
+at the start, and the error names the word. A wrong letter is harder to
+see: the address looks right, and nobody is stopped. So check the daily
+program: it prints `Not sent` and the address if this agent has open
+tickets. The desk saves before it sends a message. If you give a ticket to
+an agent with a stopped address, the ticket is theirs, and then the
+program stops with the error. So name this agent when you start the daily
+program. Then they get no new ticket.
 
 ### Where the files go
 
