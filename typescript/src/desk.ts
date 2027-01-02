@@ -1,7 +1,6 @@
 // The support desk: a ticket, from the first message to the last.
 
 import { Email } from './address.ts';
-import * as bosses from './bosses.ts';
 import { Checklist } from './checklist.ts';
 import { GuardedCustomer } from './customer.ts';
 import { Hours, SlaDeadline } from './deadline.ts';
@@ -281,10 +280,11 @@ export class Desk {
     const told: [number, string][] = [];
     for (const row of this.#tickets.active()) {
       if (rules.late(row, now)) {
-        const name = bosses.helper(row.deadline.over(now));
-        const to = people.PEOPLE.get(name)!.email;
-        this.#send(messages.overdue(row, to));
-        told.push([row.id, name]);
+        // A ticket that nobody has starts with Frida.
+        const agent = people.PEOPLE.get(row.assignee ?? 'Frida')!;
+        const boss = agent.helps(row.deadline.over(now));
+        this.#send(messages.overdue(row, boss.email));
+        told.push([row.id, boss.name]);
       }
     }
     return told;

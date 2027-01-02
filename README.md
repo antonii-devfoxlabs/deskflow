@@ -206,7 +206,6 @@ with the same names in all three languages:
 | `state`      | Where a ticket can go, and what it has there      |
 | `teams`      | The teams, in the order that a ticket asks them   |
 | `people`     | Who is at the desk, and whom each one asks next   |
-| `bosses`     | Who looks after a ticket that is late             |
 | `ways`       | How the new tickets are shared: turns or fewest   |
 | `errors`     | The error of a step that is refused               |
 | `rules`      | How fast, late or soon, the status                |

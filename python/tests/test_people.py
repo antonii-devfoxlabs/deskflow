@@ -25,3 +25,12 @@ def test_too_much_money_is_for_nobody_at_the_desk() -> None:
     for asks in ["Grace", "Frida", "Theo"]:
         with pytest.raises(DeskError, match="nobody at the desk may decide"):
             PEOPLE[asks].decides(5_001)
+
+
+def test_the_later_it_is_the_higher_it_goes() -> None:
+    names = [PEOPLE["Grace"].helps(late).name for late in [0, 1, 2, 100]]
+    assert names == ["Frida", "Frida", "Theo", "Theo"]
+
+
+def test_a_late_ticket_never_goes_down() -> None:
+    assert PEOPLE["Theo"].helps(0).name == "Theo"

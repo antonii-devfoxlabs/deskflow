@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Any, Protocol
 
-from deskflow import bosses, messages, people, rules, teams
+from deskflow import messages, people, rules, teams
 from deskflow.address import Email
 from deskflow.checklist import Checklist
 from deskflow.customer import GuardedCustomer
@@ -265,10 +265,11 @@ class Desk:
         told: list[tuple[int, str]] = []
         for row in self._tickets.active():
             if rules.late(row, now):
-                name = bosses.helper(row["deadline"].over(now))
-                to = people.PEOPLE[name].email
-                self._send(messages.overdue(row, to=to))
-                told.append((row["id"], name))
+                # A ticket that nobody has starts with Frida.
+                agent = people.PEOPLE[row["assignee"] or "Frida"]
+                boss = agent.helps(row["deadline"].over(now))
+                self._send(messages.overdue(row, to=boss.email))
+                told.append((row["id"], boss.name))
         return told
 
     def remove(self, number: int) -> None:

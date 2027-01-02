@@ -32,3 +32,13 @@ test('too much money is for nobody at the desk', () => {
     );
   }
 });
+
+test('the later it is, the higher it goes', () => {
+  const grace = PEOPLE.get('Grace')!;
+  const names = [0, 1, 2, 100].map((late) => grace.helps(late).name);
+  assert.deepEqual(names, ['Frida', 'Frida', 'Theo', 'Theo']);
+});
+
+test('a late ticket never goes down', () => {
+  assert.equal(PEOPLE.get('Theo')!.helps(0).name, 'Theo');
+});
