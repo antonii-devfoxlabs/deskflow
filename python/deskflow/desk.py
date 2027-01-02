@@ -11,6 +11,7 @@ from deskflow.address import Email
 from deskflow.checklist import Checklist
 from deskflow.customer import GuardedCustomer
 from deskflow.deadline import Hours, SlaDeadline
+from deskflow.errors import DeskError
 from deskflow.number import TicketId
 from deskflow.state import State
 
@@ -73,10 +74,6 @@ class CustomerRepository(Protocol):
 
     def add(self, name: str, email: Email) -> None:
         """Add a customer on the basic plan. The address must be new."""
-
-
-class DeskError(Exception):
-    """The desk cannot do what it was asked."""
 
 
 class NotSent(Exception):

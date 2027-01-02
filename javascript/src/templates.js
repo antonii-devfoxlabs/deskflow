@@ -1,7 +1,7 @@
 // Templates: calls that are ready, all but the customer's address.
 
 import { Checklist } from './checklist.js';
-import { DeskError } from './desk.js';
+import { DeskError } from './errors.js';
 
 // No customer has an empty address. So the desk refuses a template, and
 // takes only a copy that somebody gave an address.

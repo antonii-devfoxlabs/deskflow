@@ -4,6 +4,7 @@ import { Email } from './address.js';
 import { Checklist } from './checklist.js';
 import { GuardedCustomer } from './customer.js';
 import { Hours, SlaDeadline } from './deadline.js';
+import { DeskError } from './errors.js';
 import * as messages from './messages.js';
 import { TicketId } from './number.js';
 import * as rules from './rules.js';
@@ -67,11 +68,6 @@ export const AGENTS = new Map([
  * @property {(name: string, email: Email) => void} add
  *   Add a customer on the basic plan. The address must be new.
  */
-
-// The desk cannot do what it was asked.
-export class DeskError extends Error {
-  name = 'DeskError';
-}
 
 // A message was refused, so it is not on its way.
 export class NotSent extends Error {

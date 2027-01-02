@@ -4,7 +4,8 @@ import copy
 from typing import Any
 
 from deskflow.checklist import Checklist
-from deskflow.desk import Call, DeskError
+from deskflow.desk import Call
+from deskflow.errors import DeskError
 
 # No customer has an empty address. So the desk refuses a template, and
 # takes only a copy that somebody gave an address.

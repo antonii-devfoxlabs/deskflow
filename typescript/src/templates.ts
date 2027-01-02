@@ -1,7 +1,7 @@
 // Templates: calls that are ready, all but the customer's address.
 
 import { Checklist } from './checklist.ts';
-import { DeskError } from './desk.ts';
+import { DeskError } from './errors.ts';
 import type { Call, Ticket } from './ticket.ts';
 
 // No customer has an empty address. So the desk refuses a template, and

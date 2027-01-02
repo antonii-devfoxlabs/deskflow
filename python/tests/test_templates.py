@@ -3,7 +3,8 @@
 import pytest
 
 from deskflow import rules, templates
-from deskflow.desk import Desk, DeskError
+from deskflow.desk import Desk
+from deskflow.errors import DeskError
 from deskflow.memory import FakeMail, MemoryCustomers, MemoryTickets
 from fakes import FakeClock
 

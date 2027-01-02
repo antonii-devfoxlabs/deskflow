@@ -10,11 +10,11 @@ from deskflow.desk import (
     AGENTS,
     Call,
     Desk,
-    DeskError,
     TicketRepository,
     find,
     find_for,
 )
+from deskflow.errors import DeskError
 from deskflow.memory import FakeMail, MemoryCustomers, MemoryTickets
 from deskflow.number import TicketId
 from fakes import FakeClock

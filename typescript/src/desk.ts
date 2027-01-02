@@ -4,6 +4,7 @@ import { Email } from './address.ts';
 import { Checklist } from './checklist.ts';
 import { GuardedCustomer } from './customer.ts';
 import { Hours, SlaDeadline } from './deadline.ts';
+import { DeskError } from './errors.ts';
 import * as messages from './messages.ts';
 import { TicketId } from './number.ts';
 import * as rules from './rules.ts';
@@ -57,11 +58,6 @@ export interface CustomerRepository {
   get(email: string): Customer | undefined;
   // Add a customer on the basic plan. The address must be new.
   add(name: string, email: Email): void;
-}
-
-// The desk cannot do what it was asked.
-export class DeskError extends Error {
-  override name = 'DeskError';
 }
 
 // A message was refused, so it is not on its way.
