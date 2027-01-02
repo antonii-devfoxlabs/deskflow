@@ -179,7 +179,8 @@ with the same names in all three languages:
 | File         | What it holds                                     |
 | ------------ | ------------------------------------------------- |
 | `desk`       | The steps of a ticket, and the slots they need    |
-| `state`      | Where a ticket is: one answer out of four         |
+| `state`      | One object per state: what you can do in it       |
+| `errors`     | The error of a step that is refused               |
 | `rules`      | Which team, how fast, late or soon, the status    |
 | `address`    | An email address, which checks itself             |
 | `number`     | The number of a ticket, which checks itself       |
@@ -323,27 +324,38 @@ hour is `HOUR` in the file `deadline`.
 
 ### Where a ticket is
 
-A ticket is in one state: open, in progress, waiting or closed. The names
-are in the file `state`. A step of the desk first asks for the state, with
-`must_be` (`mustBe` in JavaScript and TypeScript). If the step is not allowed
-there, it stops with an error, changes nothing and sends nothing:
+A ticket is in one state: open, in progress, waiting or closed. A new ticket
+is open. The ticket and the database keep only the word. The file `state` has
+one object for each word, and `state_of` (`stateOf` in JavaScript and
+TypeScript) finds it. The object knows four things: which steps the state
+allows, how each of them changes the ticket, the words for the page, and if
+the desk has to answer.
 
-- A new ticket is open.
-- `assign` makes it in progress. It works in every state but closed.
-- `reply` makes it waiting. The ticket must be in progress, or waiting
-  already.
-- `close` makes it closed. It works in every state but closed.
-- `reopen` makes a closed ticket in progress again, with the agent who takes
-  it.
+Each step of the desk asks this object and gets a changed copy of the ticket.
+Then the step saves it and sends the messages. So `desk` never asks which
+state it is. If the state refuses a step, the step stops with an error,
+changes nothing and sends nothing.
+
+There is one class for each state. `TicketState` refuses every step, so a state
+has to allow each step itself. Open, in progress and waiting allow `assign`,
+`postpone` and `close` in the same way, so these three are in `Active`. The
+state then adds its own:
+
+- `Open`: nobody can answer yet. If the customer writes, every agent reads it.
+- `InProgress`: after `reply`, the ticket waits for the customer.
+- `Waiting`: if the customer writes, the ticket is in progress again.
+- `Closed`: `reopen` gives it to an agent. If the customer writes, it is open
+  again, and nobody has it.
+
+A new state is one word in `State`, one class, and one line in the list of
+objects. A test asks every state for its object, so none can be forgotten. A
+new step is one more method in `TicketState`, and in each state that allows
+it. Only the two storages compare the word themselves, to leave out the closed
+tickets.
 
 Two things about a ticket are not states, because they can be true in any of
 them. `reopened` says that the ticket was closed before. The page of such a
 ticket has one line more. `removed` hides a ticket that was opened by mistake.
-
-When a customer writes back, `receive` brings the text to an agent. A ticket
-that waits is in progress again, and a closed one is open again: nobody has it,
-so every agent reads the message. In the other two states, the ticket stays
-where it is.
 
 ### Who may see a customer
 
