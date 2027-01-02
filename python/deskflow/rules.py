@@ -5,9 +5,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from deskflow import categories
-
-# The desk keeps every time in seconds. This is one hour.
-HOUR = 3_600
+from deskflow.deadline import HOUR
 
 
 def route(category: str, priority: str) -> str:
@@ -107,12 +105,13 @@ def may_see(ticket: dict[str, Any], agent: str) -> bool:
 
 def late(ticket: dict[str, Any], now: int) -> bool:
     """The desk still has to answer, and the deadline has passed."""
-    return _needs_an_answer(ticket) and ticket["due"] < now
+    return _needs_an_answer(ticket) and ticket["deadline"].due < now
 
 
 def soon(ticket: dict[str, Any], now: int) -> bool:
     """The desk still has to answer, within the next hour."""
-    return _needs_an_answer(ticket) and now <= ticket["due"] <= now + HOUR
+    due = ticket["deadline"].due
+    return _needs_an_answer(ticket) and now <= due <= now + HOUR
 
 
 def _needs_an_answer(ticket: dict[str, Any]) -> bool:

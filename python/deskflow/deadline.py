@@ -2,6 +2,9 @@
 
 from dataclasses import dataclass
 
+# The desk keeps every time in seconds. This is one hour.
+HOUR = 3_600
+
 
 @dataclass(frozen=True)
 class Hours:
@@ -13,3 +16,32 @@ class Hours:
         # No rule lets a ticket wait for more than 72 hours.
         if not 1 <= self.count <= 72:
             raise ValueError(f"{self.count} is not from 1 to 72 hours")
+
+
+@dataclass(frozen=True)
+class SlaDeadline:
+    """When a ticket came, and when the desk must answer it at last.
+
+    SLA is short for service level agreement: the time that the desk
+    promises to its customers. Both times are in seconds since 1970.
+    """
+
+    opened: int
+    due: int
+
+    def __post_init__(self) -> None:
+        if self.due <= self.opened:
+            raise ValueError(f"due {self.due} is not after {self.opened}")
+
+    @classmethod
+    def first(cls, opened: int, hours: Hours) -> SlaDeadline:
+        """The deadline of a new ticket."""
+        return cls(opened, opened + hours.count * HOUR)
+
+    def later(self, hours: Hours) -> SlaDeadline:
+        """A new deadline, this many hours after this one."""
+        return SlaDeadline(self.opened, self.due + hours.count * HOUR)
+
+    def hours(self) -> int:
+        """The full hours from the first message to the deadline."""
+        return (self.due - self.opened) // HOUR

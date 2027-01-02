@@ -3,11 +3,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { SlaDeadline } from '../src/deadline.ts';
 import * as screens from '../src/screens.ts';
 
 const ticket = (team: string, due: number, waiting = 0) => ({
   team,
-  due,
+  deadline: new SlaDeadline(0, due),
   waiting,
   closed: 0,
 });

@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { SlaDeadline } from '../src/deadline.ts';
 import * as rules from '../src/rules.ts';
 
 const within = (priority: string, plan = 'basic', category = 'refund') =>
@@ -76,7 +77,11 @@ test('every limit keeps the contract', () => {
   }
 });
 
-const dueAt = (due: number) => ({ due, waiting: 0, closed: 0 });
+const dueAt = (due: number) => ({
+  deadline: new SlaDeadline(0, due),
+  waiting: 0,
+  closed: 0,
+});
 
 test('only the agent who has the ticket may see the customer', () => {
   assert.equal(rules.maySee({ assignee: 'Omar' }, 'Omar'), true);

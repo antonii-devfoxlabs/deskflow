@@ -160,3 +160,10 @@ test('an older file gets the new name, and keeps its ticket', (t) => {
   database.close();
   assert.equal(ticket.assignee, 'Grace');
 });
+
+test('a wrong deadline in the file never becomes a ticket', () => {
+  const [number] = tickets.add([draft()]);
+  database.exec('UPDATE tickets SET due = opened - 3600');
+  assert.throws(() => tickets.get(number!), /is not after 1000/);
+  assert.throws(() => tickets.active(), /is not after 1000/);
+});

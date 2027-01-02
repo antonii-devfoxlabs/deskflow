@@ -10,6 +10,7 @@ import pytest
 from deskflow import desk, storage
 from deskflow.address import Email
 from deskflow.checklist import Checklist
+from deskflow.deadline import SlaDeadline
 from deskflow.memory import MemoryCustomers, MemoryTickets
 
 
@@ -47,7 +48,7 @@ def test_a_ticket_comes_back_as_it_was_kept(
         "subject": "Refund for order 1042",
         "assignee": "Grace",
         "started": 1,
-        "due": 2_000,
+        "deadline": SlaDeadline(1_000, 2_000),
     }
     tickets.save(changed)
     assert tickets.get(number) == changed

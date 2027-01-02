@@ -10,12 +10,11 @@ from deskflow import categories, desk, rules
 def page(ticket: dict[str, Any], steps: Iterable[str] = ()) -> str:
     """What an agent sees when they open a ticket, and what to do."""
     assignee = ticket["assignee"]
-    answer_in = (ticket["due"] - ticket["opened"]) // rules.HOUR
     lines = [
         f"Ticket {ticket['id']}: {ticket['subject']}",
         f"  team      {ticket['team']}",
         f"  agent     {'nobody yet' if assignee is None else assignee}",
-        f"  answer    within {answer_in} h",
+        f"  answer    within {ticket['deadline'].hours()} h",
         f"  status    {rules.status(ticket)}",
     ]
     for place, step in enumerate(steps, start=1):

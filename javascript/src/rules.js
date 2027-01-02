@@ -1,9 +1,7 @@
 // The desk's rules: which team, how fast, and where a ticket is.
 
 import * as categories from './categories.js';
-
-// The desk keeps every time in seconds. This is one hour.
-export const HOUR = 3_600;
+import { HOUR } from './deadline.js';
 
 // The team that takes a new ticket.
 export function route(category, priority) {
@@ -124,14 +122,13 @@ export function maySee(ticket, agent) {
 
 // The desk still has to answer, and the deadline has passed.
 export function late(ticket, now) {
-  return needsAnAnswer(ticket) && ticket.due < now;
+  return needsAnAnswer(ticket) && ticket.deadline.due < now;
 }
 
 // The desk still has to answer, within the next hour.
 export function soon(ticket, now) {
-  return (
-    needsAnAnswer(ticket) && now <= ticket.due && ticket.due <= now + HOUR
-  );
+  const { due } = ticket.deadline;
+  return needsAnAnswer(ticket) && now <= due && due <= now + HOUR;
 }
 
 function needsAnAnswer(ticket) {

@@ -50,7 +50,7 @@ class MemoryTickets:
             for number, ticket in self._kept.items()
             if not ticket["closed"] and number not in self._removed
         ]
-        return sorted(tickets, key=lambda ticket: ticket["due"])
+        return sorted(tickets, key=lambda ticket: ticket["deadline"].due)
 
     def add(self, drafts: list[dict[str, Any]]) -> list[int]:
         return [self._insert(draft) for draft in drafts]

@@ -1,10 +1,8 @@
 // The desk's rules: which team, how fast, and where a ticket is.
 
 import * as categories from './categories.ts';
+import { HOUR, type SlaDeadline } from './deadline.ts';
 import type { Ticket, TicketRow } from './ticket.ts';
-
-// The desk keeps every time in seconds. This is one hour.
-export const HOUR = 3_600;
 
 // The team that takes a new ticket.
 export function route(category: string, priority: string): string {
@@ -105,18 +103,21 @@ export function maySee(
 }
 
 // All that a rule about the deadline looks at.
-export type Due = { due: number; waiting: number; closed: number };
+export type Due = {
+  deadline: SlaDeadline;
+  waiting: number;
+  closed: number;
+};
 
 // The desk still has to answer, and the deadline has passed.
 export function late(ticket: Due, now: number): boolean {
-  return needsAnAnswer(ticket) && ticket.due < now;
+  return needsAnAnswer(ticket) && ticket.deadline.due < now;
 }
 
 // The desk still has to answer, within the next hour.
 export function soon(ticket: Due, now: number): boolean {
-  return (
-    needsAnAnswer(ticket) && now <= ticket.due && ticket.due <= now + HOUR
-  );
+  const { due } = ticket.deadline;
+  return needsAnAnswer(ticket) && now <= due && due <= now + HOUR;
 }
 
 function needsAnAnswer(ticket: Due): boolean {

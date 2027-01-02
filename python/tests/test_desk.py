@@ -85,19 +85,19 @@ def test_a_ticket_gets_the_hours_that_it_was_given(
     desk: Desk, tickets: TicketRepository
 ) -> None:
     number = refund(desk)
-    before = find(tickets, number)["due"]
+    before = find(tickets, number)["deadline"].due
     desk.postpone(number, Hours(3))
-    assert find(tickets, number)["due"] == before + 3 * 3_600
+    assert find(tickets, number)["deadline"].due == before + 3 * 3_600
 
 
 def test_every_open_ticket_gets_more_time(
     desk: Desk, tickets: TicketRepository
 ) -> None:
     first, second = refund(desk), refund(desk)
-    before = find(tickets, first)["due"]
+    before = find(tickets, first)["deadline"].due
     assert desk.postpone_all(Hours(2)) == 2
     for number in [first, second]:
-        assert find(tickets, number)["due"] == before + 2 * 3_600
+        assert find(tickets, number)["deadline"].due == before + 2 * 3_600
 
 
 def test_a_misspelt_priority_is_refused(
@@ -295,8 +295,8 @@ def test_every_ticket_gets_the_time_of_its_own_call(
     first = refund(desk)
     clock.forward(hours=2)
     second = refund(desk)
-    assert find(tickets, first)["opened"] == clock.now - 2 * 3_600
-    assert find(tickets, second)["opened"] == clock.now
+    assert find(tickets, first)["deadline"].opened == clock.now - 2 * 3_600
+    assert find(tickets, second)["deadline"].opened == clock.now
 
 
 def test_a_ticket_is_due_soon_and_then_late(

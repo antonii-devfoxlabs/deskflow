@@ -5,6 +5,7 @@ from typing import Any
 
 from deskflow.address import Email
 from deskflow.customer import LazyCustomer
+from deskflow.deadline import SlaDeadline
 
 # Every question about tickets starts here, so none sees a removed one.
 # The table says agent_name, and a ticket says assignee.
@@ -65,6 +66,20 @@ def reset(database: sqlite3.Connection) -> None:
     """)
 
 
+def _ticket(row: sqlite3.Row) -> dict[str, Any]:
+    """A row of the table tickets, as the desk reads it."""
+    ticket = dict(row)
+    deadline = SlaDeadline(ticket.pop("opened"), ticket.pop("due"))
+    return {**ticket, "deadline": deadline}
+
+
+def _values(ticket: dict[str, Any]) -> dict[str, Any]:
+    """A ticket of the desk, as the table keeps it."""
+    values = {**ticket, "customer": ticket["customer"]["id"]}
+    deadline = values.pop("deadline")
+    return {**values, "opened": deadline.opened, "due": deadline.due}
+
+
 def _customer(row: sqlite3.Row) -> dict[str, Any]:
     """A row of the table customers, as the desk reads it."""
     return {**row, "email": Email(row["email"])}
@@ -83,7 +98,7 @@ class SqliteTickets:
         if row is None:
             return None
         customer = LazyCustomer(row["customer"], self._customer)
-        return {**row, "customer": customer}
+        return {**_ticket(row), "customer": customer}
 
     def _customer(self, number: int) -> dict[str, Any]:
         row = self._database.execute(
@@ -97,7 +112,7 @@ class SqliteTickets:
         rows = self._database.execute(
             f"{TICKETS} AND closed = 0 ORDER BY due"
         ).fetchall()
-        return [dict(row) for row in rows]
+        return [_ticket(row) for row in rows]
 
     def add(self, drafts: list[dict[str, Any]]) -> list[int]:
         self._database.execute("BEGIN")
@@ -120,7 +135,7 @@ class SqliteTickets:
                 (:customer, :subject, :category, :priority, :team,
                 :assignee, :started, :waiting, :closed, :opened, :due)
             """,
-            {**draft, "customer": draft["customer"]["id"]},
+            _values(draft),
         ).lastrowid
         assert number is not None
         return number
@@ -136,7 +151,7 @@ class SqliteTickets:
                 opened = :opened, due = :due
             WHERE id = :id
             """,
-            {**ticket, "customer": ticket["customer"]["id"]},
+            _values(ticket),
         )
 
     def remove(self, number: int) -> None:

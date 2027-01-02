@@ -4,6 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 
 import { Email } from './address.ts';
 import { LazyCustomer } from './customer.ts';
+import { SlaDeadline } from './deadline.ts';
 import type { CustomerRepository, TicketRepository } from './desk.ts';
 import type { Customer, NewTicket, Ticket, TicketRow } from './ticket.ts';
 
@@ -65,8 +66,27 @@ export function reset(database: DatabaseSync): void {
   `);
 }
 
+// A ticket in the table: the deadline is two numbers.
+type StoredTicket = Omit<TicketRow, 'deadline'> & {
+  opened: number;
+  due: number;
+};
+
 // A customer in the table: the address is only text.
 type CustomerRow = Omit<Customer, 'email'> & { email: string };
+
+// A row of the table tickets, as the desk reads it.
+function ticket(row: StoredTicket): TicketRow {
+  const { opened, due, ...rest } = row;
+  return { ...rest, deadline: new SlaDeadline(opened, due) };
+}
+
+// A ticket of the desk, as the table keeps it.
+function values(ticket: NewTicket | Ticket) {
+  const { deadline, customer, ...rest } = ticket;
+  const { opened, due } = deadline;
+  return { ...rest, customer: customer.id, opened, due };
+}
 
 // A row of the table customers, as the desk reads it.
 function customer(row: CustomerRow): Customer {
@@ -84,12 +104,13 @@ export class SqliteTickets implements TicketRepository {
   get(number: number): Ticket | undefined {
     const row = this.#database
       .prepare(`${TICKETS} AND id = ?`)
-      .get(number) as TicketRow | undefined;
+      .get(number) as StoredTicket | undefined;
     if (row === undefined) {
       return undefined;
     }
     const load = (number: number) => this.#customer(number);
-    return { ...row, customer: new LazyCustomer(row.customer, load) };
+    const customer = new LazyCustomer(row.customer, load);
+    return { ...ticket(row), customer };
   }
 
   #customer(number: number): Customer {
@@ -103,9 +124,10 @@ export class SqliteTickets implements TicketRepository {
   }
 
   active(): TicketRow[] {
-    return this.#database
+    const rows = this.#database
       .prepare(`${TICKETS} AND closed = 0 ORDER BY due`)
-      .all() as TicketRow[];
+      .all() as StoredTicket[];
+    return rows.map(ticket);
   }
 
   add(drafts: NewTicket[]): number[] {
@@ -131,7 +153,7 @@ export class SqliteTickets implements TicketRepository {
           (:customer, :subject, :category, :priority, :team,
           :assignee, :started, :waiting, :closed, :opened, :due)`,
       )
-      .run({ ...draft, customer: draft.customer.id });
+      .run(values(draft));
     return Number(lastInsertRowid);
   }
 
@@ -146,7 +168,7 @@ export class SqliteTickets implements TicketRepository {
           opened = :opened, due = :due
           WHERE id = :id`,
       )
-      .run({ ...ticket, customer: ticket.customer.id });
+      .run(values(ticket));
   }
 
   remove(number: number): void {

@@ -3,10 +3,17 @@
 from typing import Any
 
 from deskflow import screens
+from deskflow.deadline import SlaDeadline
 
 
 def ticket(team: str, due: int, waiting: int = 0) -> dict[str, Any]:
-    return {"team": team, "due": due, "waiting": waiting, "closed": 0}
+    deadline = SlaDeadline(opened=0, due=due)
+    return {
+        "team": team,
+        "deadline": deadline,
+        "waiting": waiting,
+        "closed": 0,
+    }
 
 
 def test_the_summary_counts_by_team() -> None:

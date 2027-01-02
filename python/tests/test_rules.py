@@ -1,6 +1,9 @@
 """The desk's rules, tested without a database."""
 
+from typing import Any
+
 from deskflow import rules
+from deskflow.deadline import SlaDeadline
 
 
 def within(
@@ -78,8 +81,9 @@ def test_only_the_agent_who_has_the_ticket_may_see_the_customer() -> None:
     assert not rules.may_see({"assignee": None}, "")
 
 
-def due_at(due: int, waiting: int = 0, closed: int = 0) -> dict[str, int]:
-    return {"due": due, "waiting": waiting, "closed": closed}
+def due_at(due: int, waiting: int = 0, closed: int = 0) -> dict[str, Any]:
+    deadline = SlaDeadline(opened=0, due=due)
+    return {"deadline": deadline, "waiting": waiting, "closed": closed}
 
 
 def test_a_ticket_is_late_after_its_deadline() -> None:

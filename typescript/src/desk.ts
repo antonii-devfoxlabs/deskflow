@@ -3,7 +3,7 @@
 import { Email } from './address.ts';
 import { Checklist } from './checklist.ts';
 import { GuardedCustomer } from './customer.ts';
-import type { Hours } from './deadline.ts';
+import { Hours, SlaDeadline } from './deadline.ts';
 import * as messages from './messages.ts';
 import type { TicketId } from './number.ts';
 import * as rules from './rules.ts';
@@ -163,8 +163,8 @@ export class Desk {
   // Give the desk more time to answer a ticket.
   postpone(number: number, hours: Hours): void {
     const ticket = find(this.#tickets, number);
-    const due = ticket.due + hours.count * rules.HOUR;
-    this.#tickets.save({ ...ticket, due });
+    const deadline = ticket.deadline.later(hours);
+    this.#tickets.save({ ...ticket, deadline });
   }
 
   // Give every open ticket more time; return how many there are.
@@ -246,8 +246,7 @@ export function draft(
     started: 0,
     waiting: 0,
     closed: 0,
-    opened: now,
-    due: now + rules.hours(facts) * rules.HOUR,
+    deadline: SlaDeadline.first(now, new Hours(rules.hours(facts))),
   };
 }
 

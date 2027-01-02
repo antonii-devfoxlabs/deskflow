@@ -10,7 +10,7 @@ from deskflow import messages, rules
 from deskflow.address import Email
 from deskflow.checklist import Checklist
 from deskflow.customer import GuardedCustomer
-from deskflow.deadline import Hours
+from deskflow.deadline import Hours, SlaDeadline
 from deskflow.number import TicketId
 
 # The whole program shares this list, so nobody may change it. Whoever
@@ -166,8 +166,8 @@ class Desk:
     def postpone(self, number: int, hours: Hours) -> None:
         """Give the desk more time to answer a ticket."""
         ticket = find(self._tickets, number)
-        due = ticket["due"] + hours.count * rules.HOUR
-        self._tickets.save({**ticket, "due": due})
+        deadline = ticket["deadline"].later(hours)
+        self._tickets.save({**ticket, "deadline": deadline})
 
     def postpone_all(self, hours: Hours) -> int:
         """Give every open ticket more time; return how many there are."""
@@ -232,8 +232,7 @@ def draft(
         "started": 0,
         "waiting": 0,
         "closed": 0,
-        "opened": now,
-        "due": now + rules.hours(facts) * rules.HOUR,
+        "deadline": SlaDeadline.first(now, Hours(rules.hours(facts))),
     }
 
 

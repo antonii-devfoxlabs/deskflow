@@ -167,3 +167,16 @@ def test_an_older_file_gets_the_new_name_and_keeps_its_ticket(
     with closing(storage.connect(path)) as database:
         ticket = desk.find(storage.SqliteTickets(database), number)
     assert ticket["assignee"] == "Grace"
+
+
+def test_a_wrong_deadline_in_the_file_never_becomes_a_ticket(
+    tickets: desk.TicketRepository,
+    draft: dict[str, Any],
+    database: sqlite3.Connection,
+) -> None:
+    [number] = tickets.add([draft])
+    database.execute("UPDATE tickets SET due = opened - 3600")
+    with pytest.raises(ValueError, match="is not after 1000"):
+        tickets.get(number)
+    with pytest.raises(ValueError, match="is not after 1000"):
+        tickets.active()

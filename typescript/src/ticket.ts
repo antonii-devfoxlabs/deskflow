@@ -2,6 +2,7 @@
 
 import type { Email } from './address.ts';
 import type { Checklist } from './checklist.ts';
+import type { SlaDeadline } from './deadline.ts';
 
 // What a customer asks for, before it is a ticket.
 export type Call = {
@@ -31,8 +32,7 @@ export type TicketRow = {
   started: number;
   waiting: number;
   closed: number;
-  opened: number;
-  due: number;
+  deadline: SlaDeadline;
 };
 
 export type Ticket = Omit<TicketRow, 'customer'> & { customer: Customer };

@@ -4,6 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 
 import { Email } from './address.js';
 import { LazyCustomer } from './customer.js';
+import { SlaDeadline } from './deadline.js';
 
 // Every question about tickets starts here, so none sees a removed one.
 // The table says agent_name, and a ticket says assignee.
@@ -63,6 +64,19 @@ export function reset(database) {
   `);
 }
 
+// A row of the table tickets, as the desk reads it.
+function ticket(row) {
+  const { opened, due, ...rest } = row;
+  return { ...rest, deadline: new SlaDeadline(opened, due) };
+}
+
+// A ticket of the desk, as the table keeps it.
+function values(ticket) {
+  const { deadline, customer, ...rest } = ticket;
+  const { opened, due } = deadline;
+  return { ...rest, customer: customer.id, opened, due };
+}
+
 // A row of the table customers, as the desk reads it.
 function customer(row) {
   return { ...row, email: new Email(row.email) };
@@ -82,7 +96,8 @@ export class SqliteTickets {
       return undefined;
     }
     const load = (number) => this.#customer(number);
-    return { ...row, customer: new LazyCustomer(row.customer, load) };
+    const customer = new LazyCustomer(row.customer, load);
+    return { ...ticket(row), customer };
   }
 
   #customer(number) {
@@ -98,7 +113,8 @@ export class SqliteTickets {
   active() {
     return this.#database
       .prepare(`${TICKETS} AND closed = 0 ORDER BY due`)
-      .all();
+      .all()
+      .map(ticket);
   }
 
   add(drafts) {
@@ -124,7 +140,7 @@ export class SqliteTickets {
           (:customer, :subject, :category, :priority, :team,
           :assignee, :started, :waiting, :closed, :opened, :due)`,
       )
-      .run({ ...draft, customer: draft.customer.id });
+      .run(values(draft));
     return Number(lastInsertRowid);
   }
 
@@ -139,7 +155,7 @@ export class SqliteTickets {
           opened = :opened, due = :due
           WHERE id = :id`,
       )
-      .run({ ...ticket, customer: ticket.customer.id });
+      .run(values(ticket));
   }
 
   remove(number) {

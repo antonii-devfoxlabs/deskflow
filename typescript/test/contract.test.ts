@@ -1,13 +1,11 @@
 // What the desk relies on, asked of every storage.
-//
-// A row from SQLite has no prototype, and deepEqual minds that. So the
-// tests compare a structuredClone of it, which is a plain object.
 
 import assert from 'node:assert/strict';
 import { after, beforeEach, test } from 'node:test';
 
 import { Email } from '../src/address.ts';
 import { Checklist } from '../src/checklist.ts';
+import { SlaDeadline } from '../src/deadline.ts';
 import * as desk from '../src/desk.ts';
 import { MemoryCustomers, MemoryTickets } from '../src/memory.ts';
 import * as storage from '../src/storage.ts';
@@ -53,7 +51,7 @@ for (const { name, open } of storages) {
       subject: 'Refund for order 1042',
       assignee: 'Grace',
       started: 1,
-      due: 2_000,
+      deadline: new SlaDeadline(1_000, 2_000),
     };
     tickets.save(changed);
     assert.deepEqual(plain(desk.find(tickets, added.id)), changed);

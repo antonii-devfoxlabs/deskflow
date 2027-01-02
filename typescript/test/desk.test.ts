@@ -71,17 +71,17 @@ test('an address is on the list only once', () => {
 
 test('a ticket gets the hours that it was given', () => {
   const number = refund(desk);
-  const before = find(tickets, number).due;
+  const before = find(tickets, number).deadline.due;
   desk.postpone(number, new Hours(3));
-  assert.equal(find(tickets, number).due, before + 3 * 3_600);
+  assert.equal(find(tickets, number).deadline.due, before + 3 * 3_600);
 });
 
 test('every open ticket gets more time', () => {
   const [first, second] = [refund(desk), refund(desk)];
-  const before = find(tickets, first).due;
+  const before = find(tickets, first).deadline.due;
   assert.equal(desk.postponeAll(new Hours(2)), 2);
   for (const number of [first, second]) {
-    assert.equal(find(tickets, number).due, before + 2 * 3_600);
+    assert.equal(find(tickets, number).deadline.due, before + 2 * 3_600);
   }
 });
 
@@ -272,8 +272,8 @@ test('every ticket gets the time of its own call', () => {
   const first = refund(desk);
   clock.forward(2);
   const second = refund(desk);
-  assert.equal(find(tickets, first).opened, clock.now - 2 * 3_600);
-  assert.equal(find(tickets, second).opened, clock.now);
+  assert.equal(find(tickets, first).deadline.opened, clock.now - 2 * 3_600);
+  assert.equal(find(tickets, second).deadline.opened, clock.now);
 });
 
 test('a ticket is due soon, and then late', () => {

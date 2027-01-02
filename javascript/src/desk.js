@@ -3,6 +3,7 @@
 import { Email } from './address.js';
 import { Checklist } from './checklist.js';
 import { GuardedCustomer } from './customer.js';
+import { Hours, SlaDeadline } from './deadline.js';
 import * as messages from './messages.js';
 import * as rules from './rules.js';
 
@@ -167,8 +168,8 @@ export class Desk {
   // Give the desk more time to answer a ticket.
   postpone(number, hours) {
     const ticket = find(this.#tickets, number);
-    const due = ticket.due + hours.count * rules.HOUR;
-    this.#tickets.save({ ...ticket, due });
+    const deadline = ticket.deadline.later(hours);
+    this.#tickets.save({ ...ticket, deadline });
   }
 
   // Give every open ticket more time; return how many there are.
@@ -250,8 +251,7 @@ export function draft(customers, call, now) {
     started: 0,
     waiting: 0,
     closed: 0,
-    opened: now,
-    due: now + rules.hours(facts) * rules.HOUR,
+    deadline: SlaDeadline.first(now, new Hours(rules.hours(facts))),
   };
 }
 
