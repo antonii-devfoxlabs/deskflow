@@ -11,7 +11,8 @@ from deskflow.deadline import SlaDeadline
 # The table says agent_name, and a ticket says assignee.
 TICKETS = """
     SELECT id, customer, subject, category, priority, team,
-        agent_name AS assignee, started, waiting, closed, opened, due
+        agent_name AS assignee, started, waiting, closed, reopened,
+        opened, due
     FROM tickets WHERE removed = 0
 """
 
@@ -24,13 +25,17 @@ def connect(path: str) -> sqlite3.Connection:
 
 
 def _upgrade(database: sqlite3.Connection) -> None:
-    """Give an older file the new name of a column; no ticket is lost."""
-    old = database.execute(
-        "SELECT 1 FROM pragma_table_info('tickets') WHERE name = 'assignee'"
-    ).fetchone()
-    if old is not None:
+    """Give an older file the columns of today; no ticket is lost."""
+    rows = database.execute("SELECT name FROM pragma_table_info('tickets')")
+    columns = [row["name"] for row in rows]
+    if "assignee" in columns:
         database.execute(
             "ALTER TABLE tickets RENAME COLUMN assignee TO agent_name"
+        )
+    if columns and "reopened" not in columns:
+        database.execute(
+            "ALTER TABLE tickets"
+            " ADD COLUMN reopened INTEGER NOT NULL DEFAULT 0"
         )
 
 
@@ -56,6 +61,7 @@ def reset(database: sqlite3.Connection) -> None:
             started INTEGER NOT NULL DEFAULT 0,
             waiting INTEGER NOT NULL DEFAULT 0,
             closed INTEGER NOT NULL DEFAULT 0,
+            reopened INTEGER NOT NULL DEFAULT 0,
             removed INTEGER NOT NULL DEFAULT 0,
             opened INTEGER NOT NULL,
             due INTEGER NOT NULL
@@ -130,10 +136,12 @@ class SqliteTickets:
             """
             INSERT INTO tickets
                 (customer, subject, category, priority, team,
-                agent_name, started, waiting, closed, opened, due)
+                agent_name, started, waiting, closed, reopened,
+                opened, due)
             VALUES
                 (:customer, :subject, :category, :priority, :team,
-                :assignee, :started, :waiting, :closed, :opened, :due)
+                :assignee, :started, :waiting, :closed, :reopened,
+                :opened, :due)
             """,
             _values(draft),
         ).lastrowid
@@ -148,6 +156,7 @@ class SqliteTickets:
                 category = :category, priority = :priority, team = :team,
                 agent_name = :assignee, started = :started,
                 waiting = :waiting, closed = :closed,
+                reopened = :reopened,
                 opened = :opened, due = :due
             WHERE id = :id
             """,

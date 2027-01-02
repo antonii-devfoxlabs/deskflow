@@ -150,6 +150,14 @@ test('a ticket that is twice on the list is closed once', () => {
   assert.equal(mail.sent.length, 1);
 });
 
+test('a closed ticket can be opened again', () => {
+  const number = refund(desk);
+  desk.close(number);
+  desk.reopen(number, 'Grace');
+  assert.equal(rules.status(find(tickets, number)), 'opened again');
+  assert.equal(mail.sent.at(-1)?.body, 'Hello Ada, Grace works on it now.');
+});
+
 test('an urgent message says who the customer is', () => {
   const number = desk.submit(
     'ada@example.com',

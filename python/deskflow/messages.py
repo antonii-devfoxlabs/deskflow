@@ -37,7 +37,7 @@ def assigned(ticket: dict[str, Any], to: str) -> Message:
 
 
 def taken(ticket: dict[str, Any], agent: str) -> Message:
-    """The customer reads who works on an urgent ticket."""
+    """The customer reads who works on the ticket."""
     customer = ticket["customer"]
     return Message(
         to=customer["email"].text,

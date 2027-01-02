@@ -12,7 +12,8 @@ import type { Customer, NewTicket, Ticket, TicketRow } from './ticket.ts';
 // The table says agent_name, and a ticket says assignee.
 const TICKETS = `
   SELECT id, customer, subject, category, priority, team,
-    agent_name AS assignee, started, waiting, closed, opened, due
+    agent_name AS assignee, started, waiting, closed, reopened,
+    opened, due
   FROM tickets WHERE removed = 0
 `;
 
@@ -22,15 +23,19 @@ export function connect(path: string): DatabaseSync {
   return database;
 }
 
-// Give an older file the new name of a column; no ticket is lost.
+// Give an older file the columns of today; no ticket is lost.
 function upgrade(database: DatabaseSync): void {
-  const old = database
-    .prepare(
-      "SELECT 1 FROM pragma_table_info('tickets') WHERE name = 'assignee'",
-    )
-    .get();
-  if (old !== undefined) {
+  const columns = database
+    .prepare("SELECT name FROM pragma_table_info('tickets')")
+    .all()
+    .map((row) => row.name);
+  if (columns.includes('assignee')) {
     database.exec('ALTER TABLE tickets RENAME COLUMN assignee TO agent_name');
+  }
+  if (columns.length > 0 && !columns.includes('reopened')) {
+    database.exec(
+      'ALTER TABLE tickets ADD COLUMN reopened INTEGER NOT NULL DEFAULT 0',
+    );
   }
 }
 
@@ -56,6 +61,7 @@ export function reset(database: DatabaseSync): void {
       started INTEGER NOT NULL DEFAULT 0,
       waiting INTEGER NOT NULL DEFAULT 0,
       closed INTEGER NOT NULL DEFAULT 0,
+      reopened INTEGER NOT NULL DEFAULT 0,
       removed INTEGER NOT NULL DEFAULT 0,
       opened INTEGER NOT NULL,
       due INTEGER NOT NULL
@@ -148,10 +154,12 @@ export class SqliteTickets implements TicketRepository {
       .prepare(
         `INSERT INTO tickets
           (customer, subject, category, priority, team,
-          agent_name, started, waiting, closed, opened, due)
+          agent_name, started, waiting, closed, reopened,
+          opened, due)
           VALUES
           (:customer, :subject, :category, :priority, :team,
-          :assignee, :started, :waiting, :closed, :opened, :due)`,
+          :assignee, :started, :waiting, :closed, :reopened,
+          :opened, :due)`,
       )
       .run(values(draft));
     return Number(lastInsertRowid);
@@ -165,6 +173,7 @@ export class SqliteTickets implements TicketRepository {
           category = :category, priority = :priority, team = :team,
           agent_name = :assignee, started = :started,
           waiting = :waiting, closed = :closed,
+          reopened = :reopened,
           opened = :opened, due = :due
           WHERE id = :id`,
       )

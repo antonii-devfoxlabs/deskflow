@@ -93,6 +93,8 @@ def status(ticket: dict[str, Any]) -> str:
         return "closed"
     if ticket["waiting"]:
         return "waiting for the customer"
+    if ticket["reopened"]:
+        return "opened again"
     if ticket["started"]:
         return "in progress"
     return "open"

@@ -109,6 +109,9 @@ export function status(ticket) {
   if (ticket.waiting) {
     return 'waiting for the customer';
   }
+  if (ticket.reopened) {
+    return 'opened again';
+  }
   if (ticket.started) {
     return 'in progress';
   }

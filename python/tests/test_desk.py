@@ -173,6 +173,16 @@ def test_a_ticket_that_is_twice_on_the_list_is_closed_once(
     assert len(mail.sent) == 1
 
 
+def test_a_closed_ticket_can_be_opened_again(
+    desk: Desk, tickets: TicketRepository, mail: FakeMail
+) -> None:
+    number = refund(desk)
+    desk.close(number)
+    desk.reopen(number, "Grace")
+    assert rules.status(find(tickets, number)) == "opened again"
+    assert mail.sent[-1].body == "Hello Ada, Grace works on it now."
+
+
 def test_an_urgent_message_says_who_the_customer_is(
     desk: Desk, mail: FakeMail
 ) -> None:

@@ -36,7 +36,7 @@ export function assigned(ticket: Ticket, to: string): Message {
   return { ...yours, urgent };
 }
 
-// The customer reads who works on an urgent ticket.
+// The customer reads who works on the ticket.
 export function taken(ticket: Ticket, agent: string): Message {
   const { id, subject, customer } = ticket;
   return message(

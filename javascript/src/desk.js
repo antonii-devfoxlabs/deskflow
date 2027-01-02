@@ -221,6 +221,22 @@ export class Desk {
     return done;
   }
 
+  // Open a closed ticket again; this agent works on it now.
+  reopen(number, agent) {
+    if (!AGENTS.has(agent)) {
+      throw new DeskError(`no agent is called ${agent}`);
+    }
+    const ticket = find(this.#tickets, number);
+    const message = messages.taken(ticket, agent);
+    this.#tickets.save({
+      ...ticket,
+      assignee: agent,
+      closed: 0,
+      reopened: 1,
+    });
+    this.#send(message);
+  }
+
   // Remove a ticket that was opened by mistake; nobody is told.
   remove(number) {
     find(this.#tickets, number);
@@ -251,6 +267,7 @@ export function draft(customers, call, now) {
     started: 0,
     waiting: 0,
     closed: 0,
+    reopened: 0,
     deadline: SlaDeadline.first(now, new Hours(rules.hours(facts))),
   };
 }

@@ -32,6 +32,7 @@ export type TicketRow = {
   started: number;
   waiting: number;
   closed: number;
+  reopened: number;
   deadline: SlaDeadline;
 };
 

@@ -161,6 +161,20 @@ test('an older file gets the new name, and keeps its ticket', (t) => {
   assert.equal(ticket.assignee, 'Grace');
 });
 
+test('an older file gets the new flag, and keeps its ticket', (t) => {
+  const path = newFile(t);
+  const older = storage.connect(path);
+  storage.reset(older);
+  const [number] = new storage.SqliteTickets(older).add([draft()]);
+  // Back to the columns that the table had before.
+  older.exec('ALTER TABLE tickets DROP COLUMN reopened');
+  older.close();
+  const database = storage.connect(path);
+  const ticket = desk.find(new storage.SqliteTickets(database), number!);
+  database.close();
+  assert.equal(ticket.reopened, 0);
+});
+
 test('a wrong deadline in the file never becomes a ticket', () => {
   const [number] = tickets.add([draft()]);
   database.exec('UPDATE tickets SET due = opened - 3600');

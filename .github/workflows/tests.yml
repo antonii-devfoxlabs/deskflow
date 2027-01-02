@@ -39,6 +39,7 @@ jobs:
       - run: uv run python -m deskflow.later 2 3h
       - run: uv run python -m deskflow.outage 2h
       - run: uv run python -m deskflow.close 2 3
+      - run: uv run python -m deskflow.reopen 1 Grace
       - run: uv run pytest
 
   javascript:
@@ -64,6 +65,7 @@ jobs:
       - run: node src/later.js 2 3h
       - run: node src/outage.js 2h
       - run: node src/close.js 2 3
+      - run: node src/reopen.js 1 Grace
       - run: npm test
 
   typescript:
@@ -90,6 +92,7 @@ jobs:
       - run: node src/later.ts 2 3h
       - run: node src/outage.ts 2h
       - run: node src/close.ts 2 3
+      - run: node src/reopen.ts 1 Grace
       - run: npm test
 
   formatting:

@@ -195,3 +195,11 @@ def test_two_finished_tickets_are_closed_with_one_command(
     run(tmp_path, "practice", "deskflow.new", *call)
     printed = run(tmp_path, "practice", "deskflow.close", "2", "3")
     assert printed.startswith("Ticket 2 is closed\nTicket 3 is closed\n")
+
+
+def test_a_ticket_that_comes_back_has_an_agent_again(tmp_path: Path) -> None:
+    run(tmp_path, "practice", "deskflow")
+    page = run(tmp_path, "practice", "deskflow.reopen", "1", "Omar")
+    assert "  agent     Omar\n" in page
+    report = run(tmp_path, "practice", "deskflow.daily")
+    assert "  Billing: 1," in report

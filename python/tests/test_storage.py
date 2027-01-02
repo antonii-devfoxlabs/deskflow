@@ -169,6 +169,20 @@ def test_an_older_file_gets_the_new_name_and_keeps_its_ticket(
     assert ticket["assignee"] == "Grace"
 
 
+def test_an_older_file_gets_the_new_flag_and_keeps_its_ticket(
+    tmp_path: Path, draft: dict[str, Any]
+) -> None:
+    path = str(tmp_path / "deskflow.db")
+    with closing(storage.connect(path)) as older:
+        storage.reset(older)
+        [number] = storage.SqliteTickets(older).add([draft])
+        # Back to the columns that the table had before.
+        older.execute("ALTER TABLE tickets DROP COLUMN reopened")
+    with closing(storage.connect(path)) as database:
+        ticket = desk.find(storage.SqliteTickets(database), number)
+    assert ticket["reopened"] == 0
+
+
 def test_a_wrong_deadline_in_the_file_never_becomes_a_ticket(
     tickets: desk.TicketRepository,
     draft: dict[str, Any],

@@ -32,7 +32,7 @@ cd deskflow
 
 ## Run it
 
-Each version has twelve programs and a test suite. The demo takes one
+Each version has thirteen programs and a test suite. The demo takes one
 ticket through the desk and prints it. The daily program gives the
 tickets that nobody has to the agents, sends each agent their open
 tickets and prints the report. Name the agents who are away, and they get
@@ -48,11 +48,13 @@ the number of a ticket, and then the addresses. The signup program puts a
 new customer on the list: give it the name and the address. The later
 program gives the desk more time for a ticket: give it the number and the
 hours, such as `3h`. The outage program gives every open ticket more time,
-when nobody can work for some hours: give it the hours. The close program closes the tickets
-that are done: give it their numbers. The overview program prints how many
-open tickets each category has. These ten use the tickets and customers that
-the demo left, so run the demo first. The choices program prints every
-category that a new ticket can have, and how many each team has.
+when nobody can work for some hours: give it the hours. The close program
+closes the tickets that are done: give it their numbers. The reopen program
+opens a closed ticket again, when the customer still has the problem: give it
+the number and the name of the agent who takes it. The overview program
+prints how many open tickets each category has. These eleven use the tickets
+and customers that the demo left, so run the demo first. The choices program
+prints every category that a new ticket can have, and how many each team has.
 
 ### Python
 
@@ -74,6 +76,7 @@ uv run python -m deskflow.signup Cleo cleo@example.com
 uv run python -m deskflow.later 2 3h
 uv run python -m deskflow.outage 2h
 uv run python -m deskflow.close 2 3
+uv run python -m deskflow.reopen 1 Grace
 uv run pytest
 ```
 
@@ -101,6 +104,7 @@ python -m deskflow.signup Cleo cleo@example.com
 python -m deskflow.later 2 3h
 python -m deskflow.outage 2h
 python -m deskflow.close 2 3
+python -m deskflow.reopen 1 Grace
 pytest
 ```
 
@@ -125,6 +129,7 @@ node src/signup.js Cleo cleo@example.com
 node src/later.js 2 3h
 node src/outage.js 2h
 node src/close.js 2 3
+node src/reopen.js 1 Grace
 npm test
 ```
 
@@ -147,6 +152,7 @@ node src/signup.ts Cleo cleo@example.com
 node src/later.ts 2 3h
 node src/outage.ts 2h
 node src/close.ts 2 3
+node src/reopen.ts 1 Grace
 npm test
 ```
 
@@ -197,6 +203,7 @@ with the same names in all three languages:
 | `later`      | An agent's program: more time for a ticket        |
 | `outage`     | An agent's program: more time for every ticket    |
 | `close`      | An agent's program: closes the finished tickets   |
+| `reopen`     | An agent's program: opens a closed ticket again   |
 
 TypeScript has one more, `ticket`: the types the others share.
 
@@ -390,8 +397,8 @@ The programs keep the tickets in `deskflow.db`, and write a line to
 folder you run the programs from. The demo starts the tickets again
 on every run. The log only grows; delete it when you like.
 
-A `deskflow.db` from before the column `agent_name` gets the new name
-when a program opens it. Its tickets stay.
+An older `deskflow.db` gets the columns `agent_name` and `reopened` when a
+program opens it. Its tickets stay.
 
 There are two settings. `DESKFLOW_STOPPED` is described above.
 `DESKFLOW_MODE` says where the program runs:

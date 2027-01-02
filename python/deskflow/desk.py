@@ -204,6 +204,17 @@ class Desk:
                 done.append(ticket)
         return done
 
+    def reopen(self, number: int, agent: str) -> None:
+        """Open a closed ticket again; this agent works on it now."""
+        if agent not in AGENTS:
+            raise DeskError(f"no agent is called {agent}")
+        ticket = find(self._tickets, number)
+        message = messages.taken(ticket, agent)
+        self._tickets.save(
+            {**ticket, "assignee": agent, "closed": 0, "reopened": 1}
+        )
+        self._send(message)
+
     def remove(self, number: int) -> None:
         """Remove a ticket that was opened by mistake; nobody is told."""
         find(self._tickets, number)
@@ -232,6 +243,7 @@ def draft(
         "started": 0,
         "waiting": 0,
         "closed": 0,
+        "reopened": 0,
         "deadline": SlaDeadline.first(now, Hours(rules.hours(facts))),
     }
 

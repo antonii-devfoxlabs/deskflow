@@ -197,3 +197,12 @@ test('two finished tickets are closed with one command', (t) => {
   const printed = run(folder, 'practice', 'close.js', '2', '3');
   assert.ok(printed.startsWith('Ticket 2 is closed\nTicket 3 is closed\n'));
 });
+
+test('a ticket that comes back has an agent again', (t) => {
+  const folder = emptyFolder(t);
+  run(folder, 'practice', 'main.js');
+  const page = run(folder, 'practice', 'reopen.js', '1', 'Omar');
+  assert.match(page, / {2}agent {5}Omar\n/);
+  const report = run(folder, 'practice', 'daily.js');
+  assert.match(report, / {2}Billing: 1,/);
+});
