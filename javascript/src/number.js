@@ -10,6 +10,14 @@ export class TicketId {
     Object.freeze(this);
   }
 
+  // Make the number from a text that somebody typed, such as 24.
+  static read(text) {
+    if (!/^[0-9]+$/.test(text)) {
+      throw new Error(`${text} is not the number of a ticket`);
+    }
+    return new TicketId(Number(text));
+  }
+
   equals(other) {
     return other instanceof TicketId && other.number === this.number;
   }

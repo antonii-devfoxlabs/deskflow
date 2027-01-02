@@ -163,17 +163,17 @@ class Desk:
             self.assign(number, agent)
         return given
 
-    def postpone(self, number: int, hours: Hours) -> None:
+    def postpone(self, ticket: TicketId, hours: Hours) -> None:
         """Give the desk more time to answer a ticket."""
-        ticket = find(self._tickets, number)
-        deadline = ticket["deadline"].later(hours)
-        self._tickets.save({**ticket, "deadline": deadline})
+        found = find(self._tickets, ticket.number)
+        deadline = found["deadline"].later(hours)
+        self._tickets.save({**found, "deadline": deadline})
 
     def postpone_all(self, hours: Hours) -> int:
         """Give every open ticket more time; return how many there are."""
         active = self._tickets.active()
         for row in active:
-            self.postpone(row["id"], hours)
+            self.postpone(TicketId(row["id"]), hours)
         return len(active)
 
     def reply(self, number: int, text: str) -> None:

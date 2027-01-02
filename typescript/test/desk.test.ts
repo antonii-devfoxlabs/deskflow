@@ -72,7 +72,7 @@ test('an address is on the list only once', () => {
 test('a ticket gets the hours that it was given', () => {
   const number = refund(desk);
   const before = find(tickets, number).deadline.due;
-  desk.postpone(number, new Hours(3));
+  desk.postpone(new TicketId(number), new Hours(3));
   assert.equal(find(tickets, number).deadline.due, before + 3 * 3_600);
 });
 

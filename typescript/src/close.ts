@@ -9,7 +9,7 @@ const words = process.argv.slice(2);
 if (words.length === 0) {
   throw new Error('Give the numbers of the tickets.');
 }
-const tickets = words.map((word) => new TicketId(Number(word)));
+const tickets = words.map((word) => TicketId.read(word));
 using factory = wiring.choose(process.env);
 for (const ticket of wiring.build(factory).desk.closeAll(tickets)) {
   console.log(`Ticket ${ticket.number} is closed`);

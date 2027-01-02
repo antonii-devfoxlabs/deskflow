@@ -19,3 +19,10 @@ test('two with the same number are equal', () => {
   assert.equal(new TicketId(2).equals(new TicketId(2)), true);
   assert.equal(new TicketId(2).equals(new TicketId(3)), false);
 });
+
+test('the number is read from a text', () => {
+  assert.equal(TicketId.read('24').number, 24);
+  for (const text of ['24h', '-2', '2.5', '', '0']) {
+    assert.throws(() => TicketId.read(text), /is not the number/);
+  }
+});

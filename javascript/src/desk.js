@@ -5,11 +5,11 @@ import { Checklist } from './checklist.js';
 import { GuardedCustomer } from './customer.js';
 import { Hours, SlaDeadline } from './deadline.js';
 import * as messages from './messages.js';
+import { TicketId } from './number.js';
 import * as rules from './rules.js';
 
 /**
  * @import { Message } from './messages.js'
- * @import { TicketId } from './number.js'
  */
 
 /**
@@ -166,17 +166,17 @@ export class Desk {
   }
 
   // Give the desk more time to answer a ticket.
-  postpone(number, hours) {
-    const ticket = find(this.#tickets, number);
-    const deadline = ticket.deadline.later(hours);
-    this.#tickets.save({ ...ticket, deadline });
+  postpone(ticket, hours) {
+    const found = find(this.#tickets, ticket.number);
+    const deadline = found.deadline.later(hours);
+    this.#tickets.save({ ...found, deadline });
   }
 
   // Give every open ticket more time; return how many there are.
   postponeAll(hours) {
     const active = this.#tickets.active();
     for (const { id } of active) {
-      this.postpone(id, hours);
+      this.postpone(new TicketId(id), hours);
     }
     return active.length;
   }

@@ -153,15 +153,25 @@ def test_a_new_customer_is_on_the_list(tmp_path: Path) -> None:
 
 def test_three_more_hours_are_on_the_page(tmp_path: Path) -> None:
     run(tmp_path, "practice", "deskflow")
-    page = run(tmp_path, "practice", "deskflow.later", "2", "3")
+    page = run(tmp_path, "practice", "deskflow.later", "2", "3h")
     assert "  answer    within 27 h\n" in page
+
+
+def test_the_hours_in_the_place_of_the_ticket_change_nothing(
+    tmp_path: Path,
+) -> None:
+    run(tmp_path, "practice", "deskflow")
+    before = run(tmp_path, "practice", "deskflow.look", "2")
+    with pytest.raises(subprocess.CalledProcessError):
+        run(tmp_path, "practice", "deskflow.later", "3h", "2")
+    assert run(tmp_path, "practice", "deskflow.look", "2") == before
 
 
 def test_an_outage_gives_every_open_ticket_more_time(tmp_path: Path) -> None:
     run(tmp_path, "practice", "deskflow")
     call = ["ada@example.com", "The app crashes", "crash", "urgent"]
     run(tmp_path, "practice", "deskflow.new", *call)
-    printed = run(tmp_path, "practice", "deskflow.outage", "2")
+    printed = run(tmp_path, "practice", "deskflow.outage", "2h")
     assert printed == "Tickets with a new deadline: 2\n"
     page = run(tmp_path, "practice", "deskflow.look", "3")
     assert "  answer    within 3 h\n" in page
@@ -173,7 +183,7 @@ def test_a_minus_stops_the_outage_before_any_ticket_changes(
     run(tmp_path, "practice", "deskflow")
     before = run(tmp_path, "practice", "deskflow.look", "2")
     with pytest.raises(subprocess.CalledProcessError):
-        run(tmp_path, "practice", "deskflow.outage", "-2")
+        run(tmp_path, "practice", "deskflow.outage", "-2h")
     assert run(tmp_path, "practice", "deskflow.look", "2") == before
 
 

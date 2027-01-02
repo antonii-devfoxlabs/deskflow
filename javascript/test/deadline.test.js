@@ -38,3 +38,14 @@ test('a later deadline is a new one', () => {
 test('a deadline counts only full hours', () => {
   assert.equal(new SlaDeadline(1_000, 8_199).hours(), 1);
 });
+
+test('hours are read with their unit', () => {
+  assert.equal(Hours.read('3h').count, 3);
+  for (const text of ['3', 'h', '2.5h', '3h ', '3 h', '24m']) {
+    assert.throws(() => Hours.read(text), /is not a text such as 3h/);
+  }
+});
+
+test('a typed minus never becomes hours', () => {
+  assert.throws(() => Hours.read('-2h'), /-2 is not from 1 to 72 hours/);
+});

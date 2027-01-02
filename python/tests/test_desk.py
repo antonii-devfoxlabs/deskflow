@@ -86,7 +86,7 @@ def test_a_ticket_gets_the_hours_that_it_was_given(
 ) -> None:
     number = refund(desk)
     before = find(tickets, number)["deadline"].due
-    desk.postpone(number, Hours(3))
+    desk.postpone(TicketId(number), Hours(3))
     assert find(tickets, number)["deadline"].due == before + 3 * 3_600
 
 

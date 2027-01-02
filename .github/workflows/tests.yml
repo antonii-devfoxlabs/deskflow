@@ -36,8 +36,8 @@ jobs:
           "The app is slow" slow normal
       - run: uv run python -m deskflow.repeat password ben@example.com
       - run: uv run python -m deskflow.signup Cleo cleo@example.com
-      - run: uv run python -m deskflow.later 2 3
-      - run: uv run python -m deskflow.outage 2
+      - run: uv run python -m deskflow.later 2 3h
+      - run: uv run python -m deskflow.outage 2h
       - run: uv run python -m deskflow.close 2 3
       - run: uv run pytest
 
@@ -61,8 +61,8 @@ jobs:
       - run: node src/new.js ada@example.com "The app is slow" slow normal
       - run: node src/repeat.js password ben@example.com
       - run: node src/signup.js Cleo cleo@example.com
-      - run: node src/later.js 2 3
-      - run: node src/outage.js 2
+      - run: node src/later.js 2 3h
+      - run: node src/outage.js 2h
       - run: node src/close.js 2 3
       - run: npm test
 
@@ -87,8 +87,8 @@ jobs:
       - run: node src/new.ts ada@example.com "The app is slow" slow normal
       - run: node src/repeat.ts password ben@example.com
       - run: node src/signup.ts Cleo cleo@example.com
-      - run: node src/later.ts 2 3
-      - run: node src/outage.ts 2
+      - run: node src/later.ts 2 3h
+      - run: node src/outage.ts 2h
       - run: node src/close.ts 2 3
       - run: npm test
 

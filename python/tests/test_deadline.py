@@ -33,3 +33,15 @@ def test_a_later_deadline_is_a_new_one() -> None:
 
 def test_a_deadline_counts_only_full_hours() -> None:
     assert SlaDeadline(1_000, 8_199).hours() == 1
+
+
+def test_hours_are_read_with_their_unit() -> None:
+    assert Hours.read("3h") == Hours(3)
+    for text in ["3", "h", "2.5h", "3h ", "3 h", "24m"]:
+        with pytest.raises(ValueError, match="is not a text such as 3h"):
+            Hours.read(text)
+
+
+def test_a_typed_minus_never_becomes_hours() -> None:
+    with pytest.raises(ValueError, match="-2 is not from 1 to 72 hours"):
+        Hours.read("-2h")

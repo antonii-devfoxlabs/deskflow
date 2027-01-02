@@ -14,7 +14,7 @@ from deskflow.number import TicketId
 def main() -> None:
     if len(sys.argv) < 2:
         sys.exit("Give the numbers of the tickets.")
-    tickets = [TicketId(int(word)) for word in sys.argv[1:]]
+    tickets = [TicketId.read(word) for word in sys.argv[1:]]
     with closing(wiring.choose(os.environ)) as factory:
         for ticket in wiring.build(factory).desk.close_all(tickets):
             print(f"Ticket {ticket.number} is closed")

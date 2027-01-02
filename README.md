@@ -71,8 +71,8 @@ uv run python -m deskflow.overview
 uv run python -m deskflow.new ada@example.com "The app is slow" slow normal
 uv run python -m deskflow.repeat password ada@example.com ben@example.com
 uv run python -m deskflow.signup Cleo cleo@example.com
-uv run python -m deskflow.later 2 3
-uv run python -m deskflow.outage 2
+uv run python -m deskflow.later 2 3h
+uv run python -m deskflow.outage 2h
 uv run python -m deskflow.close 2 3
 uv run pytest
 ```
@@ -98,8 +98,8 @@ python -m deskflow.overview
 python -m deskflow.new ada@example.com "The app is slow" slow normal
 python -m deskflow.repeat password ada@example.com ben@example.com
 python -m deskflow.signup Cleo cleo@example.com
-python -m deskflow.later 2 3
-python -m deskflow.outage 2
+python -m deskflow.later 2 3h
+python -m deskflow.outage 2h
 python -m deskflow.close 2 3
 pytest
 ```
@@ -122,8 +122,8 @@ node src/overview.js
 node src/new.js ada@example.com "The app is slow" slow normal
 node src/repeat.js password ada@example.com ben@example.com
 node src/signup.js Cleo cleo@example.com
-node src/later.js 2 3
-node src/outage.js 2
+node src/later.js 2 3h
+node src/outage.js 2h
 node src/close.js 2 3
 npm test
 ```
@@ -144,8 +144,8 @@ node src/overview.ts
 node src/new.ts ada@example.com "The app is slow" slow normal
 node src/repeat.ts password ada@example.com ben@example.com
 node src/signup.ts Cleo cleo@example.com
-node src/later.ts 2 3
-node src/outage.ts 2
+node src/later.ts 2 3h
+node src/outage.ts 2h
 node src/close.ts 2 3
 npm test
 ```

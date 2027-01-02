@@ -15,6 +15,14 @@ export class Hours {
     this.count = count;
     Object.freeze(this);
   }
+
+  // Make the hours from a text that somebody typed, such as 3h.
+  static read(text: string): Hours {
+    if (!/^-?[0-9]+h$/.test(text)) {
+      throw new Error(`${text} is not a text such as 3h`);
+    }
+    return new Hours(Number(text.slice(0, -1)));
+  }
 }
 
 // When a ticket came, and when the desk must answer it at last. SLA is

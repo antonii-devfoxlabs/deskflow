@@ -1,5 +1,6 @@
 """The time the desk has for an answer."""
 
+import re
 from dataclasses import dataclass
 
 # The desk keeps every time in seconds. This is one hour.
@@ -16,6 +17,13 @@ class Hours:
         # No rule lets a ticket wait for more than 72 hours.
         if not 1 <= self.count <= 72:
             raise ValueError(f"{self.count} is not from 1 to 72 hours")
+
+    @classmethod
+    def read(cls, text: str) -> Hours:
+        """Make the hours from a text that somebody typed, such as 3h."""
+        if re.fullmatch(r"-?[0-9]+h", text) is None:
+            raise ValueError(f"{text} is not a text such as 3h")
+        return cls(int(text.removesuffix("h")))
 
 
 @dataclass(frozen=True)

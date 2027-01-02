@@ -154,8 +154,17 @@ test('a new customer is on the list', (t) => {
 test('three more hours are on the page', (t) => {
   const folder = emptyFolder(t);
   run(folder, 'practice', 'main.js');
-  const page = run(folder, 'practice', 'later.js', '2', '3');
+  const page = run(folder, 'practice', 'later.js', '2', '3h');
   assert.match(page, /  answer    within 27 h\n/);
+});
+
+test('the hours in the place of the ticket change nothing', (t) => {
+  const folder = emptyFolder(t);
+  run(folder, 'practice', 'main.js');
+  const before = run(folder, 'practice', 'look.js', '2');
+  const swapped = () => run(folder, 'practice', 'later.js', '3h', '2');
+  assert.throws(swapped, /3h is not the number/);
+  assert.equal(run(folder, 'practice', 'look.js', '2'), before);
 });
 
 test('an outage gives every open ticket more time', (t) => {
@@ -163,7 +172,7 @@ test('an outage gives every open ticket more time', (t) => {
   run(folder, 'practice', 'main.js');
   const call = ['ada@example.com', 'The app crashes', 'crash', 'urgent'];
   run(folder, 'practice', 'new.js', ...call);
-  const printed = run(folder, 'practice', 'outage.js', '2');
+  const printed = run(folder, 'practice', 'outage.js', '2h');
   assert.equal(printed, 'Tickets with a new deadline: 2\n');
   const page = run(folder, 'practice', 'look.js', '3');
   assert.match(page, /  answer    within 3 h\n/);
@@ -174,7 +183,7 @@ test('a minus stops the outage before any ticket changes', (t) => {
   run(folder, 'practice', 'main.js');
   const before = run(folder, 'practice', 'look.js', '2');
   assert.throws(
-    () => run(folder, 'practice', 'outage.js', '-2'),
+    () => run(folder, 'practice', 'outage.js', '-2h'),
     /-2 is not/,
   );
   assert.equal(run(folder, 'practice', 'look.js', '2'), before);
