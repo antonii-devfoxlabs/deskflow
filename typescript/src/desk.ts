@@ -9,6 +9,7 @@ import * as messages from './messages.ts';
 import { TicketId } from './number.ts';
 import * as rules from './rules.ts';
 import { move } from './state.ts';
+import * as teams from './teams.ts';
 import type {
   Call,
   Customer,
@@ -281,7 +282,7 @@ export function draft(
     subject,
     category,
     priority,
-    team: rules.route(category, priority, taken),
+    team: teams.route(facts, taken),
     assignee: null,
     state: 'open',
     reopened: 0,

@@ -5,7 +5,7 @@ import { test } from 'node:test';
 
 import { Desk } from '../src/desk.js';
 import { FakeMail, MemoryCustomers, MemoryTickets } from '../src/memory.js';
-import * as rules from '../src/rules.js';
+import * as teams from '../src/teams.js';
 import * as templates from '../src/templates.js';
 import { FakeClock } from './fakes.js';
 
@@ -31,7 +31,8 @@ test('a step for one customer is in no other copy', () => {
 
 test('every template goes to a team that knows it', () => {
   for (const { category, priority } of templates.TEMPLATES.values()) {
-    assert.notEqual(rules.route(category, priority, []), 'General');
+    const facts = { category, priority, plan: 'basic' };
+    assert.notEqual(teams.route(facts, []), 'General');
   }
 });
 

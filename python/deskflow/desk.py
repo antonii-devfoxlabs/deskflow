@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Any, Protocol
 
-from deskflow import messages, rules
+from deskflow import messages, rules, teams
 from deskflow.address import Email
 from deskflow.checklist import Checklist
 from deskflow.customer import GuardedCustomer
@@ -265,7 +265,7 @@ def draft(
         "subject": call.subject,
         "category": call.category,
         "priority": call.priority,
-        "team": rules.route(call.category, call.priority, taken),
+        "team": teams.route(facts, taken),
         "assignee": None,
         "state": State.OPEN,
         "reopened": 0,

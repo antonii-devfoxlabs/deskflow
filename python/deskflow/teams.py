@@ -5,6 +5,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from deskflow import categories
+from deskflow.errors import DeskError
 from deskflow.rules import Facts
 
 
@@ -34,3 +35,11 @@ CHAIN: list[Team] = [
     # The last team takes everything, and it is never full.
     Team("General", math.inf, lambda facts: True),
 ]
+
+
+def route(facts: Facts, taken: list[str]) -> str:
+    """Ask one team after the other. The first that says yes takes it."""
+    for team in CHAIN:
+        if team.can_take(facts, taken):
+            return team.name
+    raise DeskError("no team can take this ticket")

@@ -1,4 +1,4 @@
-// What every team answers about a ticket, tested without a database.
+// Which team takes a new ticket, tested without a database.
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -12,6 +12,11 @@ function yes(category: string, priority: string, taken: string[]) {
   return teams.CHAIN.filter((team) => team.canTake(facts, taken)).map(
     (team) => team.name,
   );
+}
+
+// The name of the team that gets this ticket.
+function first(category: string, priority: string, taken: string[]) {
+  return teams.route({ category, priority, plan: 'basic' }, taken);
 }
 
 test('a team can take what it is for', () => {
@@ -48,4 +53,36 @@ test('every team with categories is on the chain', () => {
     Object.keys(categories.TEAMS).filter((name) => !names.includes(name)),
     [],
   );
+});
+
+test('a category goes to its team', () => {
+  assert.equal(first('payments', 'normal', []), 'Billing');
+  assert.equal(first('receipt', 'normal', []), 'Billing');
+  assert.equal(first('crash', 'normal', []), 'Technical');
+  assert.equal(first('startup', 'normal', []), 'Technical');
+  assert.equal(first('photo', 'normal', []), 'Technical');
+  assert.equal(first('E7', 'normal', []), 'Technical');
+});
+
+test('an unknown category goes to General', () => {
+  assert.equal(first('parking', 'normal', []), 'General');
+});
+
+test('an urgent ticket goes to the team on call', () => {
+  assert.equal(first('refund', 'urgent', []), 'On call');
+});
+
+test('a ticket that a full team knows goes to General', () => {
+  const taken = Array(4).fill('Technical');
+  assert.equal(first('crash', 'high', taken.slice(1)), 'Technical');
+  assert.equal(first('crash', 'high', taken), 'General');
+  assert.equal(first('refund', 'high', taken), 'Billing');
+});
+
+test('an urgent ticket goes on to a team that knows it', () => {
+  const taken = ['On call', 'On call'];
+  assert.equal(first('crash', 'urgent', taken.slice(1)), 'On call');
+  assert.equal(first('crash', 'urgent', taken), 'Technical');
+  assert.equal(first('refund', 'urgent', taken), 'Billing');
+  assert.equal(first('parking', 'urgent', taken), 'General');
 });

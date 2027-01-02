@@ -1,40 +1,11 @@
-// The desk's rules: which team, how fast, and where a ticket is.
+// The desk's rules: how fast, and where a ticket is.
 
 import * as categories from './categories.ts';
 import { HOUR, type SlaDeadline } from './deadline.ts';
 import { TO_ANSWER, words, type State } from './state.ts';
 import type { Ticket, TicketRow } from './ticket.ts';
 
-// How many open tickets a team has room for.
-const ROOM: Record<string, number> = {
-  'On call': 2,
-  Billing: 3,
-  Technical: 4,
-};
-
-// `taken` has the name of a team for every open ticket.
-function full(team: string, taken: string[]): boolean {
-  return taken.filter((each) => each === team).length >= ROOM[team]!;
-}
-
-// The team that takes a new ticket. If it is full, General does.
-export function route(
-  category: string,
-  priority: string,
-  taken: string[],
-): string {
-  if (priority === 'urgent') {
-    return full('On call', taken) ? 'General' : 'On call';
-  }
-  for (const [team, inside] of Object.entries(categories.TEAMS)) {
-    if (inside.some((part) => part.has(category))) {
-      return full(team, taken) ? 'General' : team;
-    }
-  }
-  return 'General';
-}
-
-// What a rule about the answer time may look at.
+// What a rule or a team may look at.
 export type Facts = { category: string; priority: string; plan: string };
 
 // A limit answers the most hours a ticket may wait, or null when it has

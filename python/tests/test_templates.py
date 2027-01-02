@@ -2,10 +2,11 @@
 
 import pytest
 
-from deskflow import rules, templates
+from deskflow import teams, templates
 from deskflow.desk import Desk
 from deskflow.errors import DeskError
 from deskflow.memory import FakeMail, MemoryCustomers, MemoryTickets
+from deskflow.rules import Facts
 from fakes import FakeClock
 
 
@@ -28,7 +29,8 @@ def test_a_step_for_one_customer_is_in_no_other_copy() -> None:
 
 def test_every_template_goes_to_a_team_that_knows_it() -> None:
     for template in templates.TEMPLATES.values():
-        team = rules.route(template.category, template.priority, [])
+        facts = Facts(template.category, template.priority, "basic")
+        team = teams.route(facts, [])
         assert team != "General"
 
 

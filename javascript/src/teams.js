@@ -1,6 +1,7 @@
 // Which team takes a new ticket. Every team answers for itself.
 
 import * as categories from './categories.js';
+import { DeskError } from './errors.js';
 
 /**
  * @import { Facts } from './rules.js'
@@ -49,3 +50,16 @@ export const CHAIN = [
   // The last team takes everything, and it is never full.
   team('General', Infinity, () => true),
 ];
+
+/**
+ * Ask one team after the other. The first that says yes takes it.
+ * @param {Facts} facts
+ * @param {string[]} taken
+ * @returns {string}
+ */
+export function route(facts, taken) {
+  for (const team of CHAIN) {
+    if (team.canTake(facts, taken)) return team.name;
+  }
+  throw new DeskError('no team can take this ticket');
+}

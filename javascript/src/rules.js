@@ -1,32 +1,11 @@
-// The desk's rules: which team, how fast, and where a ticket is.
+// The desk's rules: how fast, and where a ticket is.
 
 import * as categories from './categories.js';
 import { HOUR } from './deadline.js';
 import { TO_ANSWER, words } from './state.js';
 
-// How many open tickets a team has room for.
-const ROOM = { 'On call': 2, Billing: 3, Technical: 4 };
-
-// `taken` has the name of a team for every open ticket.
-function full(team, taken) {
-  return taken.filter((each) => each === team).length >= ROOM[team];
-}
-
-// The team that takes a new ticket. If it is full, General does.
-export function route(category, priority, taken) {
-  if (priority === 'urgent') {
-    return full('On call', taken) ? 'General' : 'On call';
-  }
-  for (const [team, inside] of Object.entries(categories.TEAMS)) {
-    if (inside.some((part) => part.has(category))) {
-      return full(team, taken) ? 'General' : team;
-    }
-  }
-  return 'General';
-}
-
 /**
- * What a rule about the answer time may look at.
+ * What a rule or a team may look at.
  * @typedef {object} Facts
  * @property {string} category
  * @property {string} priority

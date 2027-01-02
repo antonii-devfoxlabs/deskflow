@@ -10,36 +10,6 @@ import { State } from '../src/state.js';
 const within = (priority, plan = 'basic', category = 'refund') =>
   rules.hours({ category, priority, plan });
 
-test('a category goes to its team', () => {
-  assert.equal(rules.route('payments', 'normal', []), 'Billing');
-  assert.equal(rules.route('receipt', 'normal', []), 'Billing');
-  assert.equal(rules.route('crash', 'normal', []), 'Technical');
-  assert.equal(rules.route('startup', 'normal', []), 'Technical');
-  assert.equal(rules.route('photo', 'normal', []), 'Technical');
-  assert.equal(rules.route('E7', 'normal', []), 'Technical');
-});
-
-test('an unknown category goes to General', () => {
-  assert.equal(rules.route('parking', 'normal', []), 'General');
-});
-
-test('an urgent ticket goes to the team on call', () => {
-  assert.equal(rules.route('refund', 'urgent', []), 'On call');
-});
-
-test('a full team gets no new ticket', () => {
-  const taken = Array(4).fill('Technical');
-  assert.equal(rules.route('crash', 'high', taken.slice(1)), 'Technical');
-  assert.equal(rules.route('crash', 'high', taken), 'General');
-  assert.equal(rules.route('refund', 'high', taken), 'Billing');
-});
-
-test('when On call is full, an urgent ticket goes to General', () => {
-  const taken = ['On call', 'On call'];
-  assert.equal(rules.route('crash', 'urgent', taken.slice(1)), 'On call');
-  assert.equal(rules.route('crash', 'urgent', taken), 'General');
-});
-
 test('priority and plan set the hours to answer', () => {
   const priorities = ['urgent', 'high', 'normal', 'low'];
   assert.deepEqual(

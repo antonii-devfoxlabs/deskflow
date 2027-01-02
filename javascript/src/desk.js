@@ -9,6 +9,7 @@ import * as messages from './messages.js';
 import { TicketId } from './number.js';
 import * as rules from './rules.js';
 import { move, State } from './state.js';
+import * as teams from './teams.js';
 import { count } from './ways.js';
 
 /**
@@ -285,7 +286,7 @@ export function draft(customers, call, now, taken) {
     subject,
     category,
     priority,
-    team: rules.route(category, priority, taken),
+    team: teams.route(facts, taken),
     assignee: null,
     state: State.OPEN,
     reopened: 0,

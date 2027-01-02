@@ -1,6 +1,7 @@
 // Which team takes a new ticket. Every team answers for itself.
 
 import * as categories from './categories.ts';
+import { DeskError } from './errors.ts';
 import type { Facts } from './rules.ts';
 
 // A team, and its answer about one ticket. `taken` has the name of a
@@ -38,3 +39,11 @@ export const CHAIN: Team[] = [
   // The last team takes everything, and it is never full.
   team('General', Infinity, () => true),
 ];
+
+// Ask one team after the other. The first that says yes takes it.
+export function route(facts: Facts, taken: string[]): string {
+  for (const team of CHAIN) {
+    if (team.canTake(facts, taken)) return team.name;
+  }
+  throw new DeskError('no team can take this ticket');
+}
