@@ -8,6 +8,7 @@ import * as rules from './rules.js';
 /**
  * @import { Email } from './address.js'
  * @import { Message } from './messages.js'
+ * @import { TicketId } from './number.js'
  */
 
 /**
@@ -192,6 +193,22 @@ export class Desk {
     for (const recipient of recipients) {
       this.#send(messages.closed(ticket, recipient));
     }
+  }
+
+  /**
+   * Close every ticket on a list, and each one only once.
+   * @param {TicketId[]} tickets
+   * @returns {TicketId[]}
+   */
+  closeAll(tickets) {
+    const done = [];
+    for (const ticket of tickets) {
+      if (!done.includes(ticket)) {
+        this.close(ticket.number);
+        done.push(ticket);
+      }
+    }
+    return done;
   }
 
   // Remove a ticket that was opened by mistake; nobody is told.

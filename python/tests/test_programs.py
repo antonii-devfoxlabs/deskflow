@@ -155,3 +155,13 @@ def test_three_more_hours_are_on_the_page(tmp_path: Path) -> None:
     run(tmp_path, "practice", "deskflow")
     page = run(tmp_path, "practice", "deskflow.later", "2", "3")
     assert "  answer    within 27 h\n" in page
+
+
+def test_two_finished_tickets_are_closed_with_one_command(
+    tmp_path: Path,
+) -> None:
+    run(tmp_path, "practice", "deskflow")
+    call = ["ada@example.com", "I cannot log in", "login", "normal"]
+    run(tmp_path, "practice", "deskflow.new", *call)
+    printed = run(tmp_path, "practice", "deskflow.close", "2", "3")
+    assert printed.startswith("Ticket 2 is closed\nTicket 3 is closed\n")

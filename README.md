@@ -32,7 +32,7 @@ cd deskflow
 
 ## Run it
 
-Each version has ten programs and a test suite. The demo takes one
+Each version has eleven programs and a test suite. The demo takes one
 ticket through the desk and prints it. The daily program gives the
 tickets that nobody has to the agents, sends each agent their open
 tickets and prints the report. Name the agents who are away, and they get
@@ -47,8 +47,9 @@ ticket for one customer or for many: give it the name of a template, or
 the number of a ticket, and then the addresses. The signup program puts a
 new customer on the list: give it the name and the address. The later
 program gives the desk more time for a ticket: give it the number and the
-hours. The overview program prints how many open tickets each category has.
-These eight use the tickets and customers that the demo left, so run the
+hours. The close program closes the tickets that are done: give it their
+numbers. The overview program prints how many open tickets each category has.
+These nine use the tickets and customers that the demo left, so run the
 demo first. The choices program prints
 every category that a new ticket can have, and how many each team has.
 
@@ -70,6 +71,7 @@ uv run python -m deskflow.new ada@example.com "The app is slow" slow normal
 uv run python -m deskflow.repeat password ada@example.com ben@example.com
 uv run python -m deskflow.signup Cleo cleo@example.com
 uv run python -m deskflow.later 2 3
+uv run python -m deskflow.close 2 3
 uv run pytest
 ```
 
@@ -95,6 +97,7 @@ python -m deskflow.new ada@example.com "The app is slow" slow normal
 python -m deskflow.repeat password ada@example.com ben@example.com
 python -m deskflow.signup Cleo cleo@example.com
 python -m deskflow.later 2 3
+python -m deskflow.close 2 3
 pytest
 ```
 
@@ -117,6 +120,7 @@ node src/new.js ada@example.com "The app is slow" slow normal
 node src/repeat.js password ada@example.com ben@example.com
 node src/signup.js Cleo cleo@example.com
 node src/later.js 2 3
+node src/close.js 2 3
 npm test
 ```
 
@@ -137,6 +141,7 @@ node src/new.ts ada@example.com "The app is slow" slow normal
 node src/repeat.ts password ada@example.com ben@example.com
 node src/signup.ts Cleo cleo@example.com
 node src/later.ts 2 3
+node src/close.ts 2 3
 npm test
 ```
 
@@ -159,6 +164,7 @@ with the same names in all three languages:
 | `desk`       | The steps of a ticket, and the slots they need    |
 | `rules`      | Which team, how fast, late or soon, the status    |
 | `address`    | An email address, which checks itself             |
+| `number`     | The number of a ticket, which checks itself       |
 | `categories` | Every team's categories, one inside another       |
 | `tree`       | The kinds of category, and what each one answers  |
 | `messages`   | The words of every message, for any channel       |
@@ -183,6 +189,7 @@ with the same names in all three languages:
 | `repeat`     | An agent's program: one ticket for many           |
 | `signup`     | An agent's program: a new customer on the list    |
 | `later`      | An agent's program: more time for a ticket        |
+| `close`      | An agent's program: closes the finished tickets   |
 
 TypeScript has one more, `ticket`: the types the others share.
 

@@ -10,6 +10,7 @@ from deskflow import messages, rules
 from deskflow.address import Email
 from deskflow.checklist import Checklist
 from deskflow.customer import GuardedCustomer
+from deskflow.number import TicketId
 
 # The whole program shares this list, so nobody may change it. Whoever
 # needs another list makes a copy.
@@ -185,6 +186,15 @@ class Desk:
         self._tickets.save({**ticket, "closed": 1})
         for recipient in recipients:
             self._send(messages.closed(ticket, to=recipient))
+
+    def close_all(self, tickets: list[TicketId]) -> list[TicketId]:
+        """Close every ticket on a list, and each one only once."""
+        done: list[TicketId] = []
+        for ticket in tickets:
+            if ticket not in done:
+                self.close(ticket.number)
+                done.append(ticket)
+        return done
 
     def remove(self, number: int) -> None:
         """Remove a ticket that was opened by mistake; nobody is told."""

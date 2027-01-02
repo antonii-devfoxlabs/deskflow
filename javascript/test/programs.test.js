@@ -156,3 +156,12 @@ test('three more hours are on the page', (t) => {
   const page = run(folder, 'practice', 'later.js', '2', '3');
   assert.match(page, /  answer    within 27 h\n/);
 });
+
+test('two finished tickets are closed with one command', (t) => {
+  const folder = emptyFolder(t);
+  run(folder, 'practice', 'main.js');
+  const call = ['ada@example.com', 'I cannot log in', 'login', 'normal'];
+  run(folder, 'practice', 'new.js', ...call);
+  const printed = run(folder, 'practice', 'close.js', '2', '3');
+  assert.ok(printed.startsWith('Ticket 2 is closed\nTicket 3 is closed\n'));
+});

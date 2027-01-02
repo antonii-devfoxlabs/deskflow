@@ -14,6 +14,7 @@ from deskflow.desk import (
     find_for,
 )
 from deskflow.memory import FakeMail, MemoryCustomers, MemoryTickets
+from deskflow.number import TicketId
 from fakes import FakeClock
 
 
@@ -141,6 +142,15 @@ def test_closing_tells_the_customer_and_the_agent(
         "ada@example.com",
         "grace@example.com",
     ]
+
+
+def test_a_ticket_that_is_twice_on_the_list_is_closed_once(
+    desk: Desk, mail: FakeMail
+) -> None:
+    ticket = TicketId(refund(desk))
+    mail.sent.clear()
+    assert desk.close_all([ticket, ticket]) == [ticket]
+    assert len(mail.sent) == 1
 
 
 def test_an_urgent_message_says_who_the_customer_is(

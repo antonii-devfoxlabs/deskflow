@@ -7,6 +7,7 @@ import { Email } from '../src/address.ts';
 import { Checklist } from '../src/checklist.ts';
 import { Desk, find, findFor } from '../src/desk.ts';
 import { FakeMail, MemoryCustomers, MemoryTickets } from '../src/memory.ts';
+import { TicketId } from '../src/number.ts';
 import * as rules from '../src/rules.ts';
 import * as screens from '../src/screens.ts';
 import type { Call } from '../src/ticket.ts';
@@ -121,6 +122,13 @@ test('closing tells the customer and the agent', () => {
     mail.sent.map((message) => message.to),
     ['ada@example.com', 'grace@example.com'],
   );
+});
+
+test('a ticket that is twice on the list is closed once', () => {
+  const ticket = new TicketId(refund(desk));
+  mail.sent.length = 0;
+  assert.deepEqual(desk.closeAll([ticket, ticket]), [ticket]);
+  assert.equal(mail.sent.length, 1);
 });
 
 test('an urgent message says who the customer is', () => {

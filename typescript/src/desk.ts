@@ -4,6 +4,7 @@ import type { Email } from './address.ts';
 import { Checklist } from './checklist.ts';
 import { GuardedCustomer } from './customer.ts';
 import * as messages from './messages.ts';
+import type { TicketId } from './number.ts';
 import * as rules from './rules.ts';
 import type {
   Call,
@@ -187,6 +188,18 @@ export class Desk {
     for (const recipient of recipients) {
       this.#send(messages.closed(ticket, recipient));
     }
+  }
+
+  // Close every ticket on a list, and each one only once.
+  closeAll(tickets: TicketId[]): TicketId[] {
+    const done: TicketId[] = [];
+    for (const ticket of tickets) {
+      if (!done.includes(ticket)) {
+        this.close(ticket.number);
+        done.push(ticket);
+      }
+    }
+    return done;
   }
 
   // Remove a ticket that was opened by mistake; nobody is told.

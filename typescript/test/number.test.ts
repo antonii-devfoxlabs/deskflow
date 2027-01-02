@@ -1,0 +1,16 @@
+// The number of a ticket, tested on its own.
+
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import { TicketId } from '../src/number.ts';
+
+test('a wrong number never becomes the number of a ticket', () => {
+  for (const number of [0, -2, 1.5, NaN]) {
+    assert.throws(() => new TicketId(number), /is not the number/);
+  }
+});
+
+test('a right number becomes the number of a ticket', () => {
+  assert.equal(new TicketId(2).number, 2);
+});
