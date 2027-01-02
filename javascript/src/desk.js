@@ -135,6 +135,7 @@ export class Desk {
       throw new DeskError(`no agent is called ${agent}`);
     }
     const ticket = find(this.#tickets, number);
+    mustBe(ticket, State.OPEN, State.IN_PROGRESS, State.WAITING);
     const message = messages.assigned(ticket, address);
     this.#tickets.save({
       ...ticket,
@@ -189,9 +190,7 @@ export class Desk {
   // Send the agent's answer; the desk now waits for the customer.
   reply(number, text) {
     const ticket = find(this.#tickets, number);
-    if (ticket.assignee === null) {
-      throw new DeskError(`nobody has ticket ${number} yet`);
-    }
+    mustBe(ticket, State.IN_PROGRESS, State.WAITING);
     const message = messages.answered(ticket, text);
     this.#tickets.save({ ...ticket, state: State.WAITING });
     this.#send(message);
@@ -200,6 +199,7 @@ export class Desk {
   // Close a ticket, and tell everyone who worked on it.
   close(number) {
     const ticket = find(this.#tickets, number);
+    mustBe(ticket, State.OPEN, State.IN_PROGRESS, State.WAITING);
     const recipients = [ticket.customer.email.text];
     if (ticket.assignee !== null) {
       recipients.push(AGENTS.get(ticket.assignee));
@@ -232,6 +232,7 @@ export class Desk {
       throw new DeskError(`no agent is called ${agent}`);
     }
     const ticket = find(this.#tickets, number);
+    mustBe(ticket, State.CLOSED);
     const message = messages.taken(ticket, agent);
     this.#tickets.save({
       ...ticket,
@@ -282,6 +283,14 @@ export function find(tickets, number) {
     throw new DeskError(`there is no ticket ${number}`);
   }
   return ticket;
+}
+
+// Refuse a step that the state of the ticket does not allow.
+export function mustBe(ticket, ...states) {
+  if (!states.includes(ticket.state)) {
+    const status = rules.status(ticket);
+    throw new DeskError(`ticket ${ticket.id} is ${status}`);
+  }
 }
 
 // A ticket for one agent: a guard stands before its customer.

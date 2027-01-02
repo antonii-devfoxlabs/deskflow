@@ -146,7 +146,7 @@ def test_a_reply_waits_for_the_customer(
 
 def test_a_ticket_nobody_has_cannot_be_answered(desk: Desk) -> None:
     number = refund(desk)
-    with pytest.raises(DeskError, match="nobody has ticket 1"):
+    with pytest.raises(DeskError, match="ticket 1 is open"):
         desk.reply(number, "It is on its way.")
 
 
@@ -197,6 +197,42 @@ def test_an_answered_ticket_that_comes_back_needs_an_answer(
         screens.report(tickets, clock.read())
         == "Open tickets\n  Billing: 1, late 1, soon 0"
     )
+
+
+def test_a_closed_ticket_takes_no_other_step(
+    desk: Desk, tickets: TicketRepository, mail: FakeMail
+) -> None:
+    number = refund(desk)
+    desk.assign(number, "Grace")
+    desk.close(number)
+    mail.sent.clear()
+    with pytest.raises(DeskError, match="ticket 1 is closed"):
+        desk.assign(number, "Omar")
+    with pytest.raises(DeskError, match="ticket 1 is closed"):
+        desk.reply(number, "Try again.")
+    with pytest.raises(DeskError, match="ticket 1 is closed"):
+        desk.close(number)
+    assert rules.status(find(tickets, number)) == "closed"
+    assert mail.sent == []
+
+
+def test_only_a_closed_ticket_can_be_opened_again(
+    desk: Desk, mail: FakeMail
+) -> None:
+    number = refund(desk)
+    mail.sent.clear()
+    with pytest.raises(DeskError, match="ticket 1 is open"):
+        desk.reopen(number, "Grace")
+    desk.assign(number, "Grace")
+    with pytest.raises(DeskError, match="ticket 1 is in progress"):
+        desk.reopen(number, "Grace")
+    desk.reply(number, "It is on its way.")
+    with pytest.raises(DeskError, match="ticket 1 is waiting"):
+        desk.reopen(number, "Grace")
+    assert [message.to for message in mail.sent] == [
+        "grace@example.com",
+        "ada@example.com",
+    ]
 
 
 def test_a_new_agent_starts_work_on_a_ticket_that_waits(

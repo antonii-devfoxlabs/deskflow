@@ -144,6 +144,7 @@ class Desk:
         if agent not in AGENTS:
             raise DeskError(f"no agent is called {agent}")
         ticket = find(self._tickets, number)
+        must_be(ticket, State.OPEN, State.IN_PROGRESS, State.WAITING)
         message = messages.assigned(ticket, to=AGENTS[agent])
         self._tickets.save(
             {**ticket, "assignee": agent, "state": State.IN_PROGRESS}
@@ -182,8 +183,7 @@ class Desk:
     def reply(self, number: int, text: str) -> None:
         """Send the agent's answer; the desk now waits for the customer."""
         ticket = find(self._tickets, number)
-        if ticket["assignee"] is None:
-            raise DeskError(f"nobody has ticket {number} yet")
+        must_be(ticket, State.IN_PROGRESS, State.WAITING)
         message = messages.answered(ticket, text)
         self._tickets.save({**ticket, "state": State.WAITING})
         self._send(message)
@@ -191,6 +191,7 @@ class Desk:
     def close(self, number: int) -> None:
         """Close a ticket, and tell everyone who worked on it."""
         ticket = find(self._tickets, number)
+        must_be(ticket, State.OPEN, State.IN_PROGRESS, State.WAITING)
         recipients = [ticket["customer"]["email"].text]
         if ticket["assignee"] is not None:
             recipients.append(AGENTS[ticket["assignee"]])
@@ -212,6 +213,7 @@ class Desk:
         if agent not in AGENTS:
             raise DeskError(f"no agent is called {agent}")
         ticket = find(self._tickets, number)
+        must_be(ticket, State.CLOSED)
         message = messages.taken(ticket, agent)
         self._tickets.save(
             {
@@ -260,6 +262,13 @@ def find(tickets: TicketRepository, number: int) -> dict[str, Any]:
     if ticket is None:
         raise DeskError(f"there is no ticket {number}")
     return ticket
+
+
+def must_be(ticket: dict[str, Any], *states: State) -> None:
+    """Refuse a step that the state of the ticket does not allow."""
+    if ticket["state"] not in states:
+        status = rules.status(ticket)
+        raise DeskError(f"ticket {ticket['id']} is {status}")
 
 
 def find_for(

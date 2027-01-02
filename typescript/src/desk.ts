@@ -7,6 +7,7 @@ import { Hours, SlaDeadline } from './deadline.ts';
 import * as messages from './messages.ts';
 import { TicketId } from './number.ts';
 import * as rules from './rules.ts';
+import type { State } from './state.ts';
 import type {
   Call,
   Customer,
@@ -129,6 +130,7 @@ export class Desk {
       throw new DeskError(`no agent is called ${agent}`);
     }
     const ticket = find(this.#tickets, number);
+    mustBe(ticket, 'open', 'in progress', 'waiting');
     const message = messages.assigned(ticket, address);
     this.#tickets.save({ ...ticket, assignee: agent, state: 'in progress' });
     if (ticket.priority === 'urgent') {
@@ -179,9 +181,7 @@ export class Desk {
   // Send the agent's answer; the desk now waits for the customer.
   reply(number: number, text: string): void {
     const ticket = find(this.#tickets, number);
-    if (ticket.assignee === null) {
-      throw new DeskError(`nobody has ticket ${number} yet`);
-    }
+    mustBe(ticket, 'in progress', 'waiting');
     const message = messages.answered(ticket, text);
     this.#tickets.save({ ...ticket, state: 'waiting' });
     this.#send(message);
@@ -190,6 +190,7 @@ export class Desk {
   // Close a ticket, and tell everyone who worked on it.
   close(number: number): void {
     const ticket = find(this.#tickets, number);
+    mustBe(ticket, 'open', 'in progress', 'waiting');
     const recipients = [ticket.customer.email.text];
     if (ticket.assignee !== null) {
       recipients.push(AGENTS.get(ticket.assignee)!);
@@ -218,6 +219,7 @@ export class Desk {
       throw new DeskError(`no agent is called ${agent}`);
     }
     const ticket = find(this.#tickets, number);
+    mustBe(ticket, 'closed');
     const message = messages.taken(ticket, agent);
     this.#tickets.save({
       ...ticket,
@@ -272,6 +274,14 @@ export function find(tickets: TicketRepository, number: number): Ticket {
     throw new DeskError(`there is no ticket ${number}`);
   }
   return ticket;
+}
+
+// Refuse a step that the state of the ticket does not allow.
+export function mustBe(ticket: Ticket, ...states: State[]): void {
+  if (!states.includes(ticket.state)) {
+    const status = rules.status(ticket);
+    throw new DeskError(`ticket ${ticket.id} is ${status}`);
+  }
 }
 
 // A ticket for one agent: a guard stands before its customer.

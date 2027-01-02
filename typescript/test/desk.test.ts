@@ -127,7 +127,7 @@ test('a ticket nobody has cannot be answered', () => {
   const number = refund(desk);
   assert.throws(
     () => desk.reply(number, 'It is on its way.'),
-    /nobody has ticket 1/,
+    /ticket 1 is open/,
   );
 });
 
@@ -169,6 +169,32 @@ test('an answered ticket that comes back needs an answer', () => {
   assert.equal(
     screens.report(tickets, clock.read()),
     'Open tickets\n  Billing: 1, late 1, soon 0',
+  );
+});
+
+test('a closed ticket takes no other step', () => {
+  const number = refund(desk);
+  desk.assign(number, 'Grace');
+  desk.close(number);
+  mail.sent.length = 0;
+  assert.throws(() => desk.assign(number, 'Omar'), /ticket 1 is closed/);
+  assert.throws(() => desk.reply(number, 'Try again.'), /ticket 1 is closed/);
+  assert.throws(() => desk.close(number), /ticket 1 is closed/);
+  assert.equal(rules.status(find(tickets, number)), 'closed');
+  assert.deepEqual(mail.sent, []);
+});
+
+test('only a closed ticket can be opened again', () => {
+  const number = refund(desk);
+  mail.sent.length = 0;
+  assert.throws(() => desk.reopen(number, 'Grace'), /ticket 1 is open/);
+  desk.assign(number, 'Grace');
+  assert.throws(() => desk.reopen(number, 'Grace'), /is in progress/);
+  desk.reply(number, 'It is on its way.');
+  assert.throws(() => desk.reopen(number, 'Grace'), /ticket 1 is waiting/);
+  assert.deepEqual(
+    mail.sent.map((message) => message.to),
+    ['grace@example.com', 'ada@example.com'],
   );
 });
 
