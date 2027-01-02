@@ -88,6 +88,9 @@ export class Desk {
 
   // Put a new customer on the list.
   signup(name: string, email: string): void {
+    if (!rules.isAddress(email)) {
+      throw new DeskError(`${email} is not an email address`);
+    }
     if (this.#customers.get(email) !== undefined) {
       throw new DeskError(`${email} is on the list already`);
     }

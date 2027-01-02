@@ -64,6 +64,14 @@ def test_a_new_customer_can_open_a_ticket(desk: Desk, mail: FakeMail) -> None:
     assert mail.sent[-1].to == "cleo@example.com"
 
 
+def test_a_wrong_address_does_not_get_on_the_list() -> None:
+    customers = MemoryCustomers()
+    desk = Desk(MemoryTickets(), customers, FakeMail().send, lambda: 0)
+    with pytest.raises(DeskError, match="cleo.example.com is not an"):
+        desk.signup("Cleo", "cleo.example.com")
+    assert customers.get("cleo.example.com") is None
+
+
 def test_an_address_is_on_the_list_only_once(desk: Desk) -> None:
     with pytest.raises(DeskError, match="ada@example.com"):
         desk.signup("Another Ada", "ada@example.com")

@@ -22,6 +22,13 @@ def test_an_unknown_category_goes_to_general() -> None:
     assert rules.route("parking", "normal") == "General"
 
 
+def test_an_address_needs_something_on_both_sides_of_one_at() -> None:
+    assert rules.is_address("cleo@example.com")
+    wrong = ["cleo.example.com", "Cleo", "cleo@", "@example.com", ""]
+    wrong += ["cleo@home@example.com", "cleo @example.com"]
+    assert [text for text in wrong if rules.is_address(text)] == []
+
+
 def test_an_urgent_ticket_goes_to_the_team_on_call() -> None:
     assert rules.route("refund", "urgent") == "On call"
 

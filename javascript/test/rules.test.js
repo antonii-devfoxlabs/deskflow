@@ -21,6 +21,23 @@ test('an unknown category goes to General', () => {
   assert.equal(rules.route('parking', 'normal'), 'General');
 });
 
+test('an address needs something on both sides of one @', () => {
+  assert.ok(rules.isAddress('cleo@example.com'));
+  const wrong = [
+    'cleo.example.com',
+    'Cleo',
+    'cleo@',
+    '@example.com',
+    '',
+    'cleo@home@example.com',
+    'cleo @example.com',
+  ];
+  assert.deepEqual(
+    wrong.filter((text) => rules.isAddress(text)),
+    [],
+  );
+});
+
 test('an urgent ticket goes to the team on call', () => {
   assert.equal(rules.route('refund', 'urgent'), 'On call');
 });

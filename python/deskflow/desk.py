@@ -111,6 +111,8 @@ class Desk:
 
     def signup(self, name: str, email: str) -> None:
         """Put a new customer on the list."""
+        if not rules.is_address(email):
+            raise DeskError(f"{email} is not an email address")
         if self._customers.get(email) is not None:
             raise DeskError(f"{email} is on the list already")
         self._customers.add(name, email)
