@@ -168,6 +168,13 @@ class Desk:
         due = ticket["due"] + hours * rules.HOUR
         self._tickets.save({**ticket, "due": due})
 
+    def postpone_all(self, hours: int) -> int:
+        """Give every open ticket more time; return how many there are."""
+        active = self._tickets.active()
+        for row in active:
+            self.postpone(row["id"], hours)
+        return len(active)
+
     def reply(self, number: int, text: str) -> None:
         """Send the agent's answer; the desk now waits for the customer."""
         ticket = find(self._tickets, number)

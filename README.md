@@ -32,7 +32,7 @@ cd deskflow
 
 ## Run it
 
-Each version has eleven programs and a test suite. The demo takes one
+Each version has twelve programs and a test suite. The demo takes one
 ticket through the desk and prints it. The daily program gives the
 tickets that nobody has to the agents, sends each agent their open
 tickets and prints the report. Name the agents who are away, and they get
@@ -47,11 +47,12 @@ ticket for one customer or for many: give it the name of a template, or
 the number of a ticket, and then the addresses. The signup program puts a
 new customer on the list: give it the name and the address. The later
 program gives the desk more time for a ticket: give it the number and the
-hours. The close program closes the tickets that are done: give it their
-numbers. The overview program prints how many open tickets each category has.
-These nine use the tickets and customers that the demo left, so run the
-demo first. The choices program prints
-every category that a new ticket can have, and how many each team has.
+hours. The outage program gives every open ticket more time, when nobody can
+work for some hours: give it the hours. The close program closes the tickets
+that are done: give it their numbers. The overview program prints how many
+open tickets each category has. These ten use the tickets and customers that
+the demo left, so run the demo first. The choices program prints every
+category that a new ticket can have, and how many each team has.
 
 ### Python
 
@@ -71,6 +72,7 @@ uv run python -m deskflow.new ada@example.com "The app is slow" slow normal
 uv run python -m deskflow.repeat password ada@example.com ben@example.com
 uv run python -m deskflow.signup Cleo cleo@example.com
 uv run python -m deskflow.later 2 3
+uv run python -m deskflow.outage 2
 uv run python -m deskflow.close 2 3
 uv run pytest
 ```
@@ -97,6 +99,7 @@ python -m deskflow.new ada@example.com "The app is slow" slow normal
 python -m deskflow.repeat password ada@example.com ben@example.com
 python -m deskflow.signup Cleo cleo@example.com
 python -m deskflow.later 2 3
+python -m deskflow.outage 2
 python -m deskflow.close 2 3
 pytest
 ```
@@ -120,6 +123,7 @@ node src/new.js ada@example.com "The app is slow" slow normal
 node src/repeat.js password ada@example.com ben@example.com
 node src/signup.js Cleo cleo@example.com
 node src/later.js 2 3
+node src/outage.js 2
 node src/close.js 2 3
 npm test
 ```
@@ -141,6 +145,7 @@ node src/new.ts ada@example.com "The app is slow" slow normal
 node src/repeat.ts password ada@example.com ben@example.com
 node src/signup.ts Cleo cleo@example.com
 node src/later.ts 2 3
+node src/outage.ts 2
 node src/close.ts 2 3
 npm test
 ```
@@ -189,6 +194,7 @@ with the same names in all three languages:
 | `repeat`     | An agent's program: one ticket for many           |
 | `signup`     | An agent's program: a new customer on the list    |
 | `later`      | An agent's program: more time for a ticket        |
+| `outage`     | An agent's program: more time for every ticket    |
 | `close`      | An agent's program: closes the finished tickets   |
 
 TypeScript has one more, `ticket`: the types the others share.

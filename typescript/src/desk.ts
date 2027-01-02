@@ -166,6 +166,15 @@ export class Desk {
     this.#tickets.save({ ...ticket, due });
   }
 
+  // Give every open ticket more time; return how many there are.
+  postponeAll(hours: number): number {
+    const active = this.#tickets.active();
+    for (const { id } of active) {
+      this.postpone(id, hours);
+    }
+    return active.length;
+  }
+
   // Send the agent's answer; the desk now waits for the customer.
   reply(number: number, text: string): void {
     const ticket = find(this.#tickets, number);

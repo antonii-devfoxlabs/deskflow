@@ -9,6 +9,9 @@ const [number, hours] = process.argv.slice(2).map(Number);
 if (!number || !hours) {
   throw new Error('Give the number of the ticket, and the hours.');
 }
+if (hours < 1) {
+  throw new Error('Give at least one more hour.');
+}
 using factory = wiring.choose(process.env);
 const app = wiring.build(factory);
 app.desk.postpone(number, hours);

@@ -157,6 +157,17 @@ test('three more hours are on the page', (t) => {
   assert.match(page, /  answer    within 27 h\n/);
 });
 
+test('an outage gives every open ticket more time', (t) => {
+  const folder = emptyFolder(t);
+  run(folder, 'practice', 'main.js');
+  const call = ['ada@example.com', 'The app crashes', 'crash', 'urgent'];
+  run(folder, 'practice', 'new.js', ...call);
+  const printed = run(folder, 'practice', 'outage.js', '2');
+  assert.equal(printed, 'Tickets with a new deadline: 2\n');
+  const page = run(folder, 'practice', 'look.js', '3');
+  assert.match(page, /  answer    within 3 h\n/);
+});
+
 test('two finished tickets are closed with one command', (t) => {
   const folder = emptyFolder(t);
   run(folder, 'practice', 'main.js');

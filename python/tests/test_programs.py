@@ -157,6 +157,16 @@ def test_three_more_hours_are_on_the_page(tmp_path: Path) -> None:
     assert "  answer    within 27 h\n" in page
 
 
+def test_an_outage_gives_every_open_ticket_more_time(tmp_path: Path) -> None:
+    run(tmp_path, "practice", "deskflow")
+    call = ["ada@example.com", "The app crashes", "crash", "urgent"]
+    run(tmp_path, "practice", "deskflow.new", *call)
+    printed = run(tmp_path, "practice", "deskflow.outage", "2")
+    assert printed == "Tickets with a new deadline: 2\n"
+    page = run(tmp_path, "practice", "deskflow.look", "3")
+    assert "  answer    within 3 h\n" in page
+
+
 def test_two_finished_tickets_are_closed_with_one_command(
     tmp_path: Path,
 ) -> None:

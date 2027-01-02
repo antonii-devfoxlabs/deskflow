@@ -75,6 +75,15 @@ test('a ticket gets the hours that it was given', () => {
   assert.equal(find(tickets, number).due, before + 3 * 3_600);
 });
 
+test('every open ticket gets more time', () => {
+  const [first, second] = [refund(desk), refund(desk)];
+  const before = find(tickets, first).due;
+  assert.equal(desk.postponeAll(2), 2);
+  for (const number of [first, second]) {
+    assert.equal(find(tickets, number).due, before + 2 * 3_600);
+  }
+});
+
 test('a misspelt priority is refused', () => {
   assert.throws(
     () => desk.submit('ada@example.com', 'It is down', 'crash', 'urgnt'),

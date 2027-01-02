@@ -89,6 +89,16 @@ def test_a_ticket_gets_the_hours_that_it_was_given(
     assert find(tickets, number)["due"] == before + 3 * 3_600
 
 
+def test_every_open_ticket_gets_more_time(
+    desk: Desk, tickets: TicketRepository
+) -> None:
+    first, second = refund(desk), refund(desk)
+    before = find(tickets, first)["due"]
+    assert desk.postpone_all(2) == 2
+    for number in [first, second]:
+        assert find(tickets, number)["due"] == before + 2 * 3_600
+
+
 def test_a_misspelt_priority_is_refused(
     desk: Desk, tickets: TicketRepository, mail: FakeMail
 ) -> None:
