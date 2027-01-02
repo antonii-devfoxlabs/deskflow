@@ -199,6 +199,12 @@ export class Desk {
     }
   }
 
+  // The agent waits for somebody else, such as the bank.
+  hold(number: number): void {
+    const ticket = find(this.#tickets, number);
+    this.#tickets.save(move(ticket, 'hold'));
+  }
+
   // Close a ticket, and tell everyone who worked on it.
   close(number: number): void {
     const ticket = find(this.#tickets, number);

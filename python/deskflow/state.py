@@ -15,11 +15,12 @@ class State(StrEnum):
     OPEN = "open"
     IN_PROGRESS = "in progress"
     WAITING = "waiting"
+    ON_HOLD = "on hold"
     CLOSED = "closed"
 
 
 type Step = Literal[
-    "assign", "postpone", "reply", "receive", "close", "reopen"
+    "assign", "postpone", "reply", "receive", "close", "reopen", "hold"
 ]
 
 # Where each step takes a ticket. A step that is not in the row of a state
@@ -37,10 +38,18 @@ MOVES: Mapping[State, Mapping[Step, State]] = {
         "reply": State.WAITING,
         "receive": State.IN_PROGRESS,
         "close": State.CLOSED,
+        "hold": State.ON_HOLD,
     },
     State.WAITING: {
         "assign": State.IN_PROGRESS,
         "postpone": State.WAITING,
+        "reply": State.WAITING,
+        "receive": State.IN_PROGRESS,
+        "close": State.CLOSED,
+    },
+    State.ON_HOLD: {
+        "assign": State.IN_PROGRESS,
+        "postpone": State.ON_HOLD,
         "reply": State.WAITING,
         "receive": State.IN_PROGRESS,
         "close": State.CLOSED,

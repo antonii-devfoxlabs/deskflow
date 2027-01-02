@@ -45,7 +45,15 @@ test('a step that is not in the row is refused', () => {
   );
 });
 
-const STEPS = ['assign', 'postpone', 'reply', 'receive', 'close', 'reopen'];
+const STEPS = [
+  'assign',
+  'postpone',
+  'reply',
+  'receive',
+  'close',
+  'reopen',
+  'hold',
+];
 
 for (const state of Object.values(State)) {
   test(`a page lists exactly the steps that the desk takes: ${state}`, () => {

@@ -253,6 +253,20 @@ def test_an_answered_ticket_that_comes_back_needs_an_answer(
     )
 
 
+def test_a_ticket_on_hold_is_not_late(
+    desk: Desk, tickets: TicketRepository, clock: FakeClock
+) -> None:
+    number = refund(desk)
+    desk.assign(number, "Grace")
+    desk.hold(number)
+    clock.forward(hours=5)
+    assert rules.status(find(tickets, number)) == "on hold"
+    assert (
+        screens.report(tickets, clock.read())
+        == "Open tickets\n  Billing: 1, late 0, soon 0"
+    )
+
+
 def test_a_closed_ticket_takes_no_other_step(
     desk: Desk, tickets: TicketRepository, mail: FakeMail
 ) -> None:

@@ -196,6 +196,11 @@ class Desk:
         for note in notes:
             self._send(note)
 
+    def hold(self, number: int) -> None:
+        """The agent waits for somebody else, such as the bank."""
+        ticket = find(self._tickets, number)
+        self._tickets.save(move(ticket, "hold"))
+
     def close(self, number: int) -> None:
         """Close a ticket, and tell everyone who worked on it."""
         ticket = find(self._tickets, number)

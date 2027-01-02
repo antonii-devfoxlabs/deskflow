@@ -7,6 +7,7 @@ export const State = Object.freeze({
   OPEN: 'open',
   IN_PROGRESS: 'in progress',
   WAITING: 'waiting',
+  ON_HOLD: 'on hold',
   CLOSED: 'closed',
 });
 
@@ -38,6 +39,7 @@ export const MOVES = new Map([
       reply: State.WAITING,
       receive: State.IN_PROGRESS,
       close: State.CLOSED,
+      hold: State.ON_HOLD,
     },
   ],
   [
@@ -45,6 +47,16 @@ export const MOVES = new Map([
     {
       assign: State.IN_PROGRESS,
       postpone: State.WAITING,
+      reply: State.WAITING,
+      receive: State.IN_PROGRESS,
+      close: State.CLOSED,
+    },
+  ],
+  [
+    State.ON_HOLD,
+    {
+      assign: State.IN_PROGRESS,
+      postpone: State.ON_HOLD,
       reply: State.WAITING,
       receive: State.IN_PROGRESS,
       close: State.CLOSED,

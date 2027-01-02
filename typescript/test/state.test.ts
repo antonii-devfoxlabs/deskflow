@@ -20,16 +20,22 @@ function ticket(state: State): Ticket {
   } as Ticket;
 }
 
-for (const state of ['open', 'in progress', 'waiting', 'closed'] as const) {
+for (const state of [
+  'open',
+  'in progress',
+  'waiting',
+  'on hold',
+  'closed',
+] as const) {
   test(`the words for the page start with the state: ${state}`, () => {
     assert.ok(words(ticket(state)).startsWith(state));
   });
 }
 
 test('only two states can be late', () => {
-  const late = (['open', 'in progress', 'waiting', 'closed'] as const).filter(
-    (state) => rules.late(ticket(state), 3_601),
-  );
+  const late = (
+    ['open', 'in progress', 'waiting', 'on hold', 'closed'] as const
+  ).filter((state) => rules.late(ticket(state), 3_601));
   assert.deepEqual(late, ['open', 'in progress']);
 });
 
@@ -55,9 +61,16 @@ const STEPS = [
   'receive',
   'close',
   'reopen',
+  'hold',
 ] as const;
 
-for (const state of ['open', 'in progress', 'waiting', 'closed'] as const) {
+for (const state of [
+  'open',
+  'in progress',
+  'waiting',
+  'on hold',
+  'closed',
+] as const) {
   test(`a page lists exactly the steps that the desk takes: ${state}`, () => {
     const taken = STEPS.filter((step) => {
       try {

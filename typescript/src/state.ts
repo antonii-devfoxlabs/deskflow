@@ -3,7 +3,13 @@
 import { DeskError } from './errors.ts';
 import type { Ticket } from './ticket.ts';
 
-const STATES = ['open', 'in progress', 'waiting', 'closed'] as const;
+const STATES = [
+  'open',
+  'in progress',
+  'waiting',
+  'on hold',
+  'closed',
+] as const;
 
 // A ticket is in exactly one of these states.
 export type State = (typeof STATES)[number];
@@ -23,7 +29,8 @@ export type Step =
   | 'reply'
   | 'receive'
   | 'close'
-  | 'reopen';
+  | 'reopen'
+  | 'hold';
 
 // Where each step takes a ticket. A step that is not in the row of a state
 // is refused there.
@@ -40,10 +47,18 @@ export const MOVES: Record<State, Partial<Record<Step, State>>> = {
     reply: 'waiting',
     receive: 'in progress',
     close: 'closed',
+    hold: 'on hold',
   },
   waiting: {
     assign: 'in progress',
     postpone: 'waiting',
+    reply: 'waiting',
+    receive: 'in progress',
+    close: 'closed',
+  },
+  'on hold': {
+    assign: 'in progress',
+    postpone: 'on hold',
     reply: 'waiting',
     receive: 'in progress',
     close: 'closed',

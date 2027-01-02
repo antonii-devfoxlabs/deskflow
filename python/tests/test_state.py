@@ -14,6 +14,7 @@ STEPS: list[Step] = [
     "receive",
     "close",
     "reopen",
+    "hold",
 ]
 
 

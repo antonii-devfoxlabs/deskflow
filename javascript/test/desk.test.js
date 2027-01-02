@@ -221,6 +221,18 @@ test('an answered ticket that comes back needs an answer', () => {
   );
 });
 
+test('a ticket on hold is not late', () => {
+  const number = refund(desk);
+  desk.assign(number, 'Grace');
+  desk.hold(number);
+  clock.forward(5);
+  assert.equal(rules.status(find(tickets, number)), 'on hold');
+  assert.equal(
+    screens.report(tickets, clock.read()),
+    'Open tickets\n  Billing: 1, late 0, soon 0',
+  );
+});
+
 test('a closed ticket takes no other step', () => {
   const number = refund(desk);
   desk.assign(number, 'Grace');
