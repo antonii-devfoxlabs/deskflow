@@ -16,7 +16,7 @@ import type {
   Ticket,
   TicketRow,
 } from './ticket.ts';
-import { count, Turns, type Way } from './ways.ts';
+import { count, turns } from './ways.ts';
 
 // The whole program shares this list, so nobody may change it. Whoever
 // needs another list makes a copy.
@@ -149,14 +149,12 @@ export class Desk {
     const active = this.#tickets.active();
     const loads = count(active, atWork.keys());
     const given: [number, string][] = [];
-    let way: Way = new Turns();
     for (const row of active) {
       if (row.assignee === null) {
-        const agent = way.pick(loads, given.length);
+        const agent = turns(loads, given.length);
         this.assign(row.id, agent);
         given.push([row.id, agent]);
         loads.set(agent, loads.get(agent)! + 1);
-        way = way.after(loads, given.length);
       }
     }
     return given;

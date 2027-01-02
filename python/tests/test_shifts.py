@@ -5,6 +5,7 @@ import pytest
 from deskflow import morning
 from deskflow.desk import Desk, TicketRepository
 from deskflow.memory import FakeMail, MemoryCustomers, MemoryTickets
+from deskflow.ways import fewest
 from fakes import FakeClock
 
 
@@ -63,9 +64,7 @@ def test_if_nobody_is_at_work_the_tickets_wait(desk: Desk) -> None:
     assert desk.distribute(away=["Grace", "Omar", "Mia"]) == []
 
 
-def test_after_one_round_the_agent_with_the_fewest_is_next(
-    desk: Desk,
-) -> None:
+def test_in_turn_means_the_whole_list(desk: Desk) -> None:
     for _ in range(7):
         refund(desk)
     desk.assign(1, "Omar")
@@ -75,5 +74,13 @@ def test_after_one_round_the_agent_with_the_fewest_is_next(
         (4, "Omar"),
         (5, "Mia"),
         (6, "Grace"),
-        (7, "Mia"),
+        (7, "Omar"),
     ]
+
+
+def test_the_agent_with_the_fewest_tickets_is_next() -> None:
+    assert fewest({"Grace": 2, "Omar": 3, "Mia": 1}, 0) == "Mia"
+
+
+def test_if_two_have_the_fewest_the_first_one_is_next() -> None:
+    assert fewest({"Grace": 2, "Omar": 1, "Mia": 1}, 0) == "Omar"

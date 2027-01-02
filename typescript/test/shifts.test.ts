@@ -6,6 +6,7 @@ import { beforeEach, test } from 'node:test';
 import { Desk } from '../src/desk.ts';
 import { FakeMail, MemoryCustomers, MemoryTickets } from '../src/memory.ts';
 import * as morning from '../src/morning.ts';
+import { fewest } from '../src/ways.ts';
 import { FakeClock } from './fakes.ts';
 
 let tickets: MemoryTickets;
@@ -62,7 +63,7 @@ test('if nobody is at work, the tickets wait', () => {
   assert.deepEqual(desk.distribute(['Grace', 'Omar', 'Mia']), []);
 });
 
-test('after one round, the agent with the fewest is next', () => {
+test('in turn means the whole list', () => {
   for (let i = 0; i < 7; i += 1) refund();
   desk.assign(1, 'Omar');
   desk.assign(2, 'Omar');
@@ -71,6 +72,24 @@ test('after one round, the agent with the fewest is next', () => {
     [4, 'Omar'],
     [5, 'Mia'],
     [6, 'Grace'],
-    [7, 'Mia'],
+    [7, 'Omar'],
   ]);
+});
+
+test('the agent with the fewest tickets is next', () => {
+  const loads = new Map([
+    ['Grace', 2],
+    ['Omar', 3],
+    ['Mia', 1],
+  ]);
+  assert.equal(fewest(loads, 0), 'Mia');
+});
+
+test('if two have the fewest, the first one is next', () => {
+  const loads = new Map([
+    ['Grace', 2],
+    ['Omar', 1],
+    ['Mia', 1],
+  ]);
+  assert.equal(fewest(loads, 0), 'Omar');
 });

@@ -16,34 +16,16 @@ export function count(
   return new Map([...agents].map((agent) => [agent, has(agent)]));
 }
 
-// One way to choose the agent for a ticket.
-export interface Way {
-  // The agent for the next ticket; `given` are out already.
-  pick(loads: Loads, given: number): string;
-  // The way for the ticket after that one.
-  after(loads: Loads, given: number): Way;
-}
+// One way to choose the agent for the next ticket. `given` is how many
+// tickets are out already. A way never says which way comes next.
+export type Way = (loads: Loads, given: number) => string;
 
 // One agent after the other, in the order of the list.
-export class Turns implements Way {
-  pick(loads: Loads, given: number): string {
-    return [...loads.keys()][given % loads.size]!;
-  }
-
-  after(loads: Loads, given: number): Way {
-    // Everybody has a new ticket, and there are more: a busy day.
-    return given === loads.size ? new Fewest() : this;
-  }
-}
+export const turns: Way = (loads, given) =>
+  [...loads.keys()][given % loads.size]!;
 
 // The agent who has the fewest tickets now.
-export class Fewest implements Way {
-  pick(loads: Loads, given: number): string {
-    const fewest = Math.min(...loads.values());
-    return [...loads.keys()].find((agent) => loads.get(agent) === fewest)!;
-  }
-
-  after(loads: Loads, given: number): Way {
-    return this;
-  }
-}
+export const fewest: Way = (loads) => {
+  const least = Math.min(...loads.values());
+  return [...loads.keys()].find((agent) => loads.get(agent) === least)!;
+};

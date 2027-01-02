@@ -1,6 +1,15 @@
-// The ways to give the agents the tickets that nobody has. Each way gets
-// `loads`, a Map with each agent who is at work and how many tickets they
-// have now. `given` is how many tickets are out already.
+// The ways to give the agents the tickets that nobody has.
+
+/**
+ * One way to choose the agent for the next ticket. `loads` is a Map with
+ * each agent who is at work, and how many tickets they have now. `given`
+ * is how many tickets are out already. A way never says which way comes
+ * next.
+ * @callback Way
+ * @param {Map<string, number>} loads
+ * @param {number} given
+ * @returns {string} the agent's name
+ */
 
 // How many of these tickets each agent has.
 export function count(active, agents) {
@@ -10,26 +19,12 @@ export function count(active, agents) {
 }
 
 // One agent after the other, in the order of the list.
-export class Turns {
-  pick(loads, given) {
-    return [...loads.keys()][given % loads.size];
-  }
-
-  // The way for the next ticket.
-  after(loads, given) {
-    // Everybody has a new ticket, and there are more: a busy day.
-    return given === loads.size ? new Fewest() : this;
-  }
+export function turns(loads, given) {
+  return [...loads.keys()][given % loads.size];
 }
 
 // The agent who has the fewest tickets now.
-export class Fewest {
-  pick(loads, given) {
-    const fewest = Math.min(...loads.values());
-    return [...loads.keys()].find((agent) => loads.get(agent) === fewest);
-  }
-
-  after(loads, given) {
-    return this;
-  }
+export function fewest(loads) {
+  const least = Math.min(...loads.values());
+  return [...loads.keys()].find((agent) => loads.get(agent) === least);
 }
