@@ -213,7 +213,7 @@ def test_a_closed_ticket_is_open_again_when_the_customer_writes(
         "  answer    within 4 h",
         "  status    open",
         "  reopened  yes",
-        "  you can   assign, postpone, reply, receive, close",
+        "  you can   assign, postpone, receive, close",
     ]
     assert len(mail.sent) == len(AGENTS)
 
@@ -352,7 +352,7 @@ def test_a_page_shows_a_ticket_nobody_has(
         "  agent     nobody yet",
         "  answer    within 4 h",
         "  status    open",
-        "  you can   assign, postpone, reply, receive, close",
+        "  you can   assign, postpone, receive, close",
     ]
 
 

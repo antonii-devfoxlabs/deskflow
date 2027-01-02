@@ -27,7 +27,7 @@ export type Step =
 
 // Where each step takes a ticket. A step that is not in the row of a state
 // is refused there.
-const MOVES: Record<State, Partial<Record<Step, State>>> = {
+export const MOVES: Record<State, Partial<Record<Step, State>>> = {
   open: {
     assign: 'in progress',
     postpone: 'open',
@@ -65,6 +65,11 @@ export const TO_ANSWER: ReadonlySet<State> = new Set(['open', 'in progress']);
 // The state of a ticket, in the words of the page.
 export function words(ticket: { state: State }): string {
   return WORDS[ticket.state] ?? ticket.state;
+}
+
+// Every step that this ticket can take now.
+export function allowed(ticket: { state: State }): string[] {
+  return Object.keys(MOVES[ticket.state]);
 }
 
 // A copy of the ticket after this step, if its state allows the step.

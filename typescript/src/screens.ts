@@ -3,11 +3,8 @@
 import * as categories from './categories.ts';
 import * as desk from './desk.ts';
 import * as rules from './rules.ts';
+import { allowed, MOVES } from './state.ts';
 import type { Ticket } from './ticket.ts';
-
-// What an agent can do with a ticket, and with one that is closed.
-const STEPS = ['assign', 'postpone', 'reply', 'receive', 'close'];
-const CLOSED_STEPS = ['receive', 'reopen'];
 
 // All that the report's words need from a ticket.
 type Listed = rules.Due & { team: string };
@@ -15,7 +12,6 @@ type Listed = rules.Due & { team: string };
 // What an agent sees when they open a ticket, and what to do.
 export function page(ticket: Ticket, steps: Iterable<string> = []): string {
   const assignee = ticket.assignee;
-  const allowed = ticket.state === 'closed' ? CLOSED_STEPS : STEPS;
   return [
     `Ticket ${ticket.id}: ${ticket.subject}`,
     `  team      ${ticket.team}`,
@@ -23,8 +19,24 @@ export function page(ticket: Ticket, steps: Iterable<string> = []): string {
     `  answer    within ${ticket.deadline.hours()} h`,
     `  status    ${rules.status(ticket)}`,
     ...(ticket.reopened ? ['  reopened  yes'] : []),
-    `  you can   ${allowed.join(', ')}`,
+    `  you can   ${allowed(ticket).join(', ')}`,
     ...[...steps].map((step, index) => `  step ${index + 1}    ${step}`),
+  ].join('\n');
+}
+
+// Every move from one state to another, as a picture for Mermaid.
+export function moves(): string {
+  const id = (state: string) => state.replaceAll(' ', '_');
+  const rows = Object.entries(MOVES);
+  return [
+    'stateDiagram-v2',
+    ...rows.map(([state]) => `  state "${state}" as ${id(state)}`),
+    '  [*] --> open',
+    ...rows.flatMap(([state, row]) =>
+      Object.entries(row)
+        .filter(([, after]) => after !== state)
+        .map(([step, after]) => `  ${id(state)} --> ${id(after)}: ${step}`),
+    ),
   ].join('\n');
 }
 

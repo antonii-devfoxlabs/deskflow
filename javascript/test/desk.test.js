@@ -187,7 +187,7 @@ test('a closed ticket is open again when the customer writes', () => {
     '  answer    within 4 h',
     '  status    open',
     '  reopened  yes',
-    '  you can   assign, postpone, reply, receive, close',
+    '  you can   assign, postpone, receive, close',
   ]);
   assert.equal(mail.sent.length, AGENTS.size);
 });
@@ -314,7 +314,7 @@ test('a page shows a ticket nobody has', () => {
     '  agent     nobody yet',
     '  answer    within 4 h',
     '  status    open',
-    '  you can   assign, postpone, reply, receive, close',
+    '  you can   assign, postpone, receive, close',
   ]);
 });
 

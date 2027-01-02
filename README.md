@@ -226,7 +226,7 @@ Ticket 1: Refund for order 1042
   agent     nobody yet
   answer    within 4 h
   status    open
-  you can   assign, postpone, reply, receive, close
+  you can   assign, postpone, receive, close
 Grace takes it: in progress
 Grace answers: waiting for the customer
 Grace closes it: closed

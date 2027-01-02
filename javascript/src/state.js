@@ -20,7 +20,7 @@ export function readState(text) {
 
 // Where each step takes a ticket. A step that is not in the row of a state
 // is refused there.
-const MOVES = new Map([
+export const MOVES = new Map([
   [
     State.OPEN,
     {
@@ -68,6 +68,11 @@ export const TO_ANSWER = new Set([State.OPEN, State.IN_PROGRESS]);
 // The state of a ticket, in the words of the page.
 export function words(ticket) {
   return WORDS.get(ticket.state) ?? ticket.state;
+}
+
+// Every step that this ticket can take now.
+export function allowed(ticket) {
+  return Object.keys(MOVES.get(ticket.state));
 }
 
 // A copy of the ticket after this step, if its state allows the step.

@@ -64,6 +64,11 @@ def words(ticket: Ticket) -> str:
     return WORDS.get(state, state)
 
 
+def allowed(ticket: Ticket) -> list[Step]:
+    """Every step that this ticket can take now."""
+    return list(MOVES[ticket["state"]])
+
+
 def move(ticket: Ticket, step: Step) -> Ticket:
     """A copy of the ticket after this step, if its state allows the step."""
     before = ticket["state"]

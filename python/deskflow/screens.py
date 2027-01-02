@@ -5,11 +5,7 @@ from collections.abc import Iterable
 from typing import Any
 
 from deskflow import categories, desk, rules
-from deskflow.state import State
-
-# What an agent can do with a ticket, and with one that is closed.
-STEPS = ["assign", "postpone", "reply", "receive", "close"]
-CLOSED_STEPS = ["receive", "reopen"]
+from deskflow.state import MOVES, State, allowed
 
 
 def page(ticket: dict[str, Any], steps: Iterable[str] = ()) -> str:
@@ -24,11 +20,22 @@ def page(ticket: dict[str, Any], steps: Iterable[str] = ()) -> str:
     ]
     if ticket["reopened"]:
         lines.append("  reopened  yes")
-    closed = ticket["state"] == State.CLOSED
-    allowed = CLOSED_STEPS if closed else STEPS
-    lines.append(f"  you can   {', '.join(allowed)}")
+    lines.append(f"  you can   {', '.join(allowed(ticket))}")
     for place, step in enumerate(steps, start=1):
         lines.append(f"  step {place}    {step}")
+    return "\n".join(lines)
+
+
+def moves() -> str:
+    """Every move from one state to another, as a picture for Mermaid."""
+    ids = {state: state.replace(" ", "_") for state in MOVES}
+    lines = ["stateDiagram-v2"]
+    lines += [f'  state "{state}" as {ids[state]}' for state in MOVES]
+    lines.append(f"  [*] --> {State.OPEN}")
+    for state, row in MOVES.items():
+        for step, after in row.items():
+            if after != state:
+                lines.append(f"  {ids[state]} --> {ids[after]}: {step}")
     return "\n".join(lines)
 
 

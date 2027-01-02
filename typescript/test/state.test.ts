@@ -5,7 +5,7 @@ import { test } from 'node:test';
 
 import { SlaDeadline } from '../src/deadline.ts';
 import * as rules from '../src/rules.ts';
-import { move, words } from '../src/state.ts';
+import { allowed, move, MOVES, words } from '../src/state.ts';
 import type { State } from '../src/state.ts';
 import type { Ticket } from '../src/ticket.ts';
 
@@ -46,6 +46,39 @@ test('a step that is not in the row is refused', () => {
     () => move(ticket('closed'), 'postpone'),
     /DeskError: ticket 1 is closed/,
   );
+});
+
+const STEPS = [
+  'assign',
+  'postpone',
+  'reply',
+  'receive',
+  'close',
+  'reopen',
+] as const;
+
+for (const state of ['open', 'in progress', 'waiting', 'closed'] as const) {
+  test(`a page lists exactly the steps that the desk takes: ${state}`, () => {
+    const taken = STEPS.filter((step) => {
+      try {
+        return move(ticket(state), step);
+      } catch {
+        return false;
+      }
+    });
+    assert.deepEqual(allowed(ticket(state)), taken);
+  });
+}
+
+test('a ticket can come to every state', () => {
+  const found = new Set<State>(['open']);
+  // A set that grows gives its new values to the same loop.
+  for (const state of found) {
+    for (const after of Object.values(MOVES[state])) {
+      found.add(after);
+    }
+  }
+  assert.deepEqual([...found].sort(), Object.keys(MOVES).sort());
 });
 
 test('a second answer changes nothing', () => {

@@ -5,7 +5,16 @@ import pytest
 from deskflow import rules
 from deskflow.deadline import SlaDeadline
 from deskflow.errors import DeskError
-from deskflow.state import State, Ticket, move, words
+from deskflow.state import MOVES, State, Step, Ticket, allowed, move, words
+
+STEPS: list[Step] = [
+    "assign",
+    "postpone",
+    "reply",
+    "receive",
+    "close",
+    "reopen",
+]
 
 
 def ticket(state: State) -> Ticket:
@@ -35,6 +44,31 @@ def test_a_step_that_is_not_in_the_row_is_refused() -> None:
         move(ticket(State.WAITING), "reopen")
     with pytest.raises(DeskError, match="ticket 1 is closed"):
         move(ticket(State.CLOSED), "postpone")
+
+
+def takes(state: State, step: Step) -> bool:
+    try:
+        move(ticket(state), step)
+    except DeskError:
+        return False
+    return True
+
+
+@pytest.mark.parametrize("state", list(State))
+def test_a_page_lists_exactly_the_steps_that_the_desk_takes(
+    state: State,
+) -> None:
+    taken = [step for step in STEPS if takes(state, step)]
+    assert allowed(ticket(state)) == taken
+
+
+def test_a_ticket_can_come_to_every_state() -> None:
+    found, look_at = {State.OPEN}, [State.OPEN]
+    while look_at:
+        new = set(MOVES[look_at.pop()].values()) - found
+        found |= new
+        look_at += new
+    assert found == set(State)
 
 
 def test_a_second_answer_changes_nothing() -> None:
