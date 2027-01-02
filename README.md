@@ -35,8 +35,9 @@ cd deskflow
 Each version has sixteen programs and a test suite. The demo takes one
 ticket through the desk and prints it. The daily program gives the
 tickets that nobody has to the agents, sends each agent their open
-tickets and prints the report. Name the agents who are away, and they get
-no new ticket. The answer program
+tickets and prints the report. Say how to share the tickets, `turns` or
+`fewest`. Then name the agents who are away, and they get no new ticket.
+The answer program
 answers one ticket: give it the number of the ticket and your text.
 The look program shows the page of one ticket: give it the number. Add
 the word `customer` and your name to read who sent it, or `greeting` and
@@ -69,8 +70,8 @@ With [uv](https://docs.astral.sh/uv/):
 ```bash
 cd python
 uv run python -m deskflow
-uv run python -m deskflow.daily
-uv run python -m deskflow.daily Grace
+uv run python -m deskflow.daily turns
+uv run python -m deskflow.daily fewest Grace
 uv run python -m deskflow.answer 2 "Try it again now."
 uv run python -m deskflow.look 2
 uv run python -m deskflow.look 2 customer Omar
@@ -100,8 +101,8 @@ python3.14 -m venv .venv
 source .venv/bin/activate
 pip install "pytest>=9"
 python -m deskflow
-python -m deskflow.daily
-python -m deskflow.daily Grace
+python -m deskflow.daily turns
+python -m deskflow.daily fewest Grace
 python -m deskflow.answer 2 "Try it again now."
 python -m deskflow.look 2
 python -m deskflow.look 2 customer Omar
@@ -128,8 +129,8 @@ and activate it with `.venv\Scripts\activate`.
 ```bash
 cd javascript
 npm start
-npm run daily
-node src/daily.js Grace
+npm run daily turns
+node src/daily.js fewest Grace
 node src/answer.js 2 "Try it again now."
 node src/look.js 2
 node src/look.js 2 customer Omar
@@ -154,8 +155,8 @@ npm test
 cd typescript
 npm ci
 npm start
-npm run daily
-node src/daily.ts Grace
+npm run daily turns
+node src/daily.ts fewest Grace
 node src/answer.ts 2 "Try it again now."
 node src/look.ts 2
 node src/look.ts 2 customer Omar
@@ -191,7 +192,8 @@ with the same names in all three languages:
 | File         | What it holds                                     |
 | ------------ | ------------------------------------------------- |
 | `desk`       | The steps of a ticket, and the slots they need    |
-| `state`      | One object per state: what you can do in it       |
+| `state`      | Where a ticket can go, and what it has there      |
+| `ways`       | How the new tickets are shared: turns or fewest   |
 | `errors`     | The error of a step that is refused               |
 | `rules`      | Which team, how fast, late or soon, the status    |
 | `address`    | An email address, which checks itself             |
@@ -252,7 +254,7 @@ Answer these first
 Sent: email 1, chat 3, SMS 1, push 2
 ```
 
-Then the daily program prints this. It also names every address whose
+Then the daily program prints this, with either word. It also names every address whose
 message the provider refused:
 
 ```text
@@ -417,6 +419,22 @@ The database has both columns in every row. So the storage calls `shape` too,
 for each row that it reads. In TypeScript, the types say the same, and the
 compiler checks every place that reads a ticket. Where a ticket may have no
 agent, the code still asks.
+
+### Who gets the new tickets
+
+Every morning the daily program gives the tickets that nobody has to the
+agents who are at work. There are two ways to share them, and you pick one:
+
+| Word     | Who gets the next ticket                            |
+| -------- | --------------------------------------------------- |
+| `turns`  | One agent after the other, in the order of the list |
+| `fewest` | The agent who has the fewest tickets now            |
+
+Without one of these words the program stops, and no ticket moves. Each way
+is one function in the file `ways`. A way never picks another way: the
+whole list is shared in the way that you picked. The state of a ticket is
+different. Nobody picks it: you ask for a step, such as `close 2`, and the
+table in the file `state` says where the ticket goes, or that it may not go.
 
 ### Who may see a customer
 
