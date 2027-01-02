@@ -5,9 +5,9 @@ from dataclasses import dataclass
 from deskflow import rules
 
 
-@dataclass
+@dataclass(frozen=True)
 class Email:
-    """One email address, checked when it is made."""
+    """One email address, checked when it is made. It never changes."""
 
     text: str
 

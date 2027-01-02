@@ -17,3 +17,12 @@ test('a hidden address keeps its first letter', () => {
   assert.equal(email.hidden(), 'c***@example.com');
   assert.equal(email.text, 'cleo@example.com');
 });
+
+test('nobody can change an address', () => {
+  const email = new Email('cleo@example.com');
+  const open = email as { text: string };
+  assert.throws(() => {
+    open.text = 'ben@example.com';
+  }, TypeError);
+  assert.equal(email.text, 'cleo@example.com');
+});

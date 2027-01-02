@@ -70,10 +70,10 @@ export class MemoryTickets {
   }
 }
 
-// A customer of their own for whoever asks. structuredClone would make a
-// plain object of an Email, without its method.
+// A customer of their own for whoever asks. All of them can have the same
+// Email, because nobody can change it.
 function copy(customer) {
-  return { ...customer, email: new Email(customer.email.text) };
+  return { ...customer };
 }
 
 const TWO_CUSTOMERS = [
