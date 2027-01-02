@@ -11,6 +11,7 @@ from deskflow.checklist import Checklist
 from deskflow.guard import NotOpen
 from deskflow.memory import MemoryFactory
 from deskflow.messages import Message
+from deskflow.state import State
 from deskflow.vendor.chat import posts
 from deskflow.vendor.mailer import outbox
 from deskflow.vendor.push import alerts
@@ -183,7 +184,7 @@ def test_a_reader_shows_a_ticket_and_saves_none() -> None:
     ticket = desk.find(tickets, number)
     assert ticket["subject"] == "Refund, please"
     with pytest.raises(NotOpen, match="save is not open here"):
-        tickets.save({**ticket, "started": 1})
+        tickets.save({**ticket, "state": State.IN_PROGRESS})
 
 
 def test_a_mode_that_nobody_knows_is_refused() -> None:

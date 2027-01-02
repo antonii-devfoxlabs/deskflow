@@ -153,8 +153,30 @@ test('a closed ticket can be opened again', () => {
   const number = refund(desk);
   desk.close(number);
   desk.reopen(number, 'Grace');
-  assert.equal(rules.status(find(tickets, number)), 'opened again');
+  assert.equal(rules.status(find(tickets, number)), 'in progress');
+  assert.match(screens.page(find(tickets, number)), / {2}reopened {2}yes/);
   assert.equal(mail.sent.at(-1)?.body, 'Hello Ada, Grace works on it now.');
+});
+
+test('an answered ticket that comes back needs an answer', () => {
+  const number = refund(desk);
+  desk.assign(number, 'Grace');
+  desk.reply(number, 'It is on its way.');
+  desk.close(number);
+  desk.reopen(number, 'Grace');
+  clock.forward(5);
+  assert.equal(
+    screens.report(tickets, clock.read()),
+    'Open tickets\n  Billing: 1, late 1, soon 0',
+  );
+});
+
+test('a new agent starts work on a ticket that waits', () => {
+  const number = refund(desk);
+  desk.assign(number, 'Grace');
+  desk.reply(number, 'It is on its way.');
+  desk.assign(number, 'Omar');
+  assert.equal(rules.status(find(tickets, number)), 'in progress');
 });
 
 test('an urgent message says who the customer is', () => {

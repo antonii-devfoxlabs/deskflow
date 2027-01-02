@@ -4,15 +4,15 @@ from typing import Any
 
 from deskflow import screens
 from deskflow.deadline import SlaDeadline
+from deskflow.state import State
 
 
-def ticket(team: str, due: int, waiting: int = 0) -> dict[str, Any]:
+def ticket(team: str, due: int, state: State = State.OPEN) -> dict[str, Any]:
     deadline = SlaDeadline(opened=0, due=due)
     return {
         "team": team,
         "deadline": deadline,
-        "waiting": waiting,
-        "closed": 0,
+        "state": state,
     }
 
 
@@ -20,7 +20,7 @@ def test_the_summary_counts_by_team() -> None:
     tickets = [
         ticket("Technical", due=2_000),
         ticket("Billing", due=999),
-        ticket("Billing", due=999, waiting=1),
+        ticket("Billing", due=999, state=State.WAITING),
     ]
     assert screens.summary(tickets, now=1_000).splitlines() == [
         "Open tickets",

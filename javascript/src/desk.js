@@ -7,6 +7,7 @@ import { Hours, SlaDeadline } from './deadline.js';
 import * as messages from './messages.js';
 import { TicketId } from './number.js';
 import * as rules from './rules.js';
+import { State } from './state.js';
 
 /**
  * @import { Message } from './messages.js'
@@ -135,7 +136,11 @@ export class Desk {
     }
     const ticket = find(this.#tickets, number);
     const message = messages.assigned(ticket, address);
-    this.#tickets.save({ ...ticket, assignee: agent, started: 1 });
+    this.#tickets.save({
+      ...ticket,
+      assignee: agent,
+      state: State.IN_PROGRESS,
+    });
     if (ticket.priority === 'urgent') {
       this.#send(messages.taken(ticket, agent));
     }
@@ -188,7 +193,7 @@ export class Desk {
       throw new DeskError(`nobody has ticket ${number} yet`);
     }
     const message = messages.answered(ticket, text);
-    this.#tickets.save({ ...ticket, waiting: 1 });
+    this.#tickets.save({ ...ticket, state: State.WAITING });
     this.#send(message);
   }
 
@@ -199,7 +204,7 @@ export class Desk {
     if (ticket.assignee !== null) {
       recipients.push(AGENTS.get(ticket.assignee));
     }
-    this.#tickets.save({ ...ticket, closed: 1 });
+    this.#tickets.save({ ...ticket, state: State.CLOSED });
     for (const recipient of recipients) {
       this.#send(messages.closed(ticket, recipient));
     }
@@ -231,7 +236,7 @@ export class Desk {
     this.#tickets.save({
       ...ticket,
       assignee: agent,
-      closed: 0,
+      state: State.IN_PROGRESS,
       reopened: 1,
     });
     this.#send(message);
@@ -264,9 +269,7 @@ export function draft(customers, call, now) {
     priority,
     team: rules.route(category, priority),
     assignee: null,
-    started: 0,
-    waiting: 0,
-    closed: 0,
+    state: State.OPEN,
     reopened: 0,
     deadline: SlaDeadline.first(now, new Hours(rules.hours(facts))),
   };

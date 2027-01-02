@@ -12,6 +12,7 @@ from deskflow import desk, screens, storage
 from deskflow.checklist import Checklist
 from deskflow.customer import NotAllowed, NotLoaded
 from deskflow.memory import FakeMail
+from deskflow.state import State
 from fakes import FakeClock
 
 
@@ -125,6 +126,7 @@ def test_no_step_is_saved_without_its_message(
     step: str,
 ) -> None:
     urgent = {**draft, "priority": "urgent", "assignee": "Grace"}
+    urgent["state"] = State.IN_PROGRESS
     [number] = tickets.add([urgent])
     customers = storage.SqliteCustomers(database)
     team = desk.Desk(tickets, customers, FakeMail().send, FakeClock().read)
@@ -181,6 +183,46 @@ def test_an_older_file_gets_the_new_flag_and_keeps_its_ticket(
     with closing(storage.connect(path)) as database:
         ticket = desk.find(storage.SqliteTickets(database), number)
     assert ticket["reopened"] == 0
+
+
+def test_the_flags_of_an_older_file_become_one_state(
+    tmp_path: Path, draft: dict[str, Any]
+) -> None:
+    path = str(tmp_path / "deskflow.db")
+    # Started, waiting, closed and reopened, and the state they become.
+    older_flags = [
+        ("0, 0, 0, 0", State.OPEN),
+        ("1, 0, 0, 0", State.IN_PROGRESS),
+        ("1, 1, 0, 0", State.WAITING),
+        ("1, 1, 1, 0", State.CLOSED),
+        ("1, 1, 0, 1", State.IN_PROGRESS),
+    ]
+    with closing(storage.connect(path)) as older:
+        storage.reset(older)
+        numbers = storage.SqliteTickets(older).add([draft] * 5)
+        older.execute("ALTER TABLE tickets DROP COLUMN state")
+        for flag in ["started", "waiting", "closed"]:
+            older.execute(f"ALTER TABLE tickets ADD COLUMN {flag} INTEGER")
+        for number, (flags, _) in zip(numbers, older_flags):
+            older.execute(
+                "UPDATE tickets SET (started, waiting, closed, reopened)"
+                f" = ({flags}) WHERE id = {number}"
+            )
+    with closing(storage.connect(path)) as database:
+        tickets = storage.SqliteTickets(database)
+        states = [desk.find(tickets, number)["state"] for number in numbers]
+    assert states == [state for _, state in older_flags]
+
+
+def test_an_unknown_state_in_the_file_never_becomes_a_ticket(
+    tickets: desk.TicketRepository,
+    draft: dict[str, Any],
+    database: sqlite3.Connection,
+) -> None:
+    [number] = tickets.add([draft])
+    database.execute("UPDATE tickets SET state = 'lost'")
+    with pytest.raises(ValueError, match="lost"):
+        tickets.get(number)
 
 
 def test_a_wrong_deadline_in_the_file_never_becomes_a_ticket(

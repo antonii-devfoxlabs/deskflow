@@ -12,6 +12,7 @@ export function page(ticket, steps = []) {
     `  agent     ${assignee === null ? 'nobody yet' : assignee}`,
     `  answer    within ${ticket.deadline.hours()} h`,
     `  status    ${rules.status(ticket)}`,
+    ...(ticket.reopened ? ['  reopened  yes'] : []),
     ...[...steps].map((step, index) => `  step ${index + 1}    ${step}`),
   ].join('\n');
 }

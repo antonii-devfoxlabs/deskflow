@@ -6,14 +6,34 @@ from typing import Any
 from deskflow.address import Email
 from deskflow.customer import LazyCustomer
 from deskflow.deadline import SlaDeadline
+from deskflow.state import State
 
 # Every question about tickets starts here, so none sees a removed one.
 # The table says agent_name, and a ticket says assignee.
 TICKETS = """
     SELECT id, customer, subject, category, priority, team,
-        agent_name AS assignee, started, waiting, closed, reopened,
-        opened, due
+        agent_name AS assignee, state, reopened, opened, due
     FROM tickets WHERE removed = 0
+"""
+
+
+# An older file says where a ticket is with three flags. Two of them can be
+# 1 at once, so the order decides. A ticket that came back and waits may be
+# one that nobody answers. So it goes back to its agent, who can look.
+FLAGS_TO_STATE = """
+    BEGIN;
+    ALTER TABLE tickets ADD COLUMN state TEXT NOT NULL DEFAULT 'open';
+    UPDATE tickets SET state = CASE
+        WHEN closed = 1 THEN 'closed'
+        WHEN reopened = 1 THEN 'in progress'
+        WHEN waiting = 1 THEN 'waiting'
+        WHEN started = 1 THEN 'in progress'
+        ELSE 'open'
+    END;
+    ALTER TABLE tickets DROP COLUMN started;
+    ALTER TABLE tickets DROP COLUMN waiting;
+    ALTER TABLE tickets DROP COLUMN closed;
+    COMMIT;
 """
 
 
@@ -37,6 +57,8 @@ def _upgrade(database: sqlite3.Connection) -> None:
             "ALTER TABLE tickets"
             " ADD COLUMN reopened INTEGER NOT NULL DEFAULT 0"
         )
+    if "started" in columns:
+        database.executescript(FLAGS_TO_STATE)
 
 
 def reset(database: sqlite3.Connection) -> None:
@@ -58,9 +80,7 @@ def reset(database: sqlite3.Connection) -> None:
             priority TEXT NOT NULL,
             team TEXT NOT NULL,
             agent_name TEXT,
-            started INTEGER NOT NULL DEFAULT 0,
-            waiting INTEGER NOT NULL DEFAULT 0,
-            closed INTEGER NOT NULL DEFAULT 0,
+            state TEXT NOT NULL DEFAULT 'open',
             reopened INTEGER NOT NULL DEFAULT 0,
             removed INTEGER NOT NULL DEFAULT 0,
             opened INTEGER NOT NULL,
@@ -76,7 +96,8 @@ def _ticket(row: sqlite3.Row) -> dict[str, Any]:
     """A row of the table tickets, as the desk reads it."""
     ticket = dict(row)
     deadline = SlaDeadline(ticket.pop("opened"), ticket.pop("due"))
-    return {**ticket, "deadline": deadline}
+    state = State(ticket["state"])
+    return {**ticket, "state": state, "deadline": deadline}
 
 
 def _values(ticket: dict[str, Any]) -> dict[str, Any]:
@@ -116,7 +137,7 @@ class SqliteTickets:
 
     def active(self) -> list[dict[str, Any]]:
         rows = self._database.execute(
-            f"{TICKETS} AND closed = 0 ORDER BY due"
+            f"{TICKETS} AND state <> 'closed' ORDER BY due"
         ).fetchall()
         return [_ticket(row) for row in rows]
 
@@ -136,12 +157,10 @@ class SqliteTickets:
             """
             INSERT INTO tickets
                 (customer, subject, category, priority, team,
-                agent_name, started, waiting, closed, reopened,
-                opened, due)
+                agent_name, state, reopened, opened, due)
             VALUES
                 (:customer, :subject, :category, :priority, :team,
-                :assignee, :started, :waiting, :closed, :reopened,
-                :opened, :due)
+                :assignee, :state, :reopened, :opened, :due)
             """,
             _values(draft),
         ).lastrowid
@@ -154,8 +173,7 @@ class SqliteTickets:
             UPDATE tickets SET
                 customer = :customer, subject = :subject,
                 category = :category, priority = :priority, team = :team,
-                agent_name = :assignee, started = :started,
-                waiting = :waiting, closed = :closed,
+                agent_name = :assignee, state = :state,
                 reopened = :reopened,
                 opened = :opened, due = :due
             WHERE id = :id

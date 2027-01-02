@@ -5,14 +5,33 @@ import { DatabaseSync } from 'node:sqlite';
 import { Email } from './address.js';
 import { LazyCustomer } from './customer.js';
 import { SlaDeadline } from './deadline.js';
+import { readState } from './state.js';
 
 // Every question about tickets starts here, so none sees a removed one.
 // The table says agent_name, and a ticket says assignee.
 const TICKETS = `
   SELECT id, customer, subject, category, priority, team,
-    agent_name AS assignee, started, waiting, closed, reopened,
-    opened, due
+    agent_name AS assignee, state, reopened, opened, due
   FROM tickets WHERE removed = 0
+`;
+
+// An older file says where a ticket is with three flags. Two of them can be
+// 1 at once, so the order decides. A ticket that came back and waits may be
+// one that nobody answers. So it goes back to its agent, who can look.
+const FLAGS_TO_STATE = `
+  BEGIN;
+  ALTER TABLE tickets ADD COLUMN state TEXT NOT NULL DEFAULT 'open';
+  UPDATE tickets SET state = CASE
+    WHEN closed = 1 THEN 'closed'
+    WHEN reopened = 1 THEN 'in progress'
+    WHEN waiting = 1 THEN 'waiting'
+    WHEN started = 1 THEN 'in progress'
+    ELSE 'open'
+  END;
+  ALTER TABLE tickets DROP COLUMN started;
+  ALTER TABLE tickets DROP COLUMN waiting;
+  ALTER TABLE tickets DROP COLUMN closed;
+  COMMIT;
 `;
 
 export function connect(path) {
@@ -35,6 +54,9 @@ function upgrade(database) {
       'ALTER TABLE tickets ADD COLUMN reopened INTEGER NOT NULL DEFAULT 0',
     );
   }
+  if (columns.includes('started')) {
+    database.exec(FLAGS_TO_STATE);
+  }
 }
 
 // Start again: two customers and no tickets.
@@ -56,9 +78,7 @@ export function reset(database) {
       priority TEXT NOT NULL,
       team TEXT NOT NULL,
       agent_name TEXT,
-      started INTEGER NOT NULL DEFAULT 0,
-      waiting INTEGER NOT NULL DEFAULT 0,
-      closed INTEGER NOT NULL DEFAULT 0,
+      state TEXT NOT NULL DEFAULT 'open',
       reopened INTEGER NOT NULL DEFAULT 0,
       removed INTEGER NOT NULL DEFAULT 0,
       opened INTEGER NOT NULL,
@@ -73,7 +93,8 @@ export function reset(database) {
 // A row of the table tickets, as the desk reads it.
 function ticket(row) {
   const { opened, due, ...rest } = row;
-  return { ...rest, deadline: new SlaDeadline(opened, due) };
+  const state = readState(row.state);
+  return { ...rest, state, deadline: new SlaDeadline(opened, due) };
 }
 
 // A ticket of the desk, as the table keeps it.
@@ -118,7 +139,7 @@ export class SqliteTickets {
 
   active() {
     return this.#database
-      .prepare(`${TICKETS} AND closed = 0 ORDER BY due`)
+      .prepare(`${TICKETS} AND state <> 'closed' ORDER BY due`)
       .all()
       .map(ticket);
   }
@@ -141,12 +162,10 @@ export class SqliteTickets {
       .prepare(
         `INSERT INTO tickets
           (customer, subject, category, priority, team,
-          agent_name, started, waiting, closed, reopened,
-          opened, due)
+          agent_name, state, reopened, opened, due)
           VALUES
           (:customer, :subject, :category, :priority, :team,
-          :assignee, :started, :waiting, :closed, :reopened,
-          :opened, :due)`,
+          :assignee, :state, :reopened, :opened, :due)`,
       )
       .run(values(draft));
     return Number(lastInsertRowid);
@@ -158,8 +177,7 @@ export class SqliteTickets {
         `UPDATE tickets SET
           customer = :customer, subject = :subject,
           category = :category, priority = :priority, team = :team,
-          agent_name = :assignee, started = :started,
-          waiting = :waiting, closed = :closed,
+          agent_name = :assignee, state = :state,
           reopened = :reopened,
           opened = :opened, due = :due
           WHERE id = :id`,

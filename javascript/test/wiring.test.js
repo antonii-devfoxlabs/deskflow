@@ -19,6 +19,7 @@ import { outbox } from '../src/vendor/mailer.js';
 import { alerts } from '../src/vendor/push.js';
 import { texts } from '../src/vendor/sms.js';
 import * as wiring from '../src/wiring.js';
+import { State } from '../src/state.js';
 
 test('the desk and the morning use the same parts', () => {
   const factory = new MemoryFactory();
@@ -208,7 +209,7 @@ test('a reader shows a ticket and saves none', () => {
   const ticket = find(tickets, number);
   assert.equal(ticket.subject, 'Refund, please');
   assert.throws(
-    () => tickets.save({ ...ticket, started: 1 }),
+    () => tickets.save({ ...ticket, state: State.IN_PROGRESS }),
     new NotOpen('save is not open here'),
   );
 });

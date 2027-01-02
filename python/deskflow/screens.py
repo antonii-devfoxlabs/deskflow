@@ -17,6 +17,8 @@ def page(ticket: dict[str, Any], steps: Iterable[str] = ()) -> str:
         f"  answer    within {ticket['deadline'].hours()} h",
         f"  status    {rules.status(ticket)}",
     ]
+    if ticket["reopened"]:
+        lines.append("  reopened  yes")
     for place, step in enumerate(steps, start=1):
         lines.append(f"  step {place}    {step}")
     return "\n".join(lines)

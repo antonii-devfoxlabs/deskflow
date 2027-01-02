@@ -50,7 +50,7 @@ for (const { name, open } of storages) {
       ...added,
       subject: 'Refund for order 1042',
       assignee: 'Grace',
-      started: 1,
+      state: 'in progress' as const,
       deadline: new SlaDeadline(1_000, 2_000),
     };
     tickets.save(changed);
@@ -75,7 +75,7 @@ for (const { name, open } of storages) {
       draft('vip'),
       draft('vip'),
     ]);
-    tickets.save({ ...desk.find(tickets, closed!), closed: 1 });
+    tickets.save({ ...desk.find(tickets, closed!), state: 'closed' });
     assert.deepEqual(
       tickets.active().map((ticket) => [ticket.id, ticket.customer]),
       [

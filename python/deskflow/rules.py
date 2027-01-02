@@ -6,6 +6,7 @@ from typing import Any
 
 from deskflow import categories
 from deskflow.deadline import HOUR
+from deskflow.state import State
 
 
 def route(category: str, priority: str) -> str:
@@ -89,15 +90,10 @@ def hours(facts: Facts) -> int:
 
 
 def status(ticket: dict[str, Any]) -> str:
-    if ticket["closed"]:
-        return "closed"
-    if ticket["waiting"]:
+    """The state of a ticket, in the words of the page."""
+    if ticket["state"] == State.WAITING:
         return "waiting for the customer"
-    if ticket["reopened"]:
-        return "opened again"
-    if ticket["started"]:
-        return "in progress"
-    return "open"
+    return str(ticket["state"])
 
 
 def may_see(ticket: dict[str, Any], agent: str) -> bool:
@@ -117,4 +113,4 @@ def soon(ticket: dict[str, Any], now: int) -> bool:
 
 
 def _needs_an_answer(ticket: dict[str, Any]) -> bool:
-    return not ticket["waiting"] and not ticket["closed"]
+    return ticket["state"] in (State.OPEN, State.IN_PROGRESS)

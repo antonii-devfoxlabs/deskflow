@@ -2,6 +2,7 @@
 
 import * as categories from './categories.ts';
 import { HOUR, type SlaDeadline } from './deadline.ts';
+import type { State } from './state.ts';
 import type { Ticket, TicketRow } from './ticket.ts';
 
 // The team that takes a new ticket.
@@ -81,20 +82,12 @@ export function hours(facts: Facts): number {
   return Math.min(...answers.filter((answer) => answer !== null));
 }
 
+// The state of a ticket, in the words of the page.
 export function status(ticket: Ticket | TicketRow): string {
-  if (ticket.closed) {
-    return 'closed';
-  }
-  if (ticket.waiting) {
+  if (ticket.state === 'waiting') {
     return 'waiting for the customer';
   }
-  if (ticket.reopened) {
-    return 'opened again';
-  }
-  if (ticket.started) {
-    return 'in progress';
-  }
-  return 'open';
+  return ticket.state;
 }
 
 // Only the agent who has the ticket may see its customer.
@@ -108,8 +101,7 @@ export function maySee(
 // All that a rule about the deadline looks at.
 export type Due = {
   deadline: SlaDeadline;
-  waiting: number;
-  closed: number;
+  state: State;
 };
 
 // The desk still has to answer, and the deadline has passed.
@@ -124,5 +116,5 @@ export function soon(ticket: Due, now: number): boolean {
 }
 
 function needsAnAnswer(ticket: Due): boolean {
-  return !ticket.waiting && !ticket.closed;
+  return ticket.state === 'open' || ticket.state === 'in progress';
 }

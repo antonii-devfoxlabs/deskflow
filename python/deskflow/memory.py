@@ -11,6 +11,7 @@ from deskflow.desk import (
     TicketRepository,
 )
 from deskflow.messages import Message
+from deskflow.state import State
 
 
 class FakeMail:
@@ -48,7 +49,7 @@ class MemoryTickets:
         tickets = [
             {**ticket, "customer": ticket["customer"]["id"]}
             for number, ticket in self._kept.items()
-            if not ticket["closed"] and number not in self._removed
+            if ticket["state"] != State.CLOSED and number not in self._removed
         ]
         return sorted(tickets, key=lambda ticket: ticket["deadline"].due)
 

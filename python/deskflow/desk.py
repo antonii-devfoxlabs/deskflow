@@ -12,6 +12,7 @@ from deskflow.checklist import Checklist
 from deskflow.customer import GuardedCustomer
 from deskflow.deadline import Hours, SlaDeadline
 from deskflow.number import TicketId
+from deskflow.state import State
 
 # The whole program shares this list, so nobody may change it. Whoever
 # needs another list makes a copy.
@@ -144,7 +145,9 @@ class Desk:
             raise DeskError(f"no agent is called {agent}")
         ticket = find(self._tickets, number)
         message = messages.assigned(ticket, to=AGENTS[agent])
-        self._tickets.save({**ticket, "assignee": agent, "started": 1})
+        self._tickets.save(
+            {**ticket, "assignee": agent, "state": State.IN_PROGRESS}
+        )
         if ticket["priority"] == "urgent":
             self._send(messages.taken(ticket, agent))
         self._send(message)
@@ -182,7 +185,7 @@ class Desk:
         if ticket["assignee"] is None:
             raise DeskError(f"nobody has ticket {number} yet")
         message = messages.answered(ticket, text)
-        self._tickets.save({**ticket, "waiting": 1})
+        self._tickets.save({**ticket, "state": State.WAITING})
         self._send(message)
 
     def close(self, number: int) -> None:
@@ -191,7 +194,7 @@ class Desk:
         recipients = [ticket["customer"]["email"].text]
         if ticket["assignee"] is not None:
             recipients.append(AGENTS[ticket["assignee"]])
-        self._tickets.save({**ticket, "closed": 1})
+        self._tickets.save({**ticket, "state": State.CLOSED})
         for recipient in recipients:
             self._send(messages.closed(ticket, to=recipient))
 
@@ -211,7 +214,12 @@ class Desk:
         ticket = find(self._tickets, number)
         message = messages.taken(ticket, agent)
         self._tickets.save(
-            {**ticket, "assignee": agent, "closed": 0, "reopened": 1}
+            {
+                **ticket,
+                "assignee": agent,
+                "state": State.IN_PROGRESS,
+                "reopened": 1,
+            }
         )
         self._send(message)
 
@@ -240,9 +248,7 @@ def draft(
         "priority": call.priority,
         "team": rules.route(call.category, call.priority),
         "assignee": None,
-        "started": 0,
-        "waiting": 0,
-        "closed": 0,
+        "state": State.OPEN,
         "reopened": 0,
         "deadline": SlaDeadline.first(now, Hours(rules.hours(facts))),
     }

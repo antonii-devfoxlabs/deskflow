@@ -2,6 +2,7 @@
 
 import * as categories from './categories.js';
 import { HOUR } from './deadline.js';
+import { State } from './state.js';
 
 // The team that takes a new ticket.
 export function route(category, priority) {
@@ -102,20 +103,12 @@ export function hours(facts) {
   return Math.min(...answers.filter((answer) => answer !== null));
 }
 
+// The state of a ticket, in the words of the page.
 export function status(ticket) {
-  if (ticket.closed) {
-    return 'closed';
-  }
-  if (ticket.waiting) {
+  if (ticket.state === State.WAITING) {
     return 'waiting for the customer';
   }
-  if (ticket.reopened) {
-    return 'opened again';
-  }
-  if (ticket.started) {
-    return 'in progress';
-  }
-  return 'open';
+  return ticket.state;
 }
 
 // Only the agent who has the ticket may see its customer.
@@ -135,5 +128,5 @@ export function soon(ticket, now) {
 }
 
 function needsAnAnswer(ticket) {
-  return !ticket.waiting && !ticket.closed;
+  return [State.OPEN, State.IN_PROGRESS].includes(ticket.state);
 }

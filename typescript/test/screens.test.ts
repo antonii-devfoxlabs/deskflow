@@ -5,19 +5,19 @@ import { test } from 'node:test';
 
 import { SlaDeadline } from '../src/deadline.ts';
 import * as screens from '../src/screens.ts';
+import type { State } from '../src/state.ts';
 
-const ticket = (team: string, due: number, waiting = 0) => ({
+const ticket = (team: string, due: number, state: State = 'open') => ({
   team,
   deadline: new SlaDeadline(0, due),
-  waiting,
-  closed: 0,
+  state,
 });
 
 test('the summary counts by team', () => {
   const tickets = [
     ticket('Technical', 2_000),
     ticket('Billing', 999),
-    ticket('Billing', 999, 1),
+    ticket('Billing', 999, 'waiting'),
   ];
   assert.deepEqual(screens.summary(tickets, 1_000).split('\n'), [
     'Open tickets',

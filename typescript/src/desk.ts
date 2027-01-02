@@ -130,7 +130,7 @@ export class Desk {
     }
     const ticket = find(this.#tickets, number);
     const message = messages.assigned(ticket, address);
-    this.#tickets.save({ ...ticket, assignee: agent, started: 1 });
+    this.#tickets.save({ ...ticket, assignee: agent, state: 'in progress' });
     if (ticket.priority === 'urgent') {
       this.#send(messages.taken(ticket, agent));
     }
@@ -183,7 +183,7 @@ export class Desk {
       throw new DeskError(`nobody has ticket ${number} yet`);
     }
     const message = messages.answered(ticket, text);
-    this.#tickets.save({ ...ticket, waiting: 1 });
+    this.#tickets.save({ ...ticket, state: 'waiting' });
     this.#send(message);
   }
 
@@ -194,7 +194,7 @@ export class Desk {
     if (ticket.assignee !== null) {
       recipients.push(AGENTS.get(ticket.assignee)!);
     }
-    this.#tickets.save({ ...ticket, closed: 1 });
+    this.#tickets.save({ ...ticket, state: 'closed' });
     for (const recipient of recipients) {
       this.#send(messages.closed(ticket, recipient));
     }
@@ -222,7 +222,7 @@ export class Desk {
     this.#tickets.save({
       ...ticket,
       assignee: agent,
-      closed: 0,
+      state: 'in progress',
       reopened: 1,
     });
     this.#send(message);
@@ -259,9 +259,7 @@ export function draft(
     priority,
     team: rules.route(category, priority),
     assignee: null,
-    started: 0,
-    waiting: 0,
-    closed: 0,
+    state: 'open',
     reopened: 0,
     deadline: SlaDeadline.first(now, new Hours(rules.hours(facts))),
   };

@@ -179,8 +179,34 @@ def test_a_closed_ticket_can_be_opened_again(
     number = refund(desk)
     desk.close(number)
     desk.reopen(number, "Grace")
-    assert rules.status(find(tickets, number)) == "opened again"
+    assert rules.status(find(tickets, number)) == "in progress"
+    assert "  reopened  yes" in screens.page(find(tickets, number))
     assert mail.sent[-1].body == "Hello Ada, Grace works on it now."
+
+
+def test_an_answered_ticket_that_comes_back_needs_an_answer(
+    desk: Desk, tickets: TicketRepository, clock: FakeClock
+) -> None:
+    number = refund(desk)
+    desk.assign(number, "Grace")
+    desk.reply(number, "It is on its way.")
+    desk.close(number)
+    desk.reopen(number, "Grace")
+    clock.forward(hours=5)
+    assert (
+        screens.report(tickets, clock.read())
+        == "Open tickets\n  Billing: 1, late 1, soon 0"
+    )
+
+
+def test_a_new_agent_starts_work_on_a_ticket_that_waits(
+    desk: Desk, tickets: TicketRepository
+) -> None:
+    number = refund(desk)
+    desk.assign(number, "Grace")
+    desk.reply(number, "It is on its way.")
+    desk.assign(number, "Omar")
+    assert rules.status(find(tickets, number)) == "in progress"
 
 
 def test_an_urgent_message_says_who_the_customer_is(

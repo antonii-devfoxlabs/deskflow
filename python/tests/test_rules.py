@@ -4,6 +4,7 @@ from typing import Any
 
 from deskflow import rules
 from deskflow.deadline import SlaDeadline
+from deskflow.state import State
 
 
 def within(
@@ -81,9 +82,9 @@ def test_only_the_agent_who_has_the_ticket_may_see_the_customer() -> None:
     assert not rules.may_see({"assignee": None}, "")
 
 
-def due_at(due: int, waiting: int = 0, closed: int = 0) -> dict[str, Any]:
+def due_at(due: int, state: State = State.OPEN) -> dict[str, Any]:
     deadline = SlaDeadline(opened=0, due=due)
-    return {"deadline": deadline, "waiting": waiting, "closed": closed}
+    return {"deadline": deadline, "state": state}
 
 
 def test_a_ticket_is_late_after_its_deadline() -> None:
@@ -92,8 +93,8 @@ def test_a_ticket_is_late_after_its_deadline() -> None:
 
 
 def test_an_answered_or_closed_ticket_is_never_late() -> None:
-    assert not rules.late(due_at(1_000, waiting=1), now=1_001)
-    assert not rules.late(due_at(1_000, closed=1), now=1_001)
+    assert not rules.late(due_at(1_000, State.WAITING), now=1_001)
+    assert not rules.late(due_at(1_000, State.CLOSED), now=1_001)
 
 
 def test_soon_means_within_the_next_hour() -> None:

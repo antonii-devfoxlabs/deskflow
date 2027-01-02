@@ -2,6 +2,7 @@
 
 import { Email } from './address.js';
 import { NotSent } from './desk.js';
+import { State } from './state.js';
 
 // Keeps every message it gets. Nothing leaves the program.
 export class FakeMail {
@@ -39,7 +40,10 @@ export class MemoryTickets {
 
   active() {
     return [...this.#kept.values()]
-      .filter((ticket) => !ticket.closed && !this.#removed.has(ticket.id))
+      .filter(
+        (ticket) =>
+          ticket.state !== State.CLOSED && !this.#removed.has(ticket.id),
+      )
       .map((ticket) => ({ ...ticket, customer: ticket.customer.id }))
       .sort((one, other) => one.deadline.due - other.deadline.due);
   }

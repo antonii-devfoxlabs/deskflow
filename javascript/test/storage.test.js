@@ -11,6 +11,7 @@ import { NotAllowed, NotLoaded } from '../src/customer.js';
 import * as desk from '../src/desk.js';
 import { FakeMail } from '../src/memory.js';
 import * as screens from '../src/screens.js';
+import { State } from '../src/state.js';
 import * as storage from '../src/storage.js';
 import { FakeClock } from './fakes.js';
 
@@ -118,7 +119,7 @@ const steps = {
 for (const [name, step] of Object.entries(steps)) {
   test(`${name}: nothing is saved without its message`, (t) => {
     const urgent = { ...draft(), priority: 'urgent', assignee: 'Grace' };
-    const [number] = tickets.add([urgent]);
+    const [number] = tickets.add([{ ...urgent, state: State.IN_PROGRESS }]);
     const send = new FakeMail().send;
     const team = new desk.Desk(
       tickets,
@@ -172,6 +173,47 @@ test('an older file gets the new flag, and keeps its ticket', (t) => {
   const ticket = desk.find(new storage.SqliteTickets(database), number);
   database.close();
   assert.equal(ticket.reopened, 0);
+});
+
+test('the flags of an older file become one state', (t) => {
+  const path = newFile(t);
+  // Started, waiting, closed and reopened, and the state they become.
+  const olderFlags = [
+    ['0, 0, 0, 0', State.OPEN],
+    ['1, 0, 0, 0', State.IN_PROGRESS],
+    ['1, 1, 0, 0', State.WAITING],
+    ['1, 1, 1, 0', State.CLOSED],
+    ['1, 1, 0, 1', State.IN_PROGRESS],
+  ];
+  const older = storage.connect(path);
+  storage.reset(older);
+  const drafts = olderFlags.map(() => draft());
+  const numbers = new storage.SqliteTickets(older).add(drafts);
+  older.exec('ALTER TABLE tickets DROP COLUMN state');
+  for (const flag of ['started', 'waiting', 'closed']) {
+    older.exec(`ALTER TABLE tickets ADD COLUMN ${flag} INTEGER`);
+  }
+  for (const [index, number] of numbers.entries()) {
+    older.exec(
+      `UPDATE tickets SET (started, waiting, closed, reopened)
+        = (${olderFlags[index][0]}) WHERE id = ${number}`,
+    );
+  }
+  older.close();
+  const database = storage.connect(path);
+  const tickets = new storage.SqliteTickets(database);
+  const states = numbers.map((number) => desk.find(tickets, number).state);
+  database.close();
+  assert.deepEqual(
+    states,
+    olderFlags.map(([, state]) => state),
+  );
+});
+
+test('an unknown state in the file never becomes a ticket', () => {
+  const [number] = tickets.add([draft()]);
+  database.exec("UPDATE tickets SET state = 'lost'");
+  assert.throws(() => tickets.get(number), /lost is not a state/);
 });
 
 test('a wrong deadline in the file never becomes a ticket', () => {

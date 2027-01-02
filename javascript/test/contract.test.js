@@ -9,6 +9,7 @@ import { SlaDeadline } from '../src/deadline.js';
 import * as desk from '../src/desk.js';
 import { MemoryCustomers, MemoryTickets } from '../src/memory.js';
 import * as storage from '../src/storage.js';
+import { State } from '../src/state.js';
 
 const database = storage.connect(':memory:');
 
@@ -49,7 +50,7 @@ for (const { name, open } of storages) {
       ...added,
       subject: 'Refund for order 1042',
       assignee: 'Grace',
-      started: 1,
+      state: State.IN_PROGRESS,
       deadline: new SlaDeadline(1_000, 2_000),
     };
     tickets.save(changed);
@@ -74,7 +75,7 @@ for (const { name, open } of storages) {
       draft('vip'),
       draft('vip'),
     ]);
-    tickets.save({ ...desk.find(tickets, closed), closed: 1 });
+    tickets.save({ ...desk.find(tickets, closed), state: State.CLOSED });
     assert.deepEqual(
       tickets.active().map((ticket) => [ticket.id, ticket.customer]),
       [

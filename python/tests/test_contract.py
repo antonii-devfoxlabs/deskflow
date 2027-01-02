@@ -12,6 +12,7 @@ from deskflow.address import Email
 from deskflow.checklist import Checklist
 from deskflow.deadline import SlaDeadline
 from deskflow.memory import MemoryCustomers, MemoryTickets
+from deskflow.state import State
 
 
 @pytest.fixture
@@ -47,7 +48,7 @@ def test_a_ticket_comes_back_as_it_was_kept(
         "id": number,
         "subject": "Refund for order 1042",
         "assignee": "Grace",
-        "started": 1,
+        "state": State.IN_PROGRESS,
         "deadline": SlaDeadline(1_000, 2_000),
     }
     tickets.save(changed)
@@ -70,7 +71,7 @@ def test_the_active_tickets_come_most_urgent_first(
     slow, closed, fast = tickets.add(
         [draft("normal"), draft("vip"), draft("vip")]
     )
-    tickets.save({**desk.find(tickets, closed), "closed": 1})
+    tickets.save({**desk.find(tickets, closed), "state": State.CLOSED})
     assert [
         (ticket["id"], ticket["customer"]) for ticket in tickets.active()
     ] == [(fast, 1), (slow, 1)]

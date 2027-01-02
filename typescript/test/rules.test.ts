@@ -79,8 +79,7 @@ test('every limit keeps the contract', () => {
 
 const dueAt = (due: number) => ({
   deadline: new SlaDeadline(0, due),
-  waiting: 0,
-  closed: 0,
+  state: 'open' as const,
 });
 
 test('only the agent who has the ticket may see the customer', () => {
@@ -96,8 +95,14 @@ test('a ticket is late after its deadline', () => {
 });
 
 test('an answered or closed ticket is never late', () => {
-  assert.equal(rules.late({ ...dueAt(1_000), waiting: 1 }, 1_001), false);
-  assert.equal(rules.late({ ...dueAt(1_000), closed: 1 }, 1_001), false);
+  assert.equal(
+    rules.late({ ...dueAt(1_000), state: 'waiting' }, 1_001),
+    false,
+  );
+  assert.equal(
+    rules.late({ ...dueAt(1_000), state: 'closed' }, 1_001),
+    false,
+  );
 });
 
 test('soon means within the next hour', () => {

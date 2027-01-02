@@ -5,6 +5,7 @@ import { test } from 'node:test';
 
 import { SlaDeadline } from '../src/deadline.js';
 import * as rules from '../src/rules.js';
+import { State } from '../src/state.js';
 
 const within = (priority, plan = 'basic', category = 'refund') =>
   rules.hours({ category, priority, plan });
@@ -79,8 +80,7 @@ test('every limit keeps the contract', () => {
 
 const dueAt = (due) => ({
   deadline: new SlaDeadline(0, due),
-  waiting: 0,
-  closed: 0,
+  state: State.OPEN,
 });
 
 test('only the agent who has the ticket may see the customer', () => {
@@ -96,8 +96,14 @@ test('a ticket is late after its deadline', () => {
 });
 
 test('an answered or closed ticket is never late', () => {
-  assert.equal(rules.late({ ...dueAt(1_000), waiting: 1 }, 1_001), false);
-  assert.equal(rules.late({ ...dueAt(1_000), closed: 1 }, 1_001), false);
+  assert.equal(
+    rules.late({ ...dueAt(1_000), state: State.WAITING }, 1_001),
+    false,
+  );
+  assert.equal(
+    rules.late({ ...dueAt(1_000), state: State.CLOSED }, 1_001),
+    false,
+  );
 });
 
 test('soon means within the next hour', () => {

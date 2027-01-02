@@ -208,7 +208,7 @@ test('a reader shows a ticket and saves none', () => {
   const ticket = find(tickets, number);
   assert.equal(ticket.subject, 'Refund, please');
   assert.throws(
-    () => tickets.save({ ...ticket, started: 1 }),
+    () => tickets.save({ ...ticket, state: 'in progress' }),
     new NotOpen('save is not open here'),
   );
 });

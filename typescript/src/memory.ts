@@ -47,7 +47,10 @@ export class MemoryTickets implements TicketRepository {
 
   active(): TicketRow[] {
     return [...this.#kept.values()]
-      .filter((ticket) => !ticket.closed && !this.#removed.has(ticket.id))
+      .filter(
+        (ticket) =>
+          ticket.state !== 'closed' && !this.#removed.has(ticket.id),
+      )
       .map((ticket) => ({ ...ticket, customer: ticket.customer.id }))
       .sort((one, other) => one.deadline.due - other.deadline.due);
   }
