@@ -28,3 +28,9 @@ export function fewest(loads) {
   const least = Math.min(...loads.values());
   return [...loads.keys()].find((agent) => loads.get(agent) === least);
 }
+
+// The words for the two ways. Whoever starts the morning picks one.
+export const WAYS = new Map([
+  ['turns', turns],
+  ['fewest', fewest],
+]);

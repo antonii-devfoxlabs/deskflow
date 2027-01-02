@@ -16,7 +16,7 @@ import type {
   Ticket,
   TicketRow,
 } from './ticket.ts';
-import { count, turns } from './ways.ts';
+import { count, type Way } from './ways.ts';
 
 // The whole program shares this list, so nobody may change it. Whoever
 // needs another list makes a copy.
@@ -137,7 +137,7 @@ export class Desk {
   }
 
   // Give each ticket that nobody has to an agent who is at work.
-  distribute(away: string[]): [number, string][] {
+  distribute(away: string[], way: Way): [number, string][] {
     const atWork = new Map(AGENTS);
     for (const agent of away) {
       if (!atWork.has(agent)) {
@@ -151,7 +151,7 @@ export class Desk {
     const given: [number, string][] = [];
     for (const row of active) {
       if (row.assignee === null) {
-        const agent = turns(loads, given.length);
+        const agent = way(loads, given.length);
         this.assign(row.id, agent);
         given.push([row.id, agent]);
         loads.set(agent, loads.get(agent)! + 1);

@@ -28,3 +28,7 @@ def turns(loads: Loads, given: int) -> str:
 def fewest(loads: Loads, given: int) -> str:
     """The agent who has the fewest tickets now."""
     return min(loads, key=lambda agent: loads[agent])
+
+
+# The words for the two ways. Whoever starts the morning picks one.
+WAYS: Mapping[str, Way] = {"turns": turns, "fewest": fewest}

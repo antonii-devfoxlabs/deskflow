@@ -9,7 +9,7 @@ import * as messages from './messages.js';
 import { TicketId } from './number.js';
 import * as rules from './rules.js';
 import { move, State } from './state.js';
-import { count, turns } from './ways.js';
+import { count } from './ways.js';
 
 /**
  * @import { Message } from './messages.js'
@@ -142,7 +142,7 @@ export class Desk {
   }
 
   // Give each ticket that nobody has to an agent who is at work.
-  distribute(away) {
+  distribute(away, way) {
     const atWork = new Map(AGENTS);
     for (const agent of away) {
       if (!atWork.has(agent)) {
@@ -156,7 +156,7 @@ export class Desk {
     const given = [];
     for (const row of active) {
       if (row.assignee === null) {
-        const agent = turns(loads, given.length);
+        const agent = way(loads, given.length);
         this.assign(row.id, agent);
         given.push([row.id, agent]);
         loads.set(agent, loads.get(agent) + 1);

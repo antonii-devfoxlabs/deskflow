@@ -35,7 +35,7 @@ test('the demo runs to its end without a file', (t) => {
 test('the programs work one after another in practice', (t) => {
   const folder = emptyFolder(t);
   run(folder, 'practice', 'main.js');
-  const report = run(folder, 'practice', 'daily.js');
+  const report = run(folder, 'practice', 'daily.js', 'turns');
   assert.equal(
     report,
     'Open tickets\n  Technical: 1, late 0, soon 0\nSent: email 0, chat 0, SMS 0, push 0\n',
@@ -69,7 +69,7 @@ test('a template opens a ticket for every address', (t) => {
   const pages = run(folder, 'practice', 'repeat.js', 'password', ...both);
   assert.match(pages, /Ticket 3: I forgot my password\n/);
   assert.match(pages, /Ticket 4: I forgot my password\n/);
-  run(folder, 'practice', 'daily.js');
+  run(folder, 'practice', 'daily.js', 'turns');
   const third = run(folder, 'practice', 'look.js', '3', 'customer', 'Grace');
   const fourth = run(folder, 'practice', 'look.js', '4', 'customer', 'Omar');
   assert.match(third, /  customer  Ben, ben@example\.com\n$/);
@@ -203,7 +203,7 @@ test('a ticket that comes back has an agent again', (t) => {
   run(folder, 'practice', 'main.js');
   const page = run(folder, 'practice', 'reopen.js', '1', 'Omar');
   assert.match(page, / {2}agent {5}Omar\n/);
-  const report = run(folder, 'practice', 'daily.js');
+  const report = run(folder, 'practice', 'daily.js', 'turns');
   assert.match(report, / {2}Billing: 1,/);
 });
 
@@ -224,4 +224,18 @@ test('a ticket on hold goes on when the customer writes', (t) => {
   const page = run(folder, 'practice', 'receive.js', '2', 'It is slow.');
   assert.match(page, / {2}status {4}in progress\n/);
   assert.doesNotMatch(page, /waits for/);
+});
+
+test('the morning starts only if somebody picks a way', (t) => {
+  const folder = emptyFolder(t);
+  run(folder, 'practice', 'main.js');
+  const both = ['ben@example.com', 'ada@example.com'];
+  run(folder, 'practice', 'repeat.js', 'password', ...both);
+  for (const words of [[], ['Grace']]) {
+    const start = () => run(folder, 'practice', 'daily.js', ...words);
+    assert.throws(start, /turns or fewest/);
+  }
+  assert.match(run(folder, 'practice', 'look.js', '3'), /nobody yet/);
+  const printed = run(folder, 'practice', 'daily.js', 'fewest');
+  assert.match(printed, /^Ticket 3: Grace\nTicket 4: Mia\n/);
 });

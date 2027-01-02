@@ -13,7 +13,7 @@ from deskflow.deadline import Hours, SlaDeadline
 from deskflow.errors import DeskError
 from deskflow.number import TicketId
 from deskflow.state import State, move
-from deskflow.ways import count, turns
+from deskflow.ways import Way, count
 
 # The whole program shares this list, so nobody may change it. Whoever
 # needs another list makes a copy.
@@ -148,7 +148,7 @@ class Desk:
             self._send(messages.taken(ticket, agent))
         self._send(message)
 
-    def distribute(self, away: list[str]) -> list[tuple[int, str]]:
+    def distribute(self, away: list[str], way: Way) -> list[tuple[int, str]]:
         """Give each ticket that nobody has to an agent who is at work."""
         at_work = dict(AGENTS)
         for agent in away:
@@ -162,7 +162,7 @@ class Desk:
         loads = count(active, at_work)
         for row in active:
             if row["assignee"] is None:
-                agent = turns(loads, len(given))
+                agent = way(loads, len(given))
                 self.assign(row["id"], agent)
                 given.append((row["id"], agent))
                 loads[agent] += 1

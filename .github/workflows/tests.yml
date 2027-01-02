@@ -25,8 +25,8 @@ jobs:
       - run: uv run ruff format --check .
       - run: uv run mypy .
       - run: uv run python -m deskflow
-      - run: uv run python -m deskflow.daily
-      - run: uv run python -m deskflow.daily Grace
+      - run: uv run python -m deskflow.daily turns
+      - run: uv run python -m deskflow.daily fewest Grace
       - run: uv run python -m deskflow.answer 2 "Try it again now."
       - run: uv run python -m deskflow.look 2 customer Omar
       - run: uv run python -m deskflow.choices
@@ -59,8 +59,8 @@ jobs:
         with:
           node-version: 24
       - run: npm start
-      - run: npm run daily
-      - run: node src/daily.js Grace
+      - run: npm run daily turns
+      - run: node src/daily.js fewest Grace
       - run: node src/answer.js 2 "Try it again now."
       - run: node src/look.js 2 customer Omar
       - run: node src/choices.js
@@ -92,8 +92,8 @@ jobs:
           node-version: 24
       - run: npm ci
       - run: npm start
-      - run: npm run daily
-      - run: node src/daily.ts Grace
+      - run: npm run daily turns
+      - run: node src/daily.ts fewest Grace
       - run: node src/answer.ts 2 "Try it again now."
       - run: node src/look.ts 2 customer Omar
       - run: node src/choices.ts

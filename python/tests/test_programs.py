@@ -38,7 +38,7 @@ def test_the_programs_work_one_after_another_in_practice(
     tmp_path: Path,
 ) -> None:
     run(tmp_path, "practice", "deskflow")
-    report = run(tmp_path, "practice", "deskflow.daily")
+    report = run(tmp_path, "practice", "deskflow.daily", "turns")
     assert report == (
         "Open tickets\n  Technical: 1, late 0, soon 0\nSent: email 0, chat 0, SMS 0, push 0\n"
     )
@@ -69,7 +69,7 @@ def test_a_template_opens_a_ticket_for_every_address(tmp_path: Path) -> None:
     pages = run(tmp_path, "practice", "deskflow.repeat", "password", *both)
     assert "Ticket 3: I forgot my password\n" in pages
     assert "Ticket 4: I forgot my password\n" in pages
-    run(tmp_path, "practice", "deskflow.daily")
+    run(tmp_path, "practice", "deskflow.daily", "turns")
     third = run(
         tmp_path, "practice", "deskflow.look", "3", "customer", "Grace"
     )
@@ -201,7 +201,7 @@ def test_a_ticket_that_comes_back_has_an_agent_again(tmp_path: Path) -> None:
     run(tmp_path, "practice", "deskflow")
     page = run(tmp_path, "practice", "deskflow.reopen", "1", "Omar")
     assert "  agent     Omar\n" in page
-    report = run(tmp_path, "practice", "deskflow.daily")
+    report = run(tmp_path, "practice", "deskflow.daily", "turns")
     assert "  Billing: 1," in report
 
 
@@ -222,3 +222,17 @@ def test_a_ticket_on_hold_goes_on_when_the_customer_writes(
     page = run(tmp_path, "practice", "deskflow.receive", "2", "It is slow.")
     assert "  status    in progress\n" in page
     assert "waits for" not in page
+
+
+def test_the_morning_starts_only_if_somebody_picks_a_way(
+    tmp_path: Path,
+) -> None:
+    run(tmp_path, "practice", "deskflow")
+    both = ["ben@example.com", "ada@example.com"]
+    run(tmp_path, "practice", "deskflow.repeat", "password", *both)
+    for words in [[], ["Grace"]]:
+        with pytest.raises(subprocess.CalledProcessError):
+            run(tmp_path, "practice", "deskflow.daily", *words)
+    assert "nobody yet" in run(tmp_path, "practice", "deskflow.look", "3")
+    printed = run(tmp_path, "practice", "deskflow.daily", "fewest")
+    assert printed.startswith("Ticket 3: Grace\nTicket 4: Mia\n")

@@ -6,7 +6,7 @@ import { beforeEach, test } from 'node:test';
 import { Desk } from '../src/desk.ts';
 import { FakeMail, MemoryCustomers, MemoryTickets } from '../src/memory.ts';
 import * as morning from '../src/morning.ts';
-import { fewest } from '../src/ways.ts';
+import { fewest, turns } from '../src/ways.ts';
 import { FakeClock } from './fakes.ts';
 
 let tickets: MemoryTickets;
@@ -31,7 +31,7 @@ function refund(): number {
 test('the agents get the tickets in turn', () => {
   for (let i = 0; i < 4; i += 1) refund();
   desk.assign(2, 'Mia');
-  assert.deepEqual(desk.distribute([]), [
+  assert.deepEqual(desk.distribute([], turns), [
     [1, 'Grace'],
     [3, 'Omar'],
     [4, 'Mia'],
@@ -40,7 +40,7 @@ test('the agents get the tickets in turn', () => {
 
 test('an agent who is away gets no new ticket', () => {
   for (let i = 0; i < 3; i += 1) refund();
-  assert.deepEqual(desk.distribute(['Mia']), [
+  assert.deepEqual(desk.distribute(['Mia'], turns), [
     [1, 'Grace'],
     [2, 'Omar'],
     [3, 'Grace'],
@@ -49,7 +49,7 @@ test('an agent who is away gets no new ticket', () => {
 
 test('an agent who is away still gets the morning list', () => {
   desk.assign(refund(), 'Omar');
-  desk.distribute(['Omar']);
+  desk.distribute(['Omar'], turns);
   mail.sent.length = 0;
   morning.remind(tickets, mail.send);
   assert.deepEqual(
@@ -60,19 +60,32 @@ test('an agent who is away still gets the morning list', () => {
 
 test('if nobody is at work, the tickets wait', () => {
   refund();
-  assert.deepEqual(desk.distribute(['Grace', 'Omar', 'Mia']), []);
+  assert.deepEqual(desk.distribute(['Grace', 'Omar', 'Mia'], turns), []);
 });
 
 test('in turn means the whole list', () => {
   for (let i = 0; i < 7; i += 1) refund();
   desk.assign(1, 'Omar');
   desk.assign(2, 'Omar');
-  assert.deepEqual(desk.distribute([]), [
+  assert.deepEqual(desk.distribute([], turns), [
     [3, 'Grace'],
     [4, 'Omar'],
     [5, 'Mia'],
     [6, 'Grace'],
     [7, 'Omar'],
+  ]);
+});
+
+test('the fewest counts from the first ticket', () => {
+  for (let i = 0; i < 7; i += 1) refund();
+  desk.assign(1, 'Omar');
+  desk.assign(2, 'Omar');
+  assert.deepEqual(desk.distribute([], fewest), [
+    [3, 'Grace'],
+    [4, 'Mia'],
+    [5, 'Grace'],
+    [6, 'Mia'],
+    [7, 'Grace'],
   ]);
 });
 
