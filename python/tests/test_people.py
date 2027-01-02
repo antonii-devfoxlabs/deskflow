@@ -34,3 +34,12 @@ def test_the_later_it_is_the_higher_it_goes() -> None:
 
 def test_a_late_ticket_never_goes_down() -> None:
     assert PEOPLE["Theo"].helps(0).name == "Theo"
+
+
+def test_mia_asks_grace_first() -> None:
+    names = ["Mia", "Grace", "Grace", "Frida"]
+    assert decides("Mia", 20, 21, 50, 51) == names
+
+
+def test_a_late_ticket_of_mia_goes_past_grace() -> None:
+    assert PEOPLE["Mia"].helps(0).name == "Frida"

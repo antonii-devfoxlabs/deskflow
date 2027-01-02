@@ -40,6 +40,6 @@ THEO = Person("Theo", "theo@example.com", euros=5_000)
 FRIDA = Person("Frida", "frida@example.com", euros=500, above=THEO, hours=2)
 GRACE = Person("Grace", "grace@example.com", euros=50, above=FRIDA)
 OMAR = Person("Omar", "omar@example.com", euros=50, above=FRIDA)
-MIA = Person("Mia", "mia@example.com", euros=50, above=FRIDA)
+MIA = Person("Mia", "mia@example.com", euros=20, above=GRACE)
 
 PEOPLE = {each.name: each for each in [GRACE, OMAR, MIA, FRIDA, THEO]}

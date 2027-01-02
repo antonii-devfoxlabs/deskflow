@@ -49,7 +49,7 @@ export const THEO = new Person('Theo', 'theo@example.com', 5_000);
 export const FRIDA = new Person('Frida', 'frida@example.com', 500, THEO, 2);
 export const GRACE = new Person('Grace', 'grace@example.com', 50, FRIDA);
 export const OMAR = new Person('Omar', 'omar@example.com', 50, FRIDA);
-export const MIA = new Person('Mia', 'mia@example.com', 50, FRIDA);
+export const MIA = new Person('Mia', 'mia@example.com', 20, GRACE);
 
 export const PEOPLE = new Map(
   [GRACE, OMAR, MIA, FRIDA, THEO].map((each) => [each.name, each]),

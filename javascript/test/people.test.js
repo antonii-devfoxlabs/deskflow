@@ -42,3 +42,12 @@ test('the later it is, the higher it goes', () => {
 test('a late ticket never goes down', () => {
   assert.equal(PEOPLE.get('Theo').helps(0).name, 'Theo');
 });
+
+test('Mia asks Grace first', () => {
+  const names = ['Mia', 'Grace', 'Grace', 'Frida'];
+  assert.deepEqual(decides('Mia', 20, 21, 50, 51), names);
+});
+
+test('a late ticket of Mia goes past Grace', () => {
+  assert.equal(PEOPLE.get('Mia').helps(0).name, 'Frida');
+});
