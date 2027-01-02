@@ -1,7 +1,8 @@
 """Where a ticket is, and what the desk can do with it there."""
 
+from collections.abc import Mapping
 from enum import StrEnum
-from typing import Any
+from typing import Any, Literal
 
 from deskflow.deadline import Hours
 from deskflow.errors import DeskError
@@ -16,6 +17,63 @@ class State(StrEnum):
     IN_PROGRESS = "in progress"
     WAITING = "waiting"
     CLOSED = "closed"
+
+
+type Step = Literal[
+    "assign", "postpone", "reply", "receive", "close", "reopen"
+]
+
+# Where each step takes a ticket. A step that is not in the row of a state
+# is refused there.
+MOVES: Mapping[State, Mapping[Step, State]] = {
+    State.OPEN: {
+        "assign": State.IN_PROGRESS,
+        "postpone": State.OPEN,
+        "receive": State.OPEN,
+        "close": State.CLOSED,
+    },
+    State.IN_PROGRESS: {
+        "assign": State.IN_PROGRESS,
+        "postpone": State.IN_PROGRESS,
+        "reply": State.WAITING,
+        "receive": State.IN_PROGRESS,
+        "close": State.CLOSED,
+    },
+    State.WAITING: {
+        "assign": State.IN_PROGRESS,
+        "postpone": State.WAITING,
+        "reply": State.WAITING,
+        "receive": State.IN_PROGRESS,
+        "close": State.CLOSED,
+    },
+    State.CLOSED: {
+        "receive": State.OPEN,
+        "reopen": State.IN_PROGRESS,
+    },
+}
+
+# The words for the page, where the name of the state says too little.
+WORDS = {State.WAITING: "waiting for the customer"}
+
+
+def words(ticket: Ticket) -> str:
+    """The state of a ticket, in the words of the page."""
+    state: State = ticket["state"]
+    return WORDS.get(state, state)
+
+
+def move(ticket: Ticket, step: Step) -> Ticket:
+    """A copy of the ticket after this step, if its state allows the step."""
+    before = ticket["state"]
+    after = MOVES[before].get(step)
+    if after is None:
+        raise DeskError(f"ticket {ticket['id']} is {words(ticket)}")
+    changed = {**ticket, "state": after}
+    if after == State.OPEN:
+        changed["assignee"] = None  # nobody has an open ticket
+    if before == State.CLOSED:
+        changed["reopened"] = 1
+    return changed
 
 
 class TicketState:

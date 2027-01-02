@@ -1,10 +1,20 @@
 """Each state answers for itself, tested without a desk."""
 
+from collections.abc import Callable
+
 import pytest
 
 from deskflow.deadline import Hours, SlaDeadline
 from deskflow.errors import DeskError
-from deskflow.state import State, Ticket, TicketState, state_of
+from deskflow.state import (
+    State,
+    Step,
+    Ticket,
+    TicketState,
+    move,
+    state_of,
+    words,
+)
 
 ACTIVE = [State.OPEN, State.IN_PROGRESS, State.WAITING]
 
@@ -53,6 +63,35 @@ def test_a_closed_ticket_gets_no_more_time() -> None:
     old = ticket(State.CLOSED)
     with pytest.raises(DeskError, match="ticket 1 is closed"):
         state_of(old).postpone(old, Hours(2))
+
+
+OLD: dict[Step, Callable[[Ticket], Ticket]] = {
+    "assign": lambda old: state_of(old).assign(old, "Grace"),
+    "postpone": lambda old: state_of(old).postpone(old, Hours(2)),
+    "reply": lambda old: state_of(old).reply(old),
+    "receive": lambda old: state_of(old).receive(old),
+    "close": lambda old: state_of(old).close(old),
+    "reopen": lambda old: state_of(old).reopen(old, "Grace"),
+}
+
+
+def result(step: Callable[[], Ticket]) -> tuple[State, int] | str:
+    """The new state and if the ticket came back, or the words of the no."""
+    try:
+        changed = step()
+    except DeskError as problem:
+        return str(problem)
+    return changed["state"], changed["reopened"]
+
+
+@pytest.mark.parametrize("step", OLD)
+@pytest.mark.parametrize("state", list(State))
+def test_the_table_and_the_object_say_the_same(
+    state: State, step: Step
+) -> None:
+    old = {**ticket(state), "reopened": 0}
+    assert result(lambda: move(old, step)) == result(lambda: OLD[step](old))
+    assert words(old) == state_of(old).words
 
 
 def test_a_second_answer_changes_nothing() -> None:

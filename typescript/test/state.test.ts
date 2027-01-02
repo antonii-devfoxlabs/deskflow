@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { Hours, SlaDeadline } from '../src/deadline.ts';
-import { stateOf, TicketState } from '../src/state.ts';
-import type { State } from '../src/state.ts';
+import { move, stateOf, TicketState, words } from '../src/state.ts';
+import type { State, Step } from '../src/state.ts';
 import type { Ticket } from '../src/ticket.ts';
 
 // The steps look at no other field of a ticket.
@@ -62,6 +62,38 @@ test('a closed ticket gets no more time', () => {
     /ticket 1 is closed/,
   );
 });
+
+const old: Record<Step, (ticket: Ticket) => Ticket> = {
+  assign: (ticket) => stateOf(ticket).assign(ticket, 'Grace'),
+  postpone: (ticket) => stateOf(ticket).postpone(ticket, new Hours(2)),
+  reply: (ticket) => stateOf(ticket).reply(ticket),
+  receive: (ticket) => stateOf(ticket).receive(ticket),
+  close: (ticket) => stateOf(ticket).close(ticket),
+  reopen: (ticket) => stateOf(ticket).reopen(ticket, 'Grace'),
+};
+
+// The new state and if the ticket came back, or the words of the no.
+function result(step: () => Ticket): unknown {
+  try {
+    const { state, reopened } = step();
+    return { state, reopened };
+  } catch (error) {
+    return String(error);
+  }
+}
+
+for (const state of ['open', 'in progress', 'waiting', 'closed'] as const) {
+  for (const step of Object.keys(old) as Step[]) {
+    test(`the table and the object say the same: ${state}, ${step}`, () => {
+      const before = { ...ticket(state), reopened: 0 };
+      assert.deepEqual(
+        result(() => move(before, step)),
+        result(() => old[step](before)),
+      );
+      assert.equal(words(before), stateOf(before).words);
+    });
+  }
+}
 
 test('a second answer changes nothing', () => {
   const old = ticket('waiting');
