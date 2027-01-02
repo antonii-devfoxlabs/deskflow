@@ -8,6 +8,7 @@ import { Hours, SlaDeadline } from './deadline.ts';
 import { DeskError } from './errors.ts';
 import * as messages from './messages.ts';
 import { TicketId } from './number.ts';
+import * as people from './people.ts';
 import * as rules from './rules.ts';
 import { move } from './state.ts';
 import * as teams from './teams.ts';
@@ -22,11 +23,12 @@ import { count, type Way } from './ways.ts';
 
 // The whole program shares this list, so nobody may change it. Whoever
 // needs another list makes a copy.
-export const AGENTS: ReadonlyMap<string, string> = new Map([
-  ['Grace', 'grace@example.com'],
-  ['Omar', 'omar@example.com'],
-  ['Mia', 'mia@example.com'],
-]);
+export const AGENTS: ReadonlyMap<string, string> = new Map(
+  [people.GRACE, people.OMAR, people.MIA].map((agent) => [
+    agent.name,
+    agent.email,
+  ]),
+);
 
 // Send hands one message over for delivery. If it comes back without an
 // error, the message is on its way. If the message is refused, it throws
@@ -256,22 +258,21 @@ export class Desk {
   // Give a customer money back, or ask who may say yes to it. Return the
   // name of the person who decides.
   refund(number: number, euros: number, asks: string): string {
-    const addresses = new Map([...AGENTS, ...bosses.BOSSES]);
-    if (!addresses.has(asks)) {
+    const person = people.PEOPLE.get(asks);
+    if (person === undefined) {
       throw new DeskError(`nobody at the desk is called ${asks}`);
     }
     if (!Number.isInteger(euros) || euros < 1) {
       throw new DeskError('money back starts at 1 euro');
     }
     const ticket = find(this.#tickets, number);
-    const name = bosses.approver(asks, euros);
-    if (name === asks) {
+    const boss = person.decides(euros);
+    if (boss === person) {
       this.#send(messages.refunded(ticket, euros));
     } else {
-      const to = addresses.get(name)!;
-      this.#send(messages.asked(ticket, euros, asks, to));
+      this.#send(messages.asked(ticket, euros, asks, boss.email));
     }
-    return name;
+    return boss.name;
   }
 
   // Tell somebody who can decide more about each late ticket.
@@ -281,7 +282,8 @@ export class Desk {
     for (const row of this.#tickets.active()) {
       if (rules.late(row, now)) {
         const name = bosses.helper(row.deadline.over(now));
-        this.#send(messages.overdue(row, bosses.BOSSES.get(name)!));
+        const to = people.PEOPLE.get(name)!.email;
+        this.#send(messages.overdue(row, to));
         told.push([row.id, name]);
       }
     }

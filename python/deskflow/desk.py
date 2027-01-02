@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Any, Protocol
 
-from deskflow import bosses, messages, rules, teams
+from deskflow import bosses, messages, people, rules, teams
 from deskflow.address import Email
 from deskflow.checklist import Checklist
 from deskflow.customer import GuardedCustomer
@@ -19,9 +19,8 @@ from deskflow.ways import Way, count
 # needs another list makes a copy.
 AGENTS: Mapping[str, str] = MappingProxyType(
     {
-        "Grace": "grace@example.com",
-        "Omar": "omar@example.com",
-        "Mia": "mia@example.com",
+        agent.name: agent.email
+        for agent in [people.GRACE, people.OMAR, people.MIA]
     }
 )
 
@@ -247,19 +246,18 @@ class Desk:
 
         Return the name of the person who decides.
         """
-        addresses = {**AGENTS, **bosses.BOSSES}
-        if asks not in addresses:
+        person = people.PEOPLE.get(asks)
+        if person is None:
             raise DeskError(f"nobody at the desk is called {asks}")
         if euros < 1:
             raise DeskError("money back starts at 1 euro")
         ticket = find(self._tickets, number)
-        name = bosses.approver(asks, euros)
-        if name == asks:
+        boss = person.decides(euros)
+        if boss is person:
             self._send(messages.refunded(ticket, euros))
         else:
-            to = addresses[name]
-            self._send(messages.asked(ticket, euros, asks, to=to))
-        return name
+            self._send(messages.asked(ticket, euros, asks, to=boss.email))
+        return boss.name
 
     def escalate(self) -> list[tuple[int, str]]:
         """Tell somebody who can decide more about each late ticket."""
@@ -268,7 +266,8 @@ class Desk:
         for row in self._tickets.active():
             if rules.late(row, now):
                 name = bosses.helper(row["deadline"].over(now))
-                self._send(messages.overdue(row, to=bosses.BOSSES[name]))
+                to = people.PEOPLE[name].email
+                self._send(messages.overdue(row, to=to))
                 told.append((row["id"], name))
         return told
 
