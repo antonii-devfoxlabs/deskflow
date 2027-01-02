@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class TicketId:
-    """The number of one ticket. Two of them with one number are equal."""
+    """The number of one ticket. Two with the same number are equal."""
 
     number: int
 

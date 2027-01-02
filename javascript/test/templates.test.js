@@ -44,7 +44,7 @@ test('a template without an address opens no ticket', () => {
     new FakeClock().read,
   );
   const template = templates.find('password');
-  assert.throws(() => desk.enter([template]), /no customer/);
+  assert.throws(() => desk.enter([template]), /is not an email address/);
   assert.deepEqual(tickets.active(), []);
 });
 

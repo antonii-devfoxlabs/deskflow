@@ -1,6 +1,6 @@
 // The number of a ticket, and what the desk can do with one.
 
-// The number of one ticket. Two of them with one number are equal.
+// The number of one ticket. Two with the same number are equal.
 export class TicketId {
   readonly number: number;
 

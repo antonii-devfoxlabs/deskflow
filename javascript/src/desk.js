@@ -1,12 +1,12 @@
 // The support desk: a ticket, from the first message to the last.
 
+import { Email } from './address.js';
 import { Checklist } from './checklist.js';
 import { GuardedCustomer } from './customer.js';
 import * as messages from './messages.js';
 import * as rules from './rules.js';
 
 /**
- * @import { Email } from './address.js'
  * @import { Message } from './messages.js'
  * @import { TicketId } from './number.js'
  */
@@ -220,10 +220,11 @@ export class Desk {
 
 // A new ticket, opened now; only its number is still missing.
 export function draft(customers, call, now) {
-  const { email, subject, category, priority } = call;
-  const customer = customers.get(email);
+  const { subject, category, priority } = call;
+  const email = new Email(call.email);
+  const customer = customers.get(email.text);
   if (customer === undefined) {
-    throw new DeskError(`no customer has the address ${email}`);
+    throw new DeskError(`no customer has the address ${email.text}`);
   }
   if (!rules.PRIORITIES.includes(priority)) {
     const words = rules.PRIORITIES.join(', ');

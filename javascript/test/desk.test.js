@@ -51,6 +51,11 @@ test('a new customer can open a ticket', () => {
   assert.equal(mail.sent.at(-1)?.to, 'cleo@example.com');
 });
 
+test('a capital letter still finds the customer', () => {
+  desk.submit('Ada@Example.com', 'Hello', 'login', 'low');
+  assert.equal(mail.sent.at(-1).to, 'ada@example.com');
+});
+
 test('an address is on the list only once', () => {
   assert.throws(
     () => desk.signup('Another Ada', new Email('ada@example.com')),

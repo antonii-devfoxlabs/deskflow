@@ -206,9 +206,10 @@ def draft(
     customers: CustomerRepository, call: Call, now: int
 ) -> dict[str, Any]:
     """A new ticket, opened now; only its number is still missing."""
-    customer = customers.get(call.email)
+    email = Email(call.email)
+    customer = customers.get(email.text)
     if customer is None:
-        raise DeskError(f"no customer has the address {call.email}")
+        raise DeskError(f"no customer has the address {email.text}")
     if call.priority not in rules.PRIORITIES:
         words = ", ".join(rules.PRIORITIES)
         raise DeskError(f"{call.priority} is not one of {words}")

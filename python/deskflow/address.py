@@ -6,10 +6,10 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class Email:
-    """One email address. Two of them with one text are equal.
+    """One email address. Two with the same text are equal.
 
-    The text is always in small letters: here, a capital letter makes no
-    other address.
+    The text is always in small letters. Capital letters make no
+    difference here.
     """
 
     text: str

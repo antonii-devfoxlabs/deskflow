@@ -1,7 +1,7 @@
 // An email address, and what the desk can do with one.
 
-// One email address. Two of them with one text are equal. The text is
-// always in small letters: here, a capital letter makes no other address.
+// One email address. Two with the same text are equal. The text is always
+// in small letters. Capital letters make no difference here.
 export class Email {
   readonly text: string;
 

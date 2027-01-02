@@ -1,6 +1,6 @@
 // The support desk: a ticket, from the first message to the last.
 
-import type { Email } from './address.ts';
+import { Email } from './address.ts';
 import { Checklist } from './checklist.ts';
 import { GuardedCustomer } from './customer.ts';
 import * as messages from './messages.ts';
@@ -215,10 +215,11 @@ export function draft(
   call: Call,
   now: number,
 ): NewTicket {
-  const { email, subject, category, priority } = call;
-  const customer = customers.get(email);
+  const { subject, category, priority } = call;
+  const email = new Email(call.email);
+  const customer = customers.get(email.text);
   if (customer === undefined) {
-    throw new DeskError(`no customer has the address ${email}`);
+    throw new DeskError(`no customer has the address ${email.text}`);
   }
   if (!rules.PRIORITIES.includes(priority)) {
     const words = rules.PRIORITIES.join(', ');

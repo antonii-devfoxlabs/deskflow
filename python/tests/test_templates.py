@@ -34,7 +34,7 @@ def test_every_template_goes_to_a_team_that_knows_it() -> None:
 def test_a_template_without_an_address_opens_no_ticket() -> None:
     tickets = MemoryTickets()
     desk = Desk(tickets, MemoryCustomers(), FakeMail().send, FakeClock().read)
-    with pytest.raises(DeskError, match="no customer"):
+    with pytest.raises(ValueError, match="not an email address"):
         desk.enter([templates.find("password")])
     assert tickets.active() == []
 

@@ -66,6 +66,13 @@ def test_a_new_customer_can_open_a_ticket(desk: Desk, mail: FakeMail) -> None:
     assert mail.sent[-1].to == "cleo@example.com"
 
 
+def test_a_capital_letter_still_finds_the_customer(
+    desk: Desk, mail: FakeMail
+) -> None:
+    desk.submit("Ada@Example.com", "Hello", "login", "low")
+    assert mail.sent[-1].to == "ada@example.com"
+
+
 def test_an_address_is_on_the_list_only_once(desk: Desk) -> None:
     with pytest.raises(DeskError, match="ada@example.com"):
         desk.signup("Another Ada", Email("ada@example.com"))
