@@ -6,7 +6,7 @@ import { Email } from './address.ts';
 import { LazyCustomer } from './customer.ts';
 import { SlaDeadline } from './deadline.ts';
 import type { CustomerRepository, TicketRepository } from './desk.ts';
-import { readState } from './state.ts';
+import { readState, shape } from './state.ts';
 import type { Customer, NewTicket, Ticket, TicketRow } from './ticket.ts';
 
 // Every question about tickets starts here, so none sees a removed one.
@@ -106,10 +106,11 @@ export function reset(database: DatabaseSync): void {
   `);
 }
 
-// A ticket in the table: the state is only text, and the deadline is two
-// numbers.
-type StoredTicket = Omit<TicketRow, 'state' | 'deadline'> & {
+// A ticket in the table: the state is only text, every row has a company or
+// null, and the deadline is two numbers.
+type StoredTicket = Omit<TicketRow, 'state' | 'company' | 'deadline'> & {
   state: string;
+  company: string | null;
   opened: number;
   due: number;
 };
@@ -119,16 +120,16 @@ type CustomerRow = Omit<Customer, 'email'> & { email: string };
 
 // A row of the table tickets, as the desk reads it.
 function ticket(row: StoredTicket): TicketRow {
-  const { opened, due, ...rest } = row;
-  const state = readState(row.state);
-  return { ...rest, state, deadline: new SlaDeadline(opened, due) };
+  const { opened, due, company, ...rest } = row;
+  const fields = shape(readState(row.state), row.assignee, company);
+  return { ...rest, ...fields, deadline: new SlaDeadline(opened, due) };
 }
 
 // A ticket of the desk, as the table keeps it.
 function values(ticket: NewTicket | Ticket) {
   const { deadline, customer, ...rest } = ticket;
   const { opened, due } = deadline;
-  return { ...rest, customer: customer.id, opened, due };
+  return { company: null, ...rest, customer: customer.id, opened, due };
 }
 
 // A row of the table customers, as the desk reads it.

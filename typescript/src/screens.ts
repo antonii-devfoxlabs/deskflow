@@ -18,7 +18,7 @@ export function page(ticket: Ticket, steps: Iterable<string> = []): string {
     `  agent     ${assignee === null ? 'nobody yet' : assignee}`,
     `  answer    within ${ticket.deadline.hours()} h`,
     `  status    ${rules.status(ticket)}`,
-    ...(ticket.company ? [`  waits for ${ticket.company}`] : []),
+    ...(ticket.state === 'on hold' ? [`  waits for ${ticket.company}`] : []),
     ...(ticket.reopened ? ['  reopened  yes'] : []),
     `  you can   ${allowed(ticket).join(', ')}`,
     ...[...steps].map((step, index) => `  step ${index + 1}    ${step}`),

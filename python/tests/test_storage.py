@@ -11,6 +11,7 @@ import pytest
 from deskflow import desk, screens, storage
 from deskflow.checklist import Checklist
 from deskflow.customer import NotAllowed, NotLoaded
+from deskflow.errors import DeskError
 from deskflow.memory import FakeMail
 from deskflow.state import State
 from fakes import FakeClock
@@ -262,6 +263,32 @@ def test_an_unknown_state_in_the_file_never_becomes_a_ticket(
     database.execute("UPDATE tickets SET state = 'lost'")
     with pytest.raises(ValueError, match="lost"):
         tickets.get(number)
+
+
+def test_a_row_without_what_its_state_needs_never_becomes_a_ticket(
+    tickets: desk.TicketRepository,
+    draft: dict[str, Any],
+    database: sqlite3.Connection,
+) -> None:
+    [number] = tickets.add([draft])
+    database.execute("UPDATE tickets SET state = 'in progress'")
+    with pytest.raises(DeskError, match="in progress needs an agent"):
+        tickets.get(number)
+    database.execute(
+        "UPDATE tickets SET state = 'on hold', agent_name = 'Omar'"
+    )
+    with pytest.raises(DeskError, match="on hold needs a company"):
+        tickets.active()
+
+
+def test_a_field_that_the_state_does_not_have_is_not_read(
+    tickets: desk.TicketRepository,
+    draft: dict[str, Any],
+    database: sqlite3.Connection,
+) -> None:
+    [number] = tickets.add([draft])
+    database.execute("UPDATE tickets SET company = 'Fast Hosting'")
+    assert "company" not in desk.find(tickets, number)
 
 
 def test_a_wrong_deadline_in_the_file_never_becomes_a_ticket(

@@ -256,7 +256,6 @@ def draft(
         "priority": call.priority,
         "team": rules.route(call.category, call.priority),
         "assignee": None,
-        "company": None,
         "state": State.OPEN,
         "reopened": 0,
         "deadline": SlaDeadline.first(now, Hours(rules.hours(facts))),

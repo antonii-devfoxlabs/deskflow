@@ -256,6 +256,20 @@ test('an unknown state in the file never becomes a ticket', () => {
   assert.throws(() => tickets.get(number), /lost is not a state/);
 });
 
+test('a row without what its state needs never becomes a ticket', () => {
+  const [number] = tickets.add([draft()]);
+  database.exec("UPDATE tickets SET state = 'in progress'");
+  assert.throws(() => tickets.get(number), /in progress needs an agent/);
+  database.exec("UPDATE tickets SET state = 'on hold', agent_name = 'Omar'");
+  assert.throws(() => tickets.active(), /on hold needs a company/);
+});
+
+test('a field that the state does not have is not read', () => {
+  const [number] = tickets.add([draft()]);
+  database.exec("UPDATE tickets SET company = 'Fast Hosting'");
+  assert.ok(!('company' in desk.find(tickets, number)));
+});
+
 test('a wrong deadline in the file never becomes a ticket', () => {
   const [number] = tickets.add([draft()]);
   database.exec('UPDATE tickets SET due = opened - 3600');

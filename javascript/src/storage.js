@@ -5,7 +5,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { Email } from './address.js';
 import { LazyCustomer } from './customer.js';
 import { SlaDeadline } from './deadline.js';
-import { readState } from './state.js';
+import { readState, shape } from './state.js';
 
 // Every question about tickets starts here, so none sees a removed one.
 // The table says agent_name, and a ticket says assignee.
@@ -106,16 +106,16 @@ export function reset(database) {
 
 // A row of the table tickets, as the desk reads it.
 function ticket(row) {
-  const { opened, due, ...rest } = row;
-  const state = readState(row.state);
-  return { ...rest, state, deadline: new SlaDeadline(opened, due) };
+  const { opened, due, company, ...rest } = row;
+  const fields = shape(readState(row.state), row.assignee, company);
+  return { ...rest, ...fields, deadline: new SlaDeadline(opened, due) };
 }
 
 // A ticket of the desk, as the table keeps it.
 function values(ticket) {
   const { deadline, customer, ...rest } = ticket;
   const { opened, due } = deadline;
-  return { ...rest, customer: customer.id, opened, due };
+  return { company: null, ...rest, customer: customer.id, opened, due };
 }
 
 // A row of the table customers, as the desk reads it.

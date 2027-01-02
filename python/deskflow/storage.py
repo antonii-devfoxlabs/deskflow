@@ -6,7 +6,7 @@ from typing import Any
 from deskflow.address import Email
 from deskflow.customer import LazyCustomer
 from deskflow.deadline import SlaDeadline
-from deskflow.state import State
+from deskflow.state import State, shape
 
 # Every question about tickets starts here, so none sees a removed one.
 # The table says agent_name, and a ticket says assignee.
@@ -109,13 +109,15 @@ def _ticket(row: sqlite3.Row) -> dict[str, Any]:
     """A row of the table tickets, as the desk reads it."""
     ticket = dict(row)
     deadline = SlaDeadline(ticket.pop("opened"), ticket.pop("due"))
-    state = State(ticket["state"])
-    return {**ticket, "state": state, "deadline": deadline}
+    state, company = State(ticket["state"]), ticket.pop("company")
+    fields = shape(state, ticket["assignee"], company)
+    return {**ticket, **fields, "deadline": deadline}
 
 
 def _values(ticket: dict[str, Any]) -> dict[str, Any]:
     """A ticket of the desk, as the table keeps it."""
-    values = {**ticket, "customer": ticket["customer"]["id"]}
+    customer = ticket["customer"]["id"]
+    values = {"company": None, **ticket, "customer": customer}
     deadline = values.pop("deadline")
     return {**values, "opened": deadline.opened, "due": deadline.due}
 

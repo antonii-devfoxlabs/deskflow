@@ -274,7 +274,6 @@ export function draft(
     priority,
     team: rules.route(category, priority),
     assignee: null,
-    company: null,
     state: 'open',
     reopened: 0,
     deadline: SlaDeadline.first(now, new Hours(rules.hours(facts))),
