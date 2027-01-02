@@ -173,6 +173,7 @@ with the same names in all three languages:
 | File         | What it holds                                     |
 | ------------ | ------------------------------------------------- |
 | `desk`       | The steps of a ticket, and the slots they need    |
+| `state`      | Where a ticket is: one answer out of four         |
 | `rules`      | Which team, how fast, late or soon, the status    |
 | `address`    | An email address, which checks itself             |
 | `number`     | The number of a ticket, which checks itself       |
@@ -313,6 +314,28 @@ the row once, by hand.
 Every time is a whole number of seconds: the clock, `opened` and `due`. An
 hour is `HOUR` in the file `deadline`.
 
+### Where a ticket is
+
+A ticket is in one state: open, in progress, waiting or closed. The names
+are in the file `state`. A step of the desk first asks for the state, with
+`must_be` (`mustBe` in JavaScript and TypeScript). If the step is not allowed
+there, it stops with an error, changes nothing and sends nothing:
+
+- A new ticket is open.
+- `assign` makes it in progress. It works in every state but closed.
+- `reply` makes it waiting. The ticket must be in progress, or waiting
+  already.
+- `close` makes it closed. It works in every state but closed.
+- `reopen` makes a closed ticket in progress again, with the agent who takes
+  it.
+
+Two things about a ticket are not states, because they can be true in any of
+them. `reopened` says that the ticket was closed before. The page of such a
+ticket has one line more. `removed` hides a ticket that was opened by mistake.
+
+The desk has no step yet for a customer who writes back. So a ticket that
+waits stays there until an agent does something with it.
+
 ### Who may see a customer
 
 Only the agent who has a ticket may see its customer. The rule is in the
@@ -397,8 +420,11 @@ The programs keep the tickets in `deskflow.db`, and write a line to
 folder you run the programs from. The demo starts the tickets again
 on every run. The log only grows; delete it when you like.
 
-An older `deskflow.db` gets the columns `agent_name` and `reopened` when a
-program opens it. Its tickets stay.
+An older `deskflow.db` gets the columns `agent_name`, `reopened` and `state`
+when a program opens it. Its tickets stay. An older file says where a ticket
+is with three columns, `started`, `waiting` and `closed`, and they become one
+`state`. Two of them can be 1 at once. Then `closed` comes first. A ticket that
+was opened again and waits goes back to in progress, so its agent looks at it.
 
 There are two settings. `DESKFLOW_STOPPED` is described above.
 `DESKFLOW_MODE` says where the program runs:
