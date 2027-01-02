@@ -6,7 +6,7 @@ import { beforeEach, test } from 'node:test';
 import { Email } from '../src/address.js';
 import { Checklist } from '../src/checklist.js';
 import { Hours } from '../src/deadline.js';
-import { Desk, find, findFor } from '../src/desk.js';
+import { AGENTS, Desk, find, findFor } from '../src/desk.js';
 import { FakeMail, MemoryCustomers, MemoryTickets } from '../src/memory.js';
 import { TicketId } from '../src/number.js';
 import * as rules from '../src/rules.js';
@@ -140,6 +140,55 @@ test('closing tells the customer and the agent', () => {
     mail.sent.map((message) => message.to),
     ['ada@example.com', 'grace@example.com'],
   );
+});
+
+test('every agent reads about a ticket nobody has', () => {
+  const number = refund(desk);
+  mail.sent.length = 0;
+  desk.receive(number, 'It was order 1042.');
+  assert.equal(rules.status(find(tickets, number)), 'open');
+  assert.deepEqual(
+    mail.sent.map((message) => message.to),
+    [...AGENTS.values()],
+  );
+});
+
+test('only the agent of a ticket reads about it', () => {
+  const number = refund(desk);
+  desk.assign(number, 'Omar');
+  mail.sent.length = 0;
+  desk.receive(number, 'It was order 1042.');
+  assert.equal(rules.status(find(tickets, number)), 'in progress');
+  assert.equal(mail.sent.length, 1);
+  const [message] = mail.sent;
+  assert.equal(message.to, 'omar@example.com');
+  assert.equal(message.subject, 'Ticket 1: Ada writes');
+  assert.equal(message.body, 'It was order 1042.');
+});
+
+test('a ticket that waits goes on when the customer writes', () => {
+  const number = refund(desk);
+  desk.assign(number, 'Grace');
+  desk.reply(number, 'It is on its way.');
+  desk.receive(number, 'I have no money yet.');
+  assert.equal(rules.status(find(tickets, number)), 'in progress');
+  assert.equal(mail.sent.at(-1).to, 'grace@example.com');
+});
+
+test('a closed ticket is open again when the customer writes', () => {
+  const number = refund(desk);
+  desk.assign(number, 'Grace');
+  desk.close(number);
+  mail.sent.length = 0;
+  desk.receive(number, 'I have no money yet.');
+  const lines = screens.page(find(tickets, number)).split('\n');
+  assert.deepEqual(lines.slice(2), [
+    '  agent     nobody yet',
+    '  answer    within 4 h',
+    '  status    open',
+    '  reopened  yes',
+  ]);
+  assert.equal(mail.sent.length, AGENTS.size);
 });
 
 test('a ticket that is twice on the list is closed once', () => {

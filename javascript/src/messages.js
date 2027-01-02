@@ -54,6 +54,12 @@ export function answered(ticket, text) {
   );
 }
 
+// An agent reads what the customer wrote back.
+export function wrote(ticket, text, to) {
+  const { id, customer } = ticket;
+  return message(to, `Ticket ${id}: ${customer.name} writes`, text);
+}
+
 export function closed(ticket, to) {
   return message(to, `Ticket ${ticket.id} is closed`, ticket.subject);
 }

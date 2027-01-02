@@ -7,6 +7,7 @@ from deskflow.address import Email
 from deskflow.checklist import Checklist
 from deskflow.deadline import Hours
 from deskflow.desk import (
+    AGENTS,
     Call,
     Desk,
     DeskError,
@@ -162,6 +163,58 @@ def test_closing_tells_the_customer_and_the_agent(
         "ada@example.com",
         "grace@example.com",
     ]
+
+
+def test_every_agent_reads_about_a_ticket_nobody_has(
+    desk: Desk, tickets: TicketRepository, mail: FakeMail
+) -> None:
+    number = refund(desk)
+    mail.sent.clear()
+    desk.receive(number, "It was order 1042.")
+    assert rules.status(find(tickets, number)) == "open"
+    assert [message.to for message in mail.sent] == list(AGENTS.values())
+
+
+def test_only_the_agent_of_a_ticket_reads_about_it(
+    desk: Desk, tickets: TicketRepository, mail: FakeMail
+) -> None:
+    number = refund(desk)
+    desk.assign(number, "Omar")
+    mail.sent.clear()
+    desk.receive(number, "It was order 1042.")
+    assert rules.status(find(tickets, number)) == "in progress"
+    [message] = mail.sent
+    assert message.to == "omar@example.com"
+    assert message.subject == "Ticket 1: Ada writes"
+    assert message.body == "It was order 1042."
+
+
+def test_a_ticket_that_waits_goes_on_when_the_customer_writes(
+    desk: Desk, tickets: TicketRepository, mail: FakeMail
+) -> None:
+    number = refund(desk)
+    desk.assign(number, "Grace")
+    desk.reply(number, "It is on its way.")
+    desk.receive(number, "I have no money yet.")
+    assert rules.status(find(tickets, number)) == "in progress"
+    assert mail.sent[-1].to == "grace@example.com"
+
+
+def test_a_closed_ticket_is_open_again_when_the_customer_writes(
+    desk: Desk, tickets: TicketRepository, mail: FakeMail
+) -> None:
+    number = refund(desk)
+    desk.assign(number, "Grace")
+    desk.close(number)
+    mail.sent.clear()
+    desk.receive(number, "I have no money yet.")
+    assert screens.page(find(tickets, number)).splitlines()[2:] == [
+        "  agent     nobody yet",
+        "  answer    within 4 h",
+        "  status    open",
+        "  reopened  yes",
+    ]
+    assert len(mail.sent) == len(AGENTS)
 
 
 def test_a_ticket_that_is_twice_on_the_list_is_closed_once(

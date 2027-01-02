@@ -54,6 +54,15 @@ def answered(ticket: dict[str, Any], text: str) -> Message:
     )
 
 
+def wrote(ticket: dict[str, Any], text: str, to: str) -> Message:
+    """An agent reads what the customer wrote back."""
+    return Message(
+        to=to,
+        subject=f"Ticket {ticket['id']}: {ticket['customer']['name']} writes",
+        body=text,
+    )
+
+
 def closed(ticket: dict[str, Any], to: str) -> Message:
     return Message(
         to=to,

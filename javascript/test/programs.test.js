@@ -206,3 +206,11 @@ test('a ticket that comes back has an agent again', (t) => {
   const report = run(folder, 'practice', 'daily.js');
   assert.match(report, / {2}Billing: 1,/);
 });
+
+test('a customer who writes back is heard', (t) => {
+  const folder = emptyFolder(t);
+  run(folder, 'practice', 'main.js');
+  run(folder, 'practice', 'answer.js', '2', 'Try it again.');
+  const page = run(folder, 'practice', 'receive.js', '2', 'It is slow.');
+  assert.match(page, / {2}status {4}in progress\n/);
+});

@@ -188,6 +188,29 @@ class Desk:
         self._tickets.save({**ticket, "state": State.WAITING})
         self._send(message)
 
+    def receive(self, number: int, text: str) -> None:
+        """A customer writes back, and somebody at the desk reads it."""
+        ticket = find(self._tickets, number)
+        if ticket["state"] == State.WAITING:
+            changed = {**ticket, "state": State.IN_PROGRESS}
+        elif ticket["state"] == State.CLOSED:
+            changed = {
+                **ticket,
+                "assignee": None,
+                "state": State.OPEN,
+                "reopened": 1,
+            }
+        else:
+            changed = ticket
+        # Nobody has an open ticket yet, so every agent reads the message.
+        readers = list(AGENTS.values())
+        if changed["assignee"] is not None:
+            readers = [AGENTS[changed["assignee"]]]
+        notes = [messages.wrote(ticket, text, to=each) for each in readers]
+        self._tickets.save(changed)
+        for note in notes:
+            self._send(note)
+
     def close(self, number: int) -> None:
         """Close a ticket, and tell everyone who worked on it."""
         ticket = find(self._tickets, number)

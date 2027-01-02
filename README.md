@@ -32,7 +32,7 @@ cd deskflow
 
 ## Run it
 
-Each version has thirteen programs and a test suite. The demo takes one
+Each version has fourteen programs and a test suite. The demo takes one
 ticket through the desk and prints it. The daily program gives the
 tickets that nobody has to the agents, sends each agent their open
 tickets and prints the report. Name the agents who are away, and they get
@@ -51,8 +51,10 @@ hours, such as `3h`. The outage program gives every open ticket more time,
 when nobody can work for some hours: give it the hours. The close program
 closes the tickets that are done: give it their numbers. The reopen program
 opens a closed ticket again, when the customer still has the problem: give it
-the number and the name of the agent who takes it. The overview program
-prints how many open tickets each category has. These eleven use the tickets
+the number and the name of the agent who takes it. The receive program is for
+a customer who writes back: give it the number and the customer's text, and an
+agent gets a message. The overview program
+prints how many open tickets each category has. These twelve use the tickets
 and customers that the demo left, so run the demo first. The choices program
 prints every category that a new ticket can have, and how many each team has.
 
@@ -77,6 +79,7 @@ uv run python -m deskflow.later 2 3h
 uv run python -m deskflow.outage 2h
 uv run python -m deskflow.close 2 3
 uv run python -m deskflow.reopen 1 Grace
+uv run python -m deskflow.receive 2 "It works now."
 uv run pytest
 ```
 
@@ -105,6 +108,7 @@ python -m deskflow.later 2 3h
 python -m deskflow.outage 2h
 python -m deskflow.close 2 3
 python -m deskflow.reopen 1 Grace
+python -m deskflow.receive 2 "It works now."
 pytest
 ```
 
@@ -130,6 +134,7 @@ node src/later.js 2 3h
 node src/outage.js 2h
 node src/close.js 2 3
 node src/reopen.js 1 Grace
+node src/receive.js 2 "It works now."
 npm test
 ```
 
@@ -153,6 +158,7 @@ node src/later.ts 2 3h
 node src/outage.ts 2h
 node src/close.ts 2 3
 node src/reopen.ts 1 Grace
+node src/receive.ts 2 "It works now."
 npm test
 ```
 
@@ -205,6 +211,7 @@ with the same names in all three languages:
 | `outage`     | An agent's program: more time for every ticket    |
 | `close`      | An agent's program: closes the finished tickets   |
 | `reopen`     | An agent's program: opens a closed ticket again   |
+| `receive`    | An agent's program: a customer writes back        |
 
 TypeScript has one more, `ticket`: the types the others share.
 
@@ -333,8 +340,10 @@ Two things about a ticket are not states, because they can be true in any of
 them. `reopened` says that the ticket was closed before. The page of such a
 ticket has one line more. `removed` hides a ticket that was opened by mistake.
 
-The desk has no step yet for a customer who writes back. So a ticket that
-waits stays there until an agent does something with it.
+When a customer writes back, `receive` brings the text to an agent. A ticket
+that waits is in progress again, and a closed one is open again: nobody has it,
+so every agent reads the message. In the other two states, the ticket stays
+where it is.
 
 ### Who may see a customer
 

@@ -187,6 +187,32 @@ export class Desk {
     this.#send(message);
   }
 
+  // A customer writes back, and somebody at the desk reads it.
+  receive(number: number, text: string): void {
+    const ticket = find(this.#tickets, number);
+    let changed = ticket;
+    if (ticket.state === 'waiting') {
+      changed = { ...ticket, state: 'in progress' };
+    } else if (ticket.state === 'closed') {
+      changed = {
+        ...ticket,
+        assignee: null,
+        state: 'open',
+        reopened: 1,
+      };
+    }
+    // Nobody has an open ticket yet, so every agent reads the message.
+    let readers = [...AGENTS.values()];
+    if (changed.assignee !== null) {
+      readers = [AGENTS.get(changed.assignee)!];
+    }
+    const notes = readers.map((to) => messages.wrote(ticket, text, to));
+    this.#tickets.save(changed);
+    for (const note of notes) {
+      this.#send(note);
+    }
+  }
+
   // Close a ticket, and tell everyone who worked on it.
   close(number: number): void {
     const ticket = find(this.#tickets, number);
