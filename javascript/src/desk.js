@@ -5,7 +5,10 @@ import { GuardedCustomer } from './customer.js';
 import * as messages from './messages.js';
 import * as rules from './rules.js';
 
-/** @import { Message } from './messages.js' */
+/**
+ * @import { Email } from './address.js'
+ * @import { Message } from './messages.js'
+ */
 
 /**
  * The whole program shares this list, so nobody may change it. Whoever
@@ -58,7 +61,7 @@ export const AGENTS = new Map([
  * @typedef {object} CustomerRepository
  * @property {(email: string) => object | undefined} get
  *   The customer with this address, or undefined.
- * @property {(name: string, email: string) => void} add
+ * @property {(name: string, email: Email) => void} add
  *   Add a customer on the basic plan. The address must be new.
  */
 
@@ -96,11 +99,8 @@ export class Desk {
 
   // Put a new customer on the list.
   signup(name, email) {
-    if (!rules.isAddress(email)) {
-      throw new DeskError(`${email} is not an email address`);
-    }
-    if (this.#customers.get(email) !== undefined) {
-      throw new DeskError(`${email} is on the list already`);
+    if (this.#customers.get(email.text) !== undefined) {
+      throw new DeskError(`${email.text} is on the list already`);
     }
     this.#customers.add(name, email);
   }

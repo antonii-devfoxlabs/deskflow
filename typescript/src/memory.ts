@@ -119,14 +119,9 @@ export class MemoryCustomers implements CustomerRepository {
     return customer && copy(customer);
   }
 
-  add(name: string, email: string): void {
+  add(name: string, email: Email): void {
     const id = this.#kept.size + 1;
-    this.#kept.set(email, {
-      id,
-      name,
-      email: new Email(email),
-      plan: 'basic',
-    });
+    this.#kept.set(email.text, { id, name, email, plan: 'basic' });
   }
 }
 

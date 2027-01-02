@@ -1,13 +1,12 @@
 // An email address, and what the desk can do with one.
 
-import * as rules from './rules.ts';
-
 // One email address, checked when it is made. It never changes.
 export class Email {
   readonly text: string;
 
   constructor(text: string) {
-    if (!rules.isAddress(text)) {
+    // One @ with something on both sides, and no space.
+    if (!/^[^@\s]+@[^@\s]+$/.test(text)) {
       throw new Error(`${text} is not an email address`);
     }
     this.text = text;

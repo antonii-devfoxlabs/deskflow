@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 
+import { Email } from '../src/address.js';
 import { Checklist } from '../src/checklist.js';
 import { Desk, find, findFor } from '../src/desk.js';
 import { FakeMail, MemoryCustomers, MemoryTickets } from '../src/memory.js';
@@ -44,24 +45,14 @@ test('an unknown address cannot open a ticket', () => {
 });
 
 test('a new customer can open a ticket', () => {
-  desk.signup('Cleo', 'cleo@example.com');
+  desk.signup('Cleo', new Email('cleo@example.com'));
   desk.submit('cleo@example.com', 'Hello', 'login', 'low');
   assert.equal(mail.sent.at(-1)?.to, 'cleo@example.com');
 });
 
-test('a wrong address does not get on the list', () => {
-  const customers = new MemoryCustomers();
-  const desk = new Desk(tickets, customers, mail.send, clock.read);
-  assert.throws(
-    () => desk.signup('Cleo', 'cleo.example.com'),
-    /cleo\.example\.com is not an/,
-  );
-  assert.equal(customers.get('cleo.example.com'), undefined);
-});
-
 test('an address is on the list only once', () => {
   assert.throws(
-    () => desk.signup('Another Ada', 'ada@example.com'),
+    () => desk.signup('Another Ada', new Email('ada@example.com')),
     /ada@example\.com/,
   );
 });

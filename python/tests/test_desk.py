@@ -3,6 +3,7 @@
 import pytest
 
 from deskflow import rules, screens
+from deskflow.address import Email
 from deskflow.checklist import Checklist
 from deskflow.desk import (
     Call,
@@ -59,22 +60,14 @@ def test_an_unknown_address_cannot_open_a_ticket(
 
 
 def test_a_new_customer_can_open_a_ticket(desk: Desk, mail: FakeMail) -> None:
-    desk.signup("Cleo", "cleo@example.com")
+    desk.signup("Cleo", Email("cleo@example.com"))
     desk.submit("cleo@example.com", "Hello", "login", "low")
     assert mail.sent[-1].to == "cleo@example.com"
 
 
-def test_a_wrong_address_does_not_get_on_the_list() -> None:
-    customers = MemoryCustomers()
-    desk = Desk(MemoryTickets(), customers, FakeMail().send, lambda: 0)
-    with pytest.raises(DeskError, match="cleo.example.com is not an"):
-        desk.signup("Cleo", "cleo.example.com")
-    assert customers.get("cleo.example.com") is None
-
-
 def test_an_address_is_on_the_list_only_once(desk: Desk) -> None:
     with pytest.raises(DeskError, match="ada@example.com"):
-        desk.signup("Another Ada", "ada@example.com")
+        desk.signup("Another Ada", Email("ada@example.com"))
 
 
 def test_a_ticket_gets_the_hours_that_it_was_given(

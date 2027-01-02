@@ -104,11 +104,6 @@ export function hours(facts) {
   return Math.min(...answers.filter((answer) => answer !== null));
 }
 
-// One @ with something on both sides, and no space.
-export function isAddress(text) {
-  return /^[^@\s]+@[^@\s]+$/.test(text);
-}
-
 export function status(ticket) {
   if (ticket.closed) {
     return 'closed';

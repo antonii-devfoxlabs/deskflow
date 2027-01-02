@@ -7,6 +7,7 @@ from types import MappingProxyType
 from typing import Any, Protocol
 
 from deskflow import messages, rules
+from deskflow.address import Email
 from deskflow.checklist import Checklist
 from deskflow.customer import GuardedCustomer
 
@@ -67,7 +68,7 @@ class CustomerRepository(Protocol):
     def get(self, email: str) -> dict[str, Any] | None:
         """The customer with this address, or None."""
 
-    def add(self, name: str, email: str) -> None:
+    def add(self, name: str, email: Email) -> None:
         """Add a customer on the basic plan. The address must be new."""
 
 
@@ -109,12 +110,10 @@ class Desk:
         self._send = send
         self._clock = clock
 
-    def signup(self, name: str, email: str) -> None:
+    def signup(self, name: str, email: Email) -> None:
         """Put a new customer on the list."""
-        if not rules.is_address(email):
-            raise DeskError(f"{email} is not an email address")
-        if self._customers.get(email) is not None:
-            raise DeskError(f"{email} is on the list already")
+        if self._customers.get(email.text) is not None:
+            raise DeskError(f"{email.text} is on the list already")
         self._customers.add(name, email)
 
     def submit(

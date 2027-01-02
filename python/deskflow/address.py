@@ -1,8 +1,7 @@
 """An email address, and what the desk can do with one."""
 
+import re
 from dataclasses import dataclass
-
-from deskflow import rules
 
 
 @dataclass(frozen=True)
@@ -12,7 +11,8 @@ class Email:
     text: str
 
     def __post_init__(self) -> None:
-        if not rules.is_address(self.text):
+        # One @ with something on both sides, and no space.
+        if re.fullmatch(r"[^@\s]+@[^@\s]+", self.text) is None:
             raise ValueError(f"{self.text} is not an email address")
 
     def hidden(self) -> str:

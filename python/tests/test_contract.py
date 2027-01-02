@@ -115,7 +115,7 @@ def test_every_storage_adds_a_customer(database: sqlite3.Connection) -> None:
         storage.SqliteCustomers(database),
     ]
     for customers in storages:
-        customers.add("Cleo", "cleo@example.com")
+        customers.add("Cleo", Email("cleo@example.com"))
         assert customers.get("cleo@example.com") == {
             "id": 3,
             "name": "Cleo",

@@ -1,6 +1,5 @@
 """The desk's rules: which team, how fast, and where a ticket is."""
 
-import re
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
@@ -89,11 +88,6 @@ def hours(facts: Facts) -> int:
     """How many hours the desk has to answer: the shortest limit."""
     answers = [limit(facts) for limit in LIMITS]
     return min(answer for answer in answers if answer is not None)
-
-
-def is_address(text: str) -> bool:
-    """One @ with something on both sides, and no space."""
-    return re.fullmatch(r"[^@\s]+@[^@\s]+", text) is not None
 
 
 def status(ticket: dict[str, Any]) -> str:

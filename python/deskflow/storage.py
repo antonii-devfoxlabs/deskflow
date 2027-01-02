@@ -157,8 +157,8 @@ class SqliteCustomers:
         ).fetchone()
         return None if row is None else _customer(row)
 
-    def add(self, name: str, email: str) -> None:
+    def add(self, name: str, email: Email) -> None:
         self._database.execute(
             "INSERT INTO customers (name, email, plan) VALUES (?, ?, 'basic')",
-            (name, email),
+            (name, email.text),
         )

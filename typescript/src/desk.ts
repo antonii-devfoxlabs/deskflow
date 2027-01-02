@@ -1,5 +1,6 @@
 // The support desk: a ticket, from the first message to the last.
 
+import type { Email } from './address.ts';
 import { Checklist } from './checklist.ts';
 import { GuardedCustomer } from './customer.ts';
 import * as messages from './messages.ts';
@@ -52,7 +53,7 @@ export interface CustomerRepository {
   // The customer with this address, or undefined.
   get(email: string): Customer | undefined;
   // Add a customer on the basic plan. The address must be new.
-  add(name: string, email: string): void;
+  add(name: string, email: Email): void;
 }
 
 // The desk cannot do what it was asked.
@@ -87,12 +88,9 @@ export class Desk {
   }
 
   // Put a new customer on the list.
-  signup(name: string, email: string): void {
-    if (!rules.isAddress(email)) {
-      throw new DeskError(`${email} is not an email address`);
-    }
-    if (this.#customers.get(email) !== undefined) {
-      throw new DeskError(`${email} is on the list already`);
+  signup(name: string, email: Email): void {
+    if (this.#customers.get(email.text) !== undefined) {
+      throw new DeskError(`${email.text} is on the list already`);
     }
     this.#customers.add(name, email);
   }

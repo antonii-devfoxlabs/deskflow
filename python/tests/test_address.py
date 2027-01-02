@@ -7,10 +7,16 @@ import pytest
 from deskflow.address import Email
 
 
-def test_an_address_is_checked_when_it_is_made() -> None:
+def test_a_wrong_text_never_becomes_an_address() -> None:
+    wrong = ["cleo.example.com", "Cleo", "cleo@", "@example.com", ""]
+    wrong += ["cleo@home@example.com", "cleo @example.com"]
+    for text in wrong:
+        with pytest.raises(ValueError, match="is not an email address"):
+            Email(text)
+
+
+def test_a_right_text_becomes_an_address() -> None:
     assert Email("cleo@example.com").text == "cleo@example.com"
-    with pytest.raises(ValueError, match="cleo.example.com is not"):
-        Email("cleo.example.com")
 
 
 def test_a_hidden_address_keeps_its_first_letter() -> None:

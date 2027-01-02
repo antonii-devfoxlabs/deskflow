@@ -113,12 +113,7 @@ export class MemoryCustomers {
 
   add(name, email) {
     const id = this.#kept.size + 1;
-    this.#kept.set(email, {
-      id,
-      name,
-      email: new Email(email),
-      plan: 'basic',
-    });
+    this.#kept.set(email.text, { id, name, email, plan: 'basic' });
   }
 }
 

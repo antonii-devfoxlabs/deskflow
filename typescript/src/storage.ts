@@ -171,11 +171,11 @@ export class SqliteCustomers implements CustomerRepository {
     return row && customer(row);
   }
 
-  add(name: string, email: string): void {
+  add(name: string, email: Email): void {
     this.#database
       .prepare(
         "INSERT INTO customers (name, email, plan) VALUES (?, ?, 'basic')",
       )
-      .run(name, email);
+      .run(name, email.text);
   }
 }

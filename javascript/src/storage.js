@@ -169,6 +169,6 @@ export class SqliteCustomers {
       .prepare(
         "INSERT INTO customers (name, email, plan) VALUES (?, ?, 'basic')",
       )
-      .run(name, email);
+      .run(name, email.text);
   }
 }

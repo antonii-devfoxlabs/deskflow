@@ -127,7 +127,7 @@ test('every storage adds a customer', () => {
     new MemoryCustomers(),
     new storage.SqliteCustomers(database),
   ]) {
-    customers.add('Cleo', 'cleo@example.com');
+    customers.add('Cleo', new Email('cleo@example.com'));
     assert.deepEqual(customers.get('cleo@example.com'), {
       id: 3,
       name: 'Cleo',

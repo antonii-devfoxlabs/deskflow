@@ -99,12 +99,12 @@ class MemoryCustomers:
     def get(self, email: str) -> dict[str, Any] | None:
         return deepcopy(self._kept.get(email))
 
-    def add(self, name: str, email: str) -> None:
+    def add(self, name: str, email: Email) -> None:
         number = len(self._kept) + 1
-        self._kept[email] = {
+        self._kept[email.text] = {
             "id": number,
             "name": name,
-            "email": Email(email),
+            "email": email,
             "plan": "basic",
         }
 
