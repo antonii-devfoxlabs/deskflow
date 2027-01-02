@@ -32,7 +32,7 @@ cd deskflow
 
 ## Run it
 
-Each version has fourteen programs and a test suite. The demo takes one
+Each version has sixteen programs and a test suite. The demo takes one
 ticket through the desk and prints it. The daily program gives the
 tickets that nobody has to the agents, sends each agent their open
 tickets and prints the report. Name the agents who are away, and they get
@@ -53,10 +53,13 @@ closes the tickets that are done: give it their numbers. The reopen program
 opens a closed ticket again, when the customer still has the problem: give it
 the number and the name of the agent who takes it. The receive program is for
 a customer who writes back: give it the number and the customer's text, and an
-agent gets a message. The overview program
-prints how many open tickets each category has. These twelve use the tickets
+agent gets a message. The hold program is for an agent who waits for
+somebody else, such as the bank: give it the number. The overview program
+prints how many open tickets each category has. These thirteen use the tickets
 and customers that the demo left, so run the demo first. The choices program
 prints every category that a new ticket can have, and how many each team has.
+The moves program prints where a ticket can go, as text for Mermaid. GitHub
+draws a picture from this text.
 
 ### Python
 
@@ -80,6 +83,8 @@ uv run python -m deskflow.outage 2h
 uv run python -m deskflow.close 2 3
 uv run python -m deskflow.reopen 1 Grace
 uv run python -m deskflow.receive 2 "It works now."
+uv run python -m deskflow.hold 1
+uv run python -m deskflow.moves
 uv run pytest
 ```
 
@@ -109,6 +114,8 @@ python -m deskflow.outage 2h
 python -m deskflow.close 2 3
 python -m deskflow.reopen 1 Grace
 python -m deskflow.receive 2 "It works now."
+python -m deskflow.hold 1
+python -m deskflow.moves
 pytest
 ```
 
@@ -135,6 +142,8 @@ node src/outage.js 2h
 node src/close.js 2 3
 node src/reopen.js 1 Grace
 node src/receive.js 2 "It works now."
+node src/hold.js 1
+node src/moves.js
 npm test
 ```
 
@@ -159,6 +168,8 @@ node src/outage.ts 2h
 node src/close.ts 2 3
 node src/reopen.ts 1 Grace
 node src/receive.ts 2 "It works now."
+node src/hold.ts 1
+node src/moves.ts
 npm test
 ```
 
@@ -213,6 +224,8 @@ with the same names in all three languages:
 | `close`      | An agent's program: closes the finished tickets   |
 | `reopen`     | An agent's program: opens a closed ticket again   |
 | `receive`    | An agent's program: a customer writes back        |
+| `hold`       | An agent's program: a ticket waits for others     |
+| `moves`      | For this file: where a ticket can go, as text     |
 
 TypeScript has one more, `ticket`: the types the others share.
 
@@ -325,34 +338,57 @@ hour is `HOUR` in the file `deadline`.
 
 ### Where a ticket is
 
-A ticket is in one state: open, in progress, waiting or closed. A new ticket
-is open. The ticket and the database keep only the word. The file `state` has
-one object for each word, and `state_of` (`stateOf` in JavaScript and
-TypeScript) finds it. The object knows four things: which steps the state
-allows, how each of them changes the ticket, the words for the page, and if
-the desk has to answer.
+A ticket is in one state: open, in progress, waiting, on hold or closed. A new
+ticket is open. The ticket and the database keep only the word. The moves
+program draws this picture:
 
-Each step of the desk asks this object and gets a changed copy of the ticket.
-Then the step saves it and sends the messages. So `desk` never asks which
-state it is. If the state refuses a step, the step stops with an error,
-changes nothing and sends nothing.
+```mermaid
+stateDiagram-v2
+  state "open" as open
+  state "in progress" as in_progress
+  state "waiting" as waiting
+  state "on hold" as on_hold
+  state "closed" as closed
+  [*] --> open
+  open --> in_progress: assign
+  open --> closed: close
+  in_progress --> waiting: reply
+  in_progress --> closed: close
+  in_progress --> on_hold: hold
+  waiting --> in_progress: assign
+  waiting --> in_progress: receive
+  waiting --> closed: close
+  on_hold --> in_progress: assign
+  on_hold --> waiting: reply
+  on_hold --> in_progress: receive
+  on_hold --> closed: close
+  closed --> open: receive
+  closed --> in_progress: reopen
+```
 
-There is one class for each state. `TicketState` refuses every step, so a state
-has to allow each step itself. Open, in progress and waiting allow `assign`,
-`postpone` and `close` in the same way, so these three are in `Active`. The
-state then adds its own:
+The picture comes from a table, `MOVES` in the file `state`. It has one row
+for each state. The row has the steps that the state allows, and where each of
+them takes the ticket. Some steps keep the state, such as more time for a
+ticket. They are in the table, and not in the picture.
 
-- `Open`: nobody can answer yet. If the customer writes, every agent reads it.
-- `InProgress`: after `reply`, the ticket waits for the customer.
-- `Waiting`: if the customer writes, the ticket is in progress again.
-- `Closed`: `reopen` gives it to an agent. If the customer writes, it is open
-  again, and nobody has it.
+One function reads the table for the desk: `move`. It gives back a changed
+copy of the ticket. If the step is not in the row, it stops with an error, and
+so nothing is saved and nothing is sent. The page reads the same row, for the
+line that starts with `you can`. So the page cannot offer a step that the
+desk refuses.
 
-A new state is one word in `State`, one class, and one line in the list of
-objects. A test asks every state for its object, so none can be forgotten. A
-new step is one more method in `TicketState`, and in each state that allows
-it. Only the two storages compare the word themselves, to leave out the closed
-tickets.
+`move` also changes what belongs to a state. Nobody has an open ticket, so its
+agent goes. And a ticket that leaves the state closed has come back, so
+`reopened` is set. What belongs to one step, such as the new agent or the new
+deadline, is in that step of `desk`.
+
+Two more small things are beside the table: the words for the page, and the
+states in which the customer waits for the desk. Only a ticket in one of these
+can be late.
+
+A new state is one word and one row, and one step in another row that leads to
+it. The tests ask for both. Only the two storages compare the word themselves,
+to leave out the closed tickets.
 
 Two things about a ticket are not states, because they can be true in any of
 them. `reopened` says that the ticket was closed before. The page of such a

@@ -41,6 +41,11 @@ jobs:
       - run: uv run python -m deskflow.close 2 3
       - run: uv run python -m deskflow.reopen 1 Grace
       - run: uv run python -m deskflow.receive 2 "It works now."
+      - run: uv run python -m deskflow.hold 1
+      # The picture in the README is the one that the table gives.
+      - run: >-
+          diff <(uv run python -m deskflow.moves)
+          <(sed -n '/^stateDiagram/,/^```$/p' ../README.md | sed '$d')
       - run: uv run pytest
 
   javascript:
@@ -68,6 +73,11 @@ jobs:
       - run: node src/close.js 2 3
       - run: node src/reopen.js 1 Grace
       - run: node src/receive.js 2 "It works now."
+      - run: node src/hold.js 1
+      # The picture in the README is the one that the table gives.
+      - run: >-
+          diff <(node src/moves.js)
+          <(sed -n '/^stateDiagram/,/^```$/p' ../README.md | sed '$d')
       - run: npm test
 
   typescript:
@@ -96,6 +106,11 @@ jobs:
       - run: node src/close.ts 2 3
       - run: node src/reopen.ts 1 Grace
       - run: node src/receive.ts 2 "It works now."
+      - run: node src/hold.ts 1
+      # The picture in the README is the one that the table gives.
+      - run: >-
+          diff <(node src/moves.ts)
+          <(sed -n '/^stateDiagram/,/^```$/p' ../README.md | sed '$d')
       - run: npm test
 
   formatting:
