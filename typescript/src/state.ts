@@ -69,6 +69,45 @@ export const MOVES: Record<State, Partial<Record<Step, State>>> = {
   },
 };
 
+// What a ticket has in each state, besides the fields of every ticket.
+type Open = { state: 'open'; assignee: null };
+type Taken = { state: 'in progress' | 'waiting'; assignee: string };
+type OnHold = { state: 'on hold'; assignee: string; company: string };
+type Closed = { state: 'closed'; assignee: string | null };
+
+export type Shape = Open | Taken | OnHold | Closed;
+
+// What a ticket has in this state, and nothing else.
+export function shape(
+  state: State,
+  assignee: string | null,
+  company: string | null,
+): Shape {
+  switch (state) {
+    case 'open':
+      return { state, assignee: null };
+    case 'in progress':
+    case 'waiting':
+      return { state, assignee: needed(state, 'an agent', assignee) };
+    case 'on hold':
+      return {
+        state,
+        assignee: needed(state, 'an agent', assignee),
+        company: needed(state, 'a company', company),
+      };
+    case 'closed':
+      return { state, assignee };
+  }
+}
+
+// The value, if there is one. An empty text is no value.
+function needed(state: State, what: string, value: string | null): string {
+  if (!value) {
+    throw new DeskError(`a ticket that is ${state} needs ${what}`);
+  }
+  return value;
+}
+
 // The words for the page, where the name of the state says too little.
 const WORDS: Partial<Record<State, string>> = {
   waiting: 'waiting for the customer',

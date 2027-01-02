@@ -5,7 +5,7 @@ import { test } from 'node:test';
 
 import { SlaDeadline } from '../src/deadline.ts';
 import * as rules from '../src/rules.ts';
-import { allowed, move, MOVES, words } from '../src/state.ts';
+import { allowed, move, MOVES, shape, words } from '../src/state.ts';
 import type { State } from '../src/state.ts';
 import type { Ticket } from '../src/ticket.ts';
 
@@ -31,6 +31,49 @@ for (const state of [
     assert.ok(words(ticket(state)).startsWith(state));
   });
 }
+
+const SHAPES = [
+  { state: 'open', assignee: null },
+  { state: 'in progress', assignee: 'Omar' },
+  { state: 'waiting', assignee: 'Omar' },
+  {
+    state: 'on hold',
+    assignee: 'Omar',
+    company: 'Fast Hosting',
+  },
+  { state: 'closed', assignee: 'Omar' },
+] as const;
+
+for (const expected of SHAPES) {
+  test(`a shape has only the fields of its state: ${expected.state}`, () => {
+    const built = shape(expected.state, 'Omar', 'Fast Hosting');
+    assert.deepEqual(built, expected);
+  });
+}
+
+for (const state of ['in progress', 'waiting', 'on hold'] as const) {
+  for (const agent of [null, '']) {
+    test(`${state} needs an agent, and not ${JSON.stringify(agent)}`, () => {
+      assert.throws(
+        () => shape(state, agent, 'Fast Hosting'),
+        new RegExp(`DeskError: a ticket that is ${state} needs an agent`),
+      );
+    });
+  }
+}
+
+for (const company of [null, '']) {
+  test(`on hold needs a company, and not ${JSON.stringify(company)}`, () => {
+    assert.throws(
+      () => shape('on hold', 'Omar', company),
+      /DeskError: a ticket that is on hold needs a company/,
+    );
+  });
+}
+
+test('a closed ticket may have no agent', () => {
+  assert.equal(shape('closed', null, null).assignee, null);
+});
 
 test('only two states can be late', () => {
   const late = (

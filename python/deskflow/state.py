@@ -2,7 +2,7 @@
 
 from collections.abc import Mapping
 from enum import StrEnum
-from typing import Any, Literal
+from typing import Any, Literal, TypedDict
 
 from deskflow.errors import DeskError
 
@@ -59,6 +59,58 @@ MOVES: Mapping[State, Mapping[Step, State]] = {
         "reopen": State.IN_PROGRESS,
     },
 }
+
+# What a ticket has in each state, besides the fields of every ticket.
+
+
+class Open(TypedDict):
+    state: Literal[State.OPEN]
+    assignee: None
+
+
+class Taken(TypedDict):
+    state: Literal[State.IN_PROGRESS, State.WAITING]
+    assignee: str
+
+
+class OnHold(TypedDict):
+    state: Literal[State.ON_HOLD]
+    assignee: str
+    company: str
+
+
+class Closed(TypedDict):
+    state: Literal[State.CLOSED]
+    assignee: str | None
+
+
+type Shape = Open | Taken | OnHold | Closed
+
+
+def shape(state: State, assignee: str | None, company: str | None) -> Shape:
+    """What a ticket has in this state, and nothing else."""
+    match state:
+        case State.OPEN:
+            return {"state": state, "assignee": None}
+        case State.IN_PROGRESS | State.WAITING:
+            agent = _needed(state, "an agent", assignee)
+            return {"state": state, "assignee": agent}
+        case State.ON_HOLD:
+            return {
+                "state": state,
+                "assignee": _needed(state, "an agent", assignee),
+                "company": _needed(state, "a company", company),
+            }
+        case State.CLOSED:
+            return {"state": state, "assignee": assignee}
+
+
+def _needed(state: State, what: str, value: str | None) -> str:
+    """The value, if there is one. An empty text is no value."""
+    if not value:
+        raise DeskError(f"a ticket that is {state} needs {what}")
+    return value
+
 
 # The words for the page, where the name of the state says too little.
 WORDS = {State.WAITING: "waiting for the customer"}

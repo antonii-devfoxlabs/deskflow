@@ -71,6 +71,35 @@ export const MOVES = new Map([
   ],
 ]);
 
+// What a ticket has in this state, and nothing else.
+export function shape(state, assignee, company) {
+  switch (state) {
+    case State.OPEN:
+      return { state, assignee: null };
+    case State.IN_PROGRESS:
+    case State.WAITING:
+      return { state, assignee: needed(state, 'an agent', assignee) };
+    case State.ON_HOLD:
+      return {
+        state,
+        assignee: needed(state, 'an agent', assignee),
+        company: needed(state, 'a company', company),
+      };
+    case State.CLOSED:
+      return { state, assignee };
+    default:
+      throw new Error(`${state} is not a state of a ticket`);
+  }
+}
+
+// The value, if there is one. An empty text is no value.
+function needed(state, what, value) {
+  if (!value) {
+    throw new DeskError(`a ticket that is ${state} needs ${what}`);
+  }
+  return value;
+}
+
 // The words for the page, where the name of the state says too little.
 const WORDS = new Map([[State.WAITING, 'waiting for the customer']]);
 

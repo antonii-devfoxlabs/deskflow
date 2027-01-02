@@ -5,7 +5,16 @@ import pytest
 from deskflow import rules
 from deskflow.deadline import SlaDeadline
 from deskflow.errors import DeskError
-from deskflow.state import MOVES, State, Step, Ticket, allowed, move, words
+from deskflow.state import (
+    MOVES,
+    State,
+    Step,
+    Ticket,
+    allowed,
+    move,
+    shape,
+    words,
+)
 
 STEPS: list[Step] = [
     "assign",
@@ -31,6 +40,42 @@ def ticket(state: State) -> Ticket:
 @pytest.mark.parametrize("state", list(State))
 def test_the_words_for_the_page_start_with_the_state(state: State) -> None:
     assert words(ticket(state)).startswith(state)
+
+
+@pytest.mark.parametrize(
+    ("state", "fields"),
+    [
+        (State.OPEN, {"assignee": None}),
+        (State.IN_PROGRESS, {"assignee": "Omar"}),
+        (State.WAITING, {"assignee": "Omar"}),
+        (State.ON_HOLD, {"assignee": "Omar", "company": "Fast Hosting"}),
+        (State.CLOSED, {"assignee": "Omar"}),
+    ],
+)
+def test_a_shape_has_only_the_fields_of_its_state(
+    state: State, fields: Ticket
+) -> None:
+    built = shape(state, "Omar", "Fast Hosting")
+    assert built == {"state": state, **fields}
+
+
+@pytest.mark.parametrize(
+    "state", [State.IN_PROGRESS, State.WAITING, State.ON_HOLD]
+)
+@pytest.mark.parametrize("agent", [None, ""])
+def test_three_states_need_an_agent(state: State, agent: str | None) -> None:
+    with pytest.raises(DeskError, match=f"is {state} needs an agent"):
+        shape(state, agent, "Fast Hosting")
+
+
+@pytest.mark.parametrize("company", [None, ""])
+def test_a_ticket_on_hold_needs_a_company(company: str | None) -> None:
+    with pytest.raises(DeskError, match="is on hold needs a company"):
+        shape(State.ON_HOLD, "Omar", company)
+
+
+def test_a_closed_ticket_may_have_no_agent() -> None:
+    assert shape(State.CLOSED, None, None)["assignee"] is None
 
 
 def test_only_two_states_can_be_late() -> None:
