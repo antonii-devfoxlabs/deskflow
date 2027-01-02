@@ -86,3 +86,13 @@ test('an urgent ticket goes on to a team that knows it', () => {
   assert.equal(first('refund', 'urgent', taken), 'Billing');
   assert.equal(first('parking', 'urgent', taken), 'General');
 });
+
+test('Helpers take a password ticket when Technical is full', () => {
+  const technical = Array(4).fill('Technical');
+  const helpers = Array(3).fill('Helpers');
+  const both = [...technical, ...helpers];
+  assert.equal(first('password', 'high', technical.slice(1)), 'Technical');
+  assert.equal(first('password', 'high', technical), 'Helpers');
+  assert.equal(first('crash', 'high', technical), 'General');
+  assert.equal(first('password', 'high', both), 'General');
+});

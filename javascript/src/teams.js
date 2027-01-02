@@ -47,6 +47,9 @@ export const CHAIN = [
   team('On call', 2, ({ priority }) => priority === 'urgent'),
   team('Billing', 3, knows('Billing')),
   team('Technical', 4, knows('Technical')),
+  team('Helpers', 3, ({ category }) =>
+    ['login', 'password'].includes(category),
+  ),
   // The last team takes everything, and it is never full.
   team('General', Infinity, () => true),
 ];

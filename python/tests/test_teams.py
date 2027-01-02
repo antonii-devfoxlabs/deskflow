@@ -70,3 +70,12 @@ def test_an_urgent_ticket_goes_on_to_a_team_that_knows_it() -> None:
     assert first("crash", "urgent", taken) == "Technical"
     assert first("refund", "urgent", taken) == "Billing"
     assert first("parking", "urgent", taken) == "General"
+
+
+def test_helpers_take_a_password_ticket_when_technical_is_full() -> None:
+    technical = ["Technical"] * 4
+    helpers = ["Helpers"] * 3
+    assert first("password", "high", technical[1:]) == "Technical"
+    assert first("password", "high", technical) == "Helpers"
+    assert first("crash", "high", technical) == "General"
+    assert first("password", "high", technical + helpers) == "General"

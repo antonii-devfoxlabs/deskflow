@@ -32,6 +32,7 @@ CHAIN: list[Team] = [
     Team("On call", 2, lambda facts: facts.priority == "urgent"),
     Team("Billing", 3, knows("Billing")),
     Team("Technical", 4, knows("Technical")),
+    Team("Helpers", 3, lambda facts: facts.category in ("login", "password")),
     # The last team takes everything, and it is never full.
     Team("General", math.inf, lambda facts: True),
 ]
