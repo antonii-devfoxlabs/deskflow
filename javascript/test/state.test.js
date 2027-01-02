@@ -59,6 +59,11 @@ test('a closed ticket gets no more time', () => {
   );
 });
 
+test('a second answer changes nothing', () => {
+  const old = ticket(State.WAITING);
+  assert.deepEqual(stateOf(old).reply(old), old);
+});
+
 test('a step gives back a copy', () => {
   const old = ticket(State.OPEN);
   assert.equal(stateOf(old).close(old).state, State.CLOSED);

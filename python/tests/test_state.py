@@ -55,6 +55,11 @@ def test_a_closed_ticket_gets_no_more_time() -> None:
         state_of(old).postpone(old, Hours(2))
 
 
+def test_a_second_answer_changes_nothing() -> None:
+    old = ticket(State.WAITING)
+    assert state_of(old).reply(old) == old
+
+
 def test_a_step_gives_back_a_copy() -> None:
     old = ticket(State.OPEN)
     assert state_of(old).close(old)["state"] == State.CLOSED
