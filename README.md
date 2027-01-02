@@ -32,7 +32,7 @@ cd deskflow
 
 ## Run it
 
-Each version has sixteen programs and a test suite. The demo takes one
+Each version has eighteen programs and a test suite. The demo takes one
 ticket through the desk and prints it. The daily program gives the
 tickets that nobody has to the agents, sends each agent their open
 tickets and prints the report. Say how to share the tickets, `turns` or
@@ -56,8 +56,11 @@ the number and the name of the agent who takes it. The receive program is for
 a customer who writes back: give it the number and the customer's text, and an
 agent gets a message. The hold program is for an agent who waits for
 another company, such as the bank: give it the number and the name of the
-company. The overview program
-prints how many open tickets each category has. These thirteen use the tickets
+company. The refund program gives a customer money back: give it the number,
+the euros and your name. If it is more than you may give, somebody else is
+asked. The escalate program is for every hour: it tells somebody who can decide
+more about each late ticket. The overview program
+prints how many open tickets each category has. These fifteen use the tickets
 and customers that the demo left, so run the demo first. The choices program
 prints every category that a new ticket can have, and how many each team has.
 The moves program prints where a ticket can go, as text for Mermaid. GitHub
@@ -86,6 +89,8 @@ uv run python -m deskflow.close 2 3
 uv run python -m deskflow.reopen 1 Grace
 uv run python -m deskflow.receive 2 "It works now."
 uv run python -m deskflow.hold 1 "Fast Hosting"
+uv run python -m deskflow.refund 2 120 Grace
+uv run python -m deskflow.escalate
 uv run python -m deskflow.moves
 uv run pytest
 ```
@@ -117,6 +122,8 @@ python -m deskflow.close 2 3
 python -m deskflow.reopen 1 Grace
 python -m deskflow.receive 2 "It works now."
 python -m deskflow.hold 1 "Fast Hosting"
+python -m deskflow.refund 2 120 Grace
+python -m deskflow.escalate
 python -m deskflow.moves
 pytest
 ```
@@ -145,6 +152,8 @@ node src/close.js 2 3
 node src/reopen.js 1 Grace
 node src/receive.js 2 "It works now."
 node src/hold.js 1 "Fast Hosting"
+node src/refund.js 2 120 Grace
+node src/escalate.js
 node src/moves.js
 npm test
 ```
@@ -171,6 +180,8 @@ node src/close.ts 2 3
 node src/reopen.ts 1 Grace
 node src/receive.ts 2 "It works now."
 node src/hold.ts 1 "Fast Hosting"
+node src/refund.ts 2 120 Grace
+node src/escalate.ts
 node src/moves.ts
 npm test
 ```
@@ -194,6 +205,7 @@ with the same names in all three languages:
 | `desk`       | The steps of a ticket, and the slots they need    |
 | `state`      | Where a ticket can go, and what it has there      |
 | `teams`      | The teams, in the order that a ticket asks them   |
+| `bosses`     | Who decides, if an agent may not or is late       |
 | `ways`       | How the new tickets are shared: turns or fewest   |
 | `errors`     | The error of a step that is refused               |
 | `rules`      | How fast, late or soon, the status                |
@@ -229,6 +241,8 @@ with the same names in all three languages:
 | `reopen`     | An agent's program: opens a closed ticket again   |
 | `receive`    | An agent's program: a customer writes back        |
 | `hold`       | An agent's program: wait for another company      |
+| `refund`     | An agent's program: gives money back              |
+| `escalate`   | Every hour: who hears of each late ticket         |
 | `moves`      | For this file: where a ticket can go, as text     |
 
 TypeScript has one more, `ticket`: the types the others share.

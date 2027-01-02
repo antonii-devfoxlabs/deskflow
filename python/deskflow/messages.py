@@ -78,3 +78,32 @@ def reminded(tickets: list[tuple[dict[str, Any], str]], to: str) -> Message:
         for ticket, status in tickets
     ]
     return Message(to=to, subject="Your open tickets", body="\n".join(lines))
+
+
+def refunded(ticket: dict[str, Any], euros: int) -> Message:
+    """The customer reads how much money comes back."""
+    customer = ticket["customer"]
+    return Message(
+        to=customer["email"].text,
+        subject=f"Ticket {ticket['id']}: {ticket['subject']}",
+        body=f"Hello {customer['name']}, you get {euros} euros back.",
+    )
+
+
+def asked(ticket: dict[str, Any], euros: int, asks: str, to: str) -> Message:
+    """Somebody is asked for a yes to this much money."""
+    return Message(
+        to=to,
+        subject=f"Ticket {ticket['id']}: {euros} euros back?",
+        body=f"{ticket['subject']}\n{asks} asks for your yes.",
+    )
+
+
+def overdue(ticket: dict[str, Any], to: str) -> Message:
+    """Somebody who can decide more reads that a ticket is late."""
+    agent = ticket["assignee"] or "nobody yet"
+    return Message(
+        to=to,
+        subject=f"Ticket {ticket['id']} is late",
+        body=f"{ticket['subject']}\nAgent: {agent}",
+    )

@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Any, Protocol
 
-from deskflow import messages, rules, teams
+from deskflow import bosses, messages, rules, teams
 from deskflow.address import Email
 from deskflow.checklist import Checklist
 from deskflow.customer import GuardedCustomer
@@ -241,6 +241,36 @@ class Desk:
         message = messages.taken(ticket, agent)
         self._tickets.save(changed)
         self._send(message)
+
+    def refund(self, number: int, euros: int, asks: str) -> str:
+        """Give a customer money back, or ask who may say yes to it.
+
+        Return the name of the person who decides.
+        """
+        addresses = {**AGENTS, **bosses.BOSSES}
+        if asks not in addresses:
+            raise DeskError(f"nobody at the desk is called {asks}")
+        if euros < 1:
+            raise DeskError("money back starts at 1 euro")
+        ticket = find(self._tickets, number)
+        name = bosses.approver(asks, euros)
+        if name == asks:
+            self._send(messages.refunded(ticket, euros))
+        else:
+            to = addresses[name]
+            self._send(messages.asked(ticket, euros, asks, to=to))
+        return name
+
+    def escalate(self) -> list[tuple[int, str]]:
+        """Tell somebody who can decide more about each late ticket."""
+        now = self._clock()
+        told: list[tuple[int, str]] = []
+        for row in self._tickets.active():
+            if rules.late(row, now):
+                name = bosses.helper(row["deadline"].over(now))
+                self._send(messages.overdue(row, to=bosses.BOSSES[name]))
+                told.append((row["id"], name))
+        return told
 
     def remove(self, number: int) -> None:
         """Remove a ticket that was opened by mistake; nobody is told."""

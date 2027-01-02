@@ -74,3 +74,35 @@ export function reminded(
   );
   return message(to, 'Your open tickets', lines.join('\n'));
 }
+
+// The customer reads how much money comes back.
+export function refunded(ticket: Ticket, euros: number): Message {
+  const { id, subject, customer } = ticket;
+  return message(
+    customer.email.text,
+    `Ticket ${id}: ${subject}`,
+    `Hello ${customer.name}, you get ${euros} euros back.`,
+  );
+}
+
+// Somebody is asked for a yes to this much money.
+export function asked(
+  ticket: Ticket,
+  euros: number,
+  asks: string,
+  to: string,
+): Message {
+  const { id, subject } = ticket;
+  return message(
+    to,
+    `Ticket ${id}: ${euros} euros back?`,
+    `${subject}\n${asks} asks for your yes.`,
+  );
+}
+
+// Somebody who can decide more reads that a ticket is late.
+export function overdue(ticket: TicketRow, to: string): Message {
+  const { id, subject } = ticket;
+  const agent = ticket.assignee ?? 'nobody yet';
+  return message(to, `Ticket ${id} is late`, `${subject}\nAgent: ${agent}`);
+}

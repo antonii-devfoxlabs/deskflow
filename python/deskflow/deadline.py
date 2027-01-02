@@ -53,3 +53,7 @@ class SlaDeadline:
     def hours(self) -> int:
         """The full hours from the first message to the deadline."""
         return (self.due - self.opened) // HOUR
+
+    def over(self, now: int) -> int:
+        """The full hours from the deadline to this moment."""
+        return (now - self.due) // HOUR

@@ -533,3 +533,76 @@ def test_a_removed_ticket_is_gone_from_the_desk(
         == "Open tickets\n  Billing: 1, late 0, soon 0"
     )
     assert mail.sent == []
+
+
+def test_a_little_money_goes_back_at_once(desk: Desk, mail: FakeMail) -> None:
+    number = refund(desk)
+    mail.sent.clear()
+    assert desk.refund(number, 20, "Grace") == "Grace"
+    [message] = mail.sent
+    assert message.to == "ada@example.com"
+    assert message.body == "Hello Ada, you get 20 euros back."
+
+
+def test_more_money_waits_for_a_yes(desk: Desk, mail: FakeMail) -> None:
+    number = refund(desk)
+    mail.sent.clear()
+    assert desk.refund(number, 120, "Grace") == "Frida"
+    [message] = mail.sent
+    assert message.to == "frida@example.com"
+    assert message.subject == "Ticket 1: 120 euros back?"
+    assert message.body == "Refund, please\nGrace asks for your yes."
+    assert desk.refund(number, 120, "Frida") == "Frida"
+    assert mail.sent[-1].to == "ada@example.com"
+
+
+def test_a_refund_that_cannot_be_sends_nothing(
+    desk: Desk, mail: FakeMail
+) -> None:
+    number = refund(desk)
+    mail.sent.clear()
+    with pytest.raises(DeskError, match="nobody at the desk is called Zoe"):
+        desk.refund(number, 20, "Zoe")
+    with pytest.raises(DeskError, match="starts at 1 euro"):
+        desk.refund(number, 0, "Grace")
+    with pytest.raises(DeskError, match="nobody at the desk may decide"):
+        desk.refund(number, 9_000, "Grace")
+    assert mail.sent == []
+
+
+def test_a_late_ticket_goes_up_hour_by_hour(
+    desk: Desk, mail: FakeMail, clock: FakeClock
+) -> None:
+    desk.assign(refund(desk), "Grace")
+    mail.sent.clear()
+    clock.forward(hours=4)
+    assert desk.escalate() == []
+    told = []
+    for _ in range(3):
+        clock.forward(hours=1)
+        told += desk.escalate()
+    assert told == [(1, "Frida"), (1, "Theo"), (1, "Theo")]
+    first, second, _ = mail.sent
+    assert first.to == "frida@example.com"
+    assert first.subject == "Ticket 1 is late"
+    assert first.body == "Refund, please\nAgent: Grace"
+    assert second.to == "theo@example.com"
+
+
+def test_a_late_ticket_that_nobody_has_goes_up_too(
+    desk: Desk, mail: FakeMail, clock: FakeClock
+) -> None:
+    refund(desk)
+    clock.forward(hours=5)
+    assert desk.escalate() == [(1, "Frida")]
+    assert mail.sent[-1].body == "Refund, please\nAgent: nobody yet"
+
+
+def test_an_answered_ticket_goes_to_nobody_higher(
+    desk: Desk, clock: FakeClock
+) -> None:
+    number = refund(desk)
+    desk.assign(number, "Grace")
+    desk.reply(number, "It is on its way.")
+    clock.forward(hours=5)
+    assert desk.escalate() == []

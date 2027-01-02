@@ -484,3 +484,85 @@ test('a removed ticket is gone from the desk', () => {
   );
   assert.deepEqual(mail.sent, []);
 });
+
+test('a little money goes back at once', () => {
+  const number = refund(desk);
+  mail.sent.length = 0;
+  assert.equal(desk.refund(number, 20, 'Grace'), 'Grace');
+  assert.equal(mail.sent.length, 1);
+  assert.equal(mail.sent[0]?.to, 'ada@example.com');
+  assert.equal(mail.sent[0]?.body, 'Hello Ada, you get 20 euros back.');
+});
+
+test('more money waits for a yes', () => {
+  const number = refund(desk);
+  mail.sent.length = 0;
+  assert.equal(desk.refund(number, 120, 'Grace'), 'Frida');
+  assert.deepEqual(mail.sent, [
+    {
+      to: 'frida@example.com',
+      subject: 'Ticket 1: 120 euros back?',
+      body: 'Refund, please\nGrace asks for your yes.',
+    },
+  ]);
+  assert.equal(desk.refund(number, 120, 'Frida'), 'Frida');
+  assert.equal(mail.sent.at(-1)?.to, 'ada@example.com');
+});
+
+test('a refund that cannot be sends nothing', () => {
+  const number = refund(desk);
+  mail.sent.length = 0;
+  assert.throws(
+    () => desk.refund(number, 20, 'Zoe'),
+    /nobody at the desk is called Zoe/,
+  );
+  for (const euros of [0, 2.5, NaN]) {
+    assert.throws(
+      () => desk.refund(number, euros, 'Grace'),
+      /starts at 1 euro/,
+    );
+  }
+  assert.throws(
+    () => desk.refund(number, 9_000, 'Grace'),
+    /nobody at the desk may decide/,
+  );
+  assert.deepEqual(mail.sent, []);
+});
+
+test('a late ticket goes up hour by hour', () => {
+  desk.assign(refund(desk), 'Grace');
+  mail.sent.length = 0;
+  clock.forward(4);
+  assert.deepEqual(desk.escalate(), []);
+  const told = [];
+  for (let hour = 0; hour < 3; hour += 1) {
+    clock.forward(1);
+    told.push(...desk.escalate());
+  }
+  assert.deepEqual(told, [
+    [1, 'Frida'],
+    [1, 'Theo'],
+    [1, 'Theo'],
+  ]);
+  assert.deepEqual(mail.sent[0], {
+    to: 'frida@example.com',
+    subject: 'Ticket 1 is late',
+    body: 'Refund, please\nAgent: Grace',
+  });
+  assert.equal(mail.sent[1]?.to, 'theo@example.com');
+});
+
+test('a late ticket that nobody has goes up too', () => {
+  refund(desk);
+  clock.forward(5);
+  assert.deepEqual(desk.escalate(), [[1, 'Frida']]);
+  assert.equal(mail.sent.at(-1)?.body, 'Refund, please\nAgent: nobody yet');
+});
+
+test('an answered ticket goes to nobody higher', () => {
+  const number = refund(desk);
+  desk.assign(number, 'Grace');
+  desk.reply(number, 'It is on its way.');
+  clock.forward(5);
+  assert.deepEqual(desk.escalate(), []);
+});

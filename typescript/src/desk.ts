@@ -1,6 +1,7 @@
 // The support desk: a ticket, from the first message to the last.
 
 import { Email } from './address.ts';
+import * as bosses from './bosses.ts';
 import { Checklist } from './checklist.ts';
 import { GuardedCustomer } from './customer.ts';
 import { Hours, SlaDeadline } from './deadline.ts';
@@ -250,6 +251,41 @@ export class Desk {
     const message = messages.taken(ticket, agent);
     this.#tickets.save(changed);
     this.#send(message);
+  }
+
+  // Give a customer money back, or ask who may say yes to it. Return the
+  // name of the person who decides.
+  refund(number: number, euros: number, asks: string): string {
+    const addresses = new Map([...AGENTS, ...bosses.BOSSES]);
+    if (!addresses.has(asks)) {
+      throw new DeskError(`nobody at the desk is called ${asks}`);
+    }
+    if (!Number.isInteger(euros) || euros < 1) {
+      throw new DeskError('money back starts at 1 euro');
+    }
+    const ticket = find(this.#tickets, number);
+    const name = bosses.approver(asks, euros);
+    if (name === asks) {
+      this.#send(messages.refunded(ticket, euros));
+    } else {
+      const to = addresses.get(name)!;
+      this.#send(messages.asked(ticket, euros, asks, to));
+    }
+    return name;
+  }
+
+  // Tell somebody who can decide more about each late ticket.
+  escalate(): [number, string][] {
+    const now = this.#clock();
+    const told: [number, string][] = [];
+    for (const row of this.#tickets.active()) {
+      if (rules.late(row, now)) {
+        const name = bosses.helper(row.deadline.over(now));
+        this.#send(messages.overdue(row, bosses.BOSSES.get(name)!));
+        told.push([row.id, name]);
+      }
+    }
+    return told;
   }
 
   // Remove a ticket that was opened by mistake; nobody is told.

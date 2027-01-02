@@ -54,4 +54,9 @@ export class SlaDeadline {
   hours() {
     return Math.floor((this.due - this.opened) / HOUR);
   }
+
+  // The full hours from the deadline to this moment.
+  over(now) {
+    return Math.floor((now - this.due) / HOUR);
+  }
 }

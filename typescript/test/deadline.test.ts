@@ -49,3 +49,9 @@ test('hours are read with their unit', () => {
 test('a typed minus never becomes hours', () => {
   assert.throws(() => Hours.read('-2h'), /-2 is not from 1 to 72 hours/);
 });
+
+test('an overdue ticket counts only full hours', () => {
+  const deadline = new SlaDeadline(1_000, 4_600);
+  const overs = [4_601, 8_199, 8_200].map((now) => deadline.over(now));
+  assert.deepEqual(overs, [0, 0, 1]);
+});

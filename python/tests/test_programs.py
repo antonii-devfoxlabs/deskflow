@@ -236,3 +236,17 @@ def test_the_morning_starts_only_if_somebody_picks_a_way(
     assert "nobody yet" in run(tmp_path, "practice", "deskflow.look", "3")
     printed = run(tmp_path, "practice", "deskflow.daily", "fewest")
     assert printed.startswith("Ticket 3: Grace\nTicket 4: Mia\n")
+
+
+def test_a_refund_waits_for_the_person_who_decides(tmp_path: Path) -> None:
+    run(tmp_path, "practice", "deskflow")
+    printed = run(tmp_path, "practice", "deskflow.refund", "1", "20", "Omar")
+    assert printed.startswith("Ticket 1, 20 euros: Omar decides\n")
+    printed = run(tmp_path, "practice", "deskflow.refund", "1", "900", "Omar")
+    assert printed.startswith("Ticket 1, 900 euros: Theo decides\n")
+
+
+def test_no_ticket_goes_up_right_after_the_demo(tmp_path: Path) -> None:
+    run(tmp_path, "practice", "deskflow")
+    printed = run(tmp_path, "practice", "deskflow.escalate")
+    assert printed == "Sent: email 0, chat 0, SMS 0, push 0\n"

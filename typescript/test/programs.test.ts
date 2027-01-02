@@ -244,3 +244,19 @@ test('the morning starts only if somebody picks a way', (t) => {
   const printed = run(folder, 'practice', 'daily.ts', 'fewest');
   assert.match(printed, /^Ticket 3: Grace\nTicket 4: Mia\n/);
 });
+
+test('a refund waits for the person who decides', (t) => {
+  const folder = emptyFolder(t);
+  run(folder, 'practice', 'main.ts');
+  let printed = run(folder, 'practice', 'refund.ts', '1', '20', 'Omar');
+  assert.match(printed, /^Ticket 1, 20 euros: Omar decides\n/);
+  printed = run(folder, 'practice', 'refund.ts', '1', '900', 'Omar');
+  assert.match(printed, /^Ticket 1, 900 euros: Theo decides\n/);
+});
+
+test('no ticket goes up right after the demo', (t) => {
+  const folder = emptyFolder(t);
+  run(folder, 'practice', 'main.ts');
+  const printed = run(folder, 'practice', 'escalate.ts');
+  assert.equal(printed, 'Sent: email 0, chat 0, SMS 0, push 0\n');
+});

@@ -45,3 +45,8 @@ def test_hours_are_read_with_their_unit() -> None:
 def test_a_typed_minus_never_becomes_hours() -> None:
     with pytest.raises(ValueError, match="-2 is not from 1 to 72 hours"):
         Hours.read("-2h")
+
+
+def test_an_overdue_ticket_counts_only_full_hours() -> None:
+    deadline = SlaDeadline(1_000, 4_600)
+    assert [deadline.over(now) for now in [4_601, 8_199, 8_200]] == [0, 0, 1]
