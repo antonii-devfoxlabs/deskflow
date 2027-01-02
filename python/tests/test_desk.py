@@ -69,6 +69,8 @@ def test_a_new_customer_can_open_a_ticket(desk: Desk, mail: FakeMail) -> None:
 def test_an_address_is_on_the_list_only_once(desk: Desk) -> None:
     with pytest.raises(DeskError, match="ada@example.com"):
         desk.signup("Another Ada", Email("ada@example.com"))
+    with pytest.raises(DeskError, match="ada@example.com"):
+        desk.signup("Another Ada", Email("Ada@Example.com"))
 
 
 def test_a_ticket_gets_the_hours_that_it_was_given(

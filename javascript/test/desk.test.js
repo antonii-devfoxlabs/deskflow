@@ -56,6 +56,10 @@ test('an address is on the list only once', () => {
     () => desk.signup('Another Ada', new Email('ada@example.com')),
     /ada@example\.com/,
   );
+  assert.throws(
+    () => desk.signup('Another Ada', new Email('Ada@Example.com')),
+    /ada@example\.com/,
+  );
 });
 
 test('a ticket gets the hours that it was given', () => {

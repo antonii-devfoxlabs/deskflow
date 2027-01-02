@@ -44,3 +44,9 @@ test('two with the same text are equal', () => {
   assert.equal(cleo.equals(new Email('cleo@example.com')), true);
   assert.equal(cleo.equals(new Email('ben@example.com')), false);
 });
+
+test('a capital letter makes no other address', () => {
+  const loud = new Email('Cleo@Example.com');
+  assert.equal(loud.equals(new Email('cleo@example.com')), true);
+  assert.equal(loud.text, 'cleo@example.com');
+});

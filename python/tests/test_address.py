@@ -35,3 +35,9 @@ def test_nobody_can_change_an_address() -> None:
 def test_two_with_the_same_text_are_equal() -> None:
     assert Email("cleo@example.com") == Email("cleo@example.com")
     assert Email("cleo@example.com") != Email("ben@example.com")
+
+
+def test_a_capital_letter_makes_no_other_address() -> None:
+    loud = Email("Cleo@Example.com")
+    assert loud == Email("cleo@example.com")
+    assert loud.text == "cleo@example.com"
