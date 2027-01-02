@@ -47,8 +47,8 @@ ticket for one customer or for many: give it the name of a template, or
 the number of a ticket, and then the addresses. The signup program puts a
 new customer on the list: give it the name and the address. The later
 program gives the desk more time for a ticket: give it the number and the
-hours. The outage program gives every open ticket more time, when nobody can
-work for some hours: give it the hours. The close program closes the tickets
+hours, such as `3h`. The outage program gives every open ticket more time,
+when nobody can work for some hours: give it the hours. The close program closes the tickets
 that are done: give it their numbers. The overview program prints how many
 open tickets each category has. These ten use the tickets and customers that
 the demo left, so run the demo first. The choices program prints every
@@ -170,6 +170,7 @@ with the same names in all three languages:
 | `rules`      | Which team, how fast, late or soon, the status    |
 | `address`    | An email address, which checks itself             |
 | `number`     | The number of a ticket, which checks itself       |
+| `deadline`   | Hours and a deadline, which check themselves      |
 | `categories` | Every team's categories, one inside another       |
 | `tree`       | The kinds of category, and what each one answers  |
 | `messages`   | The words of every message, for any channel       |
@@ -284,8 +285,26 @@ Where the desk meets the world, an address is text: in the database, in a
 `Message`, in `contacts`, and in a call that somebody typed. Read `text` to
 get it, and make an `Email` from a text that should become an address.
 
-Every time is a whole number of seconds: the clock, `opened` and `due`. To
-add hours, multiply them by `HOUR` from the file `rules`.
+The file `deadline` has two more such classes. `Hours` is a whole number from
+1 to 72, because no rule lets a ticket wait longer. `SlaDeadline` holds two
+times that belong together: when the ticket came, and when the answer is due.
+The second is always after the first. To give a ticket more time, ask for
+`later`. It gives back a new deadline, and checks it in the same way. SLA is
+short for service level agreement: the time that the desk promises to its
+customers.
+
+What somebody types becomes a value with `read`: `TicketId.read` takes `24`,
+and `Hours.read` takes `3h`. So nobody can give the hours in the place of the
+ticket. The form says nothing about the world: if there is no ticket 24, the
+desk answers that, in `find`.
+
+In the database, a deadline is two columns, `opened` and `due`. `storage`
+makes the `SlaDeadline` when it reads a ticket. If a row is wrong there, the
+program stops with an error, and so does every list with this ticket. Change
+the row once, by hand.
+
+Every time is a whole number of seconds: the clock, `opened` and `due`. An
+hour is `HOUR` in the file `deadline`.
 
 ### Who may see a customer
 
