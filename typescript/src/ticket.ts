@@ -3,7 +3,7 @@
 import type { Email } from './address.ts';
 import type { Checklist } from './checklist.ts';
 import type { SlaDeadline } from './deadline.ts';
-import type { State } from './state.ts';
+import type { Shape } from './state.ts';
 
 // What a customer asks for, before it is a ticket.
 export type Call = {
@@ -21,22 +21,20 @@ export type Customer = {
   readonly plan: string;
 };
 
-// A ticket in a list: its customer is only a number.
-export type TicketRow = {
-  id: number;
-  customer: number;
+// The fields that every ticket has, in every state.
+type Common = {
   subject: string;
   category: string;
   priority: string;
   team: string;
-  assignee: string | null;
-  company?: string | null; // whom a ticket on hold waits for
-  state: State;
   reopened: number;
   deadline: SlaDeadline;
 };
 
-export type Ticket = Omit<TicketRow, 'customer'> & { customer: Customer };
-
 // A ticket that is not in the collection yet, so it has no number.
-export type NewTicket = Omit<Ticket, 'id'>;
+export type NewTicket = Common & { customer: Customer } & Shape;
+
+export type Ticket = NewTicket & { id: number };
+
+// A ticket in a list: its customer is only a number.
+export type TicketRow = Common & { id: number; customer: number } & Shape;

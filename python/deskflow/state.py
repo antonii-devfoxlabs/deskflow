@@ -130,15 +130,24 @@ def allowed(ticket: Ticket) -> list[Step]:
     return list(MOVES[ticket["state"]])
 
 
-def move(ticket: Ticket, step: Step) -> Ticket:
-    """A copy of the ticket after this step, if its state allows the step."""
+def move(
+    ticket: Ticket,
+    step: Step,
+    *,
+    assignee: str | None = None,
+    company: str | None = None,
+) -> Ticket:
+    """A copy of the ticket after this step, if its state allows the step.
+
+    Some steps bring a new agent or a company with them.
+    """
     before = ticket["state"]
     after = MOVES[before].get(step)
     if after is None:
         raise DeskError(f"ticket {ticket['id']} is {words(ticket)}")
-    changed = {**ticket, "state": after}
-    if after == State.OPEN:
-        changed["assignee"] = None  # nobody has an open ticket
+    changed = {**ticket}
+    old = changed.pop("company", None)
     if before == State.CLOSED:
         changed["reopened"] = 1
-    return changed
+    agent = assignee or ticket["assignee"]
+    return {**changed, **shape(after, agent, company or old)}

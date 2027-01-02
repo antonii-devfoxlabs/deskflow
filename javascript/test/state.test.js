@@ -10,10 +10,9 @@ import { allowed, move, MOVES, shape, State, words } from '../src/state.js';
 function ticket(state) {
   return {
     id: 1,
-    state,
-    assignee: state === State.OPEN ? null : 'Grace',
     reopened: 0,
     deadline: new SlaDeadline(0, 3_600),
+    ...shape(state, 'Grace', 'Fast Hosting'),
   };
 }
 
@@ -92,6 +91,9 @@ test('a step that is not in the row is refused', () => {
   );
 });
 
+// All that a step can bring with it.
+const NEWS = { assignee: 'Omar', company: 'Fast Hosting' };
+
 const STEPS = [
   'assign',
   'postpone',
@@ -106,7 +108,7 @@ for (const state of Object.values(State)) {
   test(`a page lists exactly the steps that the desk takes: ${state}`, () => {
     const taken = STEPS.filter((step) => {
       try {
-        return move(ticket(state), step);
+        return move(ticket(state), step, NEWS);
       } catch {
         return false;
       }
@@ -139,6 +141,24 @@ test('nobody has a ticket that is open again', () => {
     assignee: null,
     reopened: 1,
   });
+});
+
+for (const step of ['assign', 'reply', 'receive', 'close']) {
+  test(`the company goes when a ticket leaves on hold: ${step}`, () => {
+    assert.ok(!('company' in move(ticket(State.ON_HOLD), step)));
+  });
+}
+
+test('more time keeps the company', () => {
+  const old = ticket(State.ON_HOLD);
+  assert.deepEqual(move(old, 'postpone'), old);
+});
+
+test('a step that needs an agent is refused without one', () => {
+  assert.throws(
+    () => move(ticket(State.OPEN), 'assign'),
+    /DeskError: a ticket that is in progress needs an agent/,
+  );
 });
 
 test('a step gives back a copy', () => {

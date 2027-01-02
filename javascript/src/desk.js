@@ -131,7 +131,7 @@ export class Desk {
       throw new DeskError(`no agent is called ${agent}`);
     }
     const ticket = find(this.#tickets, number);
-    const changed = { ...move(ticket, 'assign'), assignee: agent };
+    const changed = move(ticket, 'assign', { assignee: agent });
     const message = messages.assigned(ticket, address);
     this.#tickets.save(changed);
     if (ticket.priority === 'urgent') {
@@ -205,9 +205,9 @@ export class Desk {
   }
 
   // The agent waits for another company, such as the bank.
-  hold(number, company = null) {
+  hold(number, company) {
     const ticket = find(this.#tickets, number);
-    this.#tickets.save({ ...move(ticket, 'hold'), company });
+    this.#tickets.save(move(ticket, 'hold', { company }));
   }
 
   // Close a ticket, and tell everyone who worked on it.
@@ -246,7 +246,7 @@ export class Desk {
       throw new DeskError(`no agent is called ${agent}`);
     }
     const ticket = find(this.#tickets, number);
-    const changed = { ...move(ticket, 'reopen'), assignee: agent };
+    const changed = move(ticket, 'reopen', { assignee: agent });
     const message = messages.taken(ticket, agent);
     this.#tickets.save(changed);
     this.#send(message);

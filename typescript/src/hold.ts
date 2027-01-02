@@ -6,7 +6,7 @@ import * as screens from './screens.ts';
 import * as wiring from './wiring.ts';
 
 const [number, company] = process.argv.slice(2);
-if (!number) {
+if (!number || !company) {
   throw new Error('Give the number of the ticket, and the company.');
 }
 using factory = wiring.choose(process.env);

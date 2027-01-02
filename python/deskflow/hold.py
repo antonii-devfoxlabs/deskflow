@@ -12,10 +12,9 @@ from deskflow.desk import find
 
 
 def main() -> None:
-    if len(sys.argv) not in (2, 3):
+    if len(sys.argv) != 3:
         sys.exit("Give the number of the ticket, and the company.")
-    number = int(sys.argv[1])
-    company = sys.argv[2] if len(sys.argv) == 3 else None
+    number, company = int(sys.argv[1]), sys.argv[2]
     with closing(wiring.choose(os.environ)) as factory:
         app = wiring.build(factory)
         app.desk.hold(number, company)

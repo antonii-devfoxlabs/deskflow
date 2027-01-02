@@ -210,6 +210,7 @@ def test_a_customer_who_writes_back_is_heard(tmp_path: Path) -> None:
     run(tmp_path, "practice", "deskflow.answer", "2", "Try it again.")
     page = run(tmp_path, "practice", "deskflow.receive", "2", "It is slow.")
     assert "  status    in progress\n" in page
+    assert "waits for" not in page
 
 
 def test_a_ticket_on_hold_goes_on_when_the_customer_writes(
@@ -220,3 +221,4 @@ def test_a_ticket_on_hold_goes_on_when_the_customer_writes(
     assert "  status    on hold\n  waits for Fast Hosting\n" in page
     page = run(tmp_path, "practice", "deskflow.receive", "2", "It is slow.")
     assert "  status    in progress\n" in page
+    assert "waits for" not in page

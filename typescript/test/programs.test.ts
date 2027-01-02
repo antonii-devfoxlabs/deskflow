@@ -218,6 +218,7 @@ test('a customer who writes back is heard', (t) => {
   run(folder, 'practice', 'answer.ts', '2', 'Try it again.');
   const page = run(folder, 'practice', 'receive.ts', '2', 'It is slow.');
   assert.match(page, / {2}status {4}in progress\n/);
+  assert.doesNotMatch(page, /waits for/);
 });
 
 test('a ticket on hold goes on when the customer writes', (t) => {
@@ -227,4 +228,5 @@ test('a ticket on hold goes on when the customer writes', (t) => {
   assert.match(held, / {2}status {4}on hold\n {2}waits for Fast Hosting\n/);
   const page = run(folder, 'practice', 'receive.ts', '2', 'It is slow.');
   assert.match(page, / {2}status {4}in progress\n/);
+  assert.doesNotMatch(page, /waits for/);
 });

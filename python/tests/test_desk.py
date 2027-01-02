@@ -258,13 +258,23 @@ def test_a_ticket_on_hold_is_not_late(
 ) -> None:
     number = refund(desk)
     desk.assign(number, "Grace")
-    desk.hold(number)
+    desk.hold(number, "Fast Hosting")
     clock.forward(hours=5)
     assert rules.status(find(tickets, number)) == "on hold"
     assert (
         screens.report(tickets, clock.read())
         == "Open tickets\n  Billing: 1, late 0, soon 0"
     )
+
+
+def test_no_ticket_goes_on_hold_without_a_company(
+    desk: Desk, tickets: TicketRepository
+) -> None:
+    number = refund(desk)
+    desk.assign(number, "Grace")
+    with pytest.raises(DeskError, match="on hold needs a company"):
+        desk.hold(number, "")
+    assert rules.status(find(tickets, number)) == "in progress"
 
 
 def test_a_closed_ticket_takes_no_other_step(

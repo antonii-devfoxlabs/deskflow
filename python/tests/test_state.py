@@ -30,10 +30,9 @@ STEPS: list[Step] = [
 def ticket(state: State) -> Ticket:
     return {
         "id": 1,
-        "state": state,
-        "assignee": None if state == State.OPEN else "Grace",
         "reopened": 0,
         "deadline": SlaDeadline(0, 3_600),
+        **shape(state, "Grace", "Fast Hosting"),
     }
 
 
@@ -94,7 +93,7 @@ def test_a_step_that_is_not_in_the_row_is_refused() -> None:
 
 def takes(state: State, step: Step) -> bool:
     try:
-        move(ticket(state), step)
+        move(ticket(state), step, assignee="Omar", company="Fast Hosting")
     except DeskError:
         return False
     return True
@@ -130,6 +129,23 @@ def test_nobody_has_a_ticket_that_is_open_again() -> None:
         "assignee": None,
         "reopened": 1,
     }
+
+
+@pytest.mark.parametrize("step", ["assign", "reply", "receive", "close"])
+def test_the_company_goes_when_a_ticket_is_not_on_hold_any_more(
+    step: Step,
+) -> None:
+    assert "company" not in move(ticket(State.ON_HOLD), step)
+
+
+def test_more_time_keeps_the_company() -> None:
+    old = ticket(State.ON_HOLD)
+    assert move(old, "postpone") == old
+
+
+def test_a_step_that_needs_an_agent_is_refused_without_one() -> None:
+    with pytest.raises(DeskError, match="in progress needs an agent"):
+        move(ticket(State.OPEN), "assign")
 
 
 def test_a_step_gives_back_a_copy() -> None:

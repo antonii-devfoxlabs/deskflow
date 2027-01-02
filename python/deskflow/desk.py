@@ -141,7 +141,7 @@ class Desk:
         if agent not in AGENTS:
             raise DeskError(f"no agent is called {agent}")
         ticket = find(self._tickets, number)
-        changed = {**move(ticket, "assign"), "assignee": agent}
+        changed = move(ticket, "assign", assignee=agent)
         message = messages.assigned(ticket, to=AGENTS[agent])
         self._tickets.save(changed)
         if ticket["priority"] == "urgent":
@@ -196,10 +196,10 @@ class Desk:
         for note in notes:
             self._send(note)
 
-    def hold(self, number: int, company: str | None = None) -> None:
+    def hold(self, number: int, company: str) -> None:
         """The agent waits for another company, such as the bank."""
         ticket = find(self._tickets, number)
-        self._tickets.save({**move(ticket, "hold"), "company": company})
+        self._tickets.save(move(ticket, "hold", company=company))
 
     def close(self, number: int) -> None:
         """Close a ticket, and tell everyone who worked on it."""
@@ -226,7 +226,7 @@ class Desk:
         if agent not in AGENTS:
             raise DeskError(f"no agent is called {agent}")
         ticket = find(self._tickets, number)
-        changed = {**move(ticket, "reopen"), "assignee": agent}
+        changed = move(ticket, "reopen", assignee=agent)
         message = messages.taken(ticket, agent)
         self._tickets.save(changed)
         self._send(message)

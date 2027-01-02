@@ -225,13 +225,20 @@ test('an answered ticket that comes back needs an answer', () => {
 test('a ticket on hold is not late', () => {
   const number = refund(desk);
   desk.assign(number, 'Grace');
-  desk.hold(number);
+  desk.hold(number, 'Fast Hosting');
   clock.forward(5);
   assert.equal(rules.status(find(tickets, number)), 'on hold');
   assert.equal(
     screens.report(tickets, clock.read()),
     'Open tickets\n  Billing: 1, late 0, soon 0',
   );
+});
+
+test('no ticket goes on hold without a company', () => {
+  const number = refund(desk);
+  desk.assign(number, 'Grace');
+  assert.throws(() => desk.hold(number, ''), /on hold needs a company/);
+  assert.equal(rules.status(find(tickets, number)), 'in progress');
 });
 
 test('a closed ticket takes no other step', () => {

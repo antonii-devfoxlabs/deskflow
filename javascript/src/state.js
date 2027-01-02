@@ -116,18 +116,16 @@ export function allowed(ticket) {
   return Object.keys(MOVES.get(ticket.state));
 }
 
-// A copy of the ticket after this step, if its state allows the step.
-export function move(ticket, step) {
+// A copy of the ticket after this step, if its state allows the step. Some
+// steps bring news with them: a new agent, or a company.
+export function move(ticket, step, news = {}) {
   const after = MOVES.get(ticket.state)[step];
   if (after === undefined) {
     throw new DeskError(`ticket ${ticket.id} is ${words(ticket)}`);
   }
-  const changed = { ...ticket, state: after };
-  if (after === State.OPEN) {
-    changed.assignee = null; // nobody has an open ticket
-  }
-  if (ticket.state === State.CLOSED) {
-    changed.reopened = 1;
-  }
-  return changed;
+  const { company: old, ...rest } = ticket;
+  const agent = news.assignee ?? ticket.assignee;
+  const company = news.company ?? old ?? null;
+  const reopened = ticket.state === State.CLOSED ? 1 : ticket.reopened;
+  return { ...rest, reopened, ...shape(after, agent, company) };
 }
