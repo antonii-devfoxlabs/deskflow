@@ -160,7 +160,7 @@ class Desk:
     def postpone(self, number: int, hours: int) -> None:
         """Give the desk more time to answer a ticket."""
         ticket = find(self._tickets, number)
-        due = ticket["due"] + hours
+        due = ticket["due"] + hours * rules.HOUR
         self._tickets.save({**ticket, "due": due})
 
     def reply(self, number: int, text: str) -> None:
@@ -210,7 +210,7 @@ def draft(
         "waiting": 0,
         "closed": 0,
         "opened": now,
-        "due": now + rules.hours(facts) * 3_600,
+        "due": now + rules.hours(facts) * rules.HOUR,
     }
 
 

@@ -149,3 +149,10 @@ test('a new customer is on the list', (t) => {
   const page = run(folder, 'practice', 'new.js', ...call);
   assert.match(page, /^Ticket 3: I cannot log in\n/);
 });
+
+test('three more hours are on the page', (t) => {
+  const folder = emptyFolder(t);
+  run(folder, 'practice', 'main.js');
+  const page = run(folder, 'practice', 'later.js', '2', '3');
+  assert.match(page, /  answer    within 27 h\n/);
+});

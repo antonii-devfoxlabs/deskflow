@@ -3,6 +3,9 @@
 import * as categories from './categories.ts';
 import type { Ticket, TicketRow } from './ticket.ts';
 
+// The desk keeps every time in seconds. This is one hour.
+export const HOUR = 3_600;
+
 // The team that takes a new ticket.
 export function route(category: string, priority: string): string {
   if (priority === 'urgent') {
@@ -117,7 +120,7 @@ export function late(ticket: Due, now: number): boolean {
 // The desk still has to answer, within the next hour.
 export function soon(ticket: Due, now: number): boolean {
   return (
-    needsAnAnswer(ticket) && now <= ticket.due && ticket.due <= now + 3_600
+    needsAnAnswer(ticket) && now <= ticket.due && ticket.due <= now + HOUR
   );
 }
 

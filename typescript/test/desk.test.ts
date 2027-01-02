@@ -67,11 +67,11 @@ test('an address is on the list only once', () => {
   );
 });
 
-test('a ticket can get more time', () => {
+test('a ticket gets the hours that it was given', () => {
   const number = refund(desk);
   const before = find(tickets, number).due;
   desk.postpone(number, 3);
-  assert.ok(find(tickets, number).due > before);
+  assert.equal(find(tickets, number).due, before + 3 * 3_600);
 });
 
 test('a misspelt priority is refused', () => {

@@ -149,3 +149,9 @@ def test_a_new_customer_is_on_the_list(tmp_path: Path) -> None:
     call = ["cleo@example.com", "I cannot log in", "login", "normal"]
     page = run(tmp_path, "practice", "deskflow.new", *call)
     assert page.startswith("Ticket 3: I cannot log in\n")
+
+
+def test_three_more_hours_are_on_the_page(tmp_path: Path) -> None:
+    run(tmp_path, "practice", "deskflow")
+    page = run(tmp_path, "practice", "deskflow.later", "2", "3")
+    assert "  answer    within 27 h\n" in page

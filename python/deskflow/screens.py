@@ -10,7 +10,7 @@ from deskflow import categories, desk, rules
 def page(ticket: dict[str, Any], steps: Iterable[str] = ()) -> str:
     """What an agent sees when they open a ticket, and what to do."""
     assignee = ticket["assignee"]
-    answer_in = (ticket["due"] - ticket["opened"]) // 3_600
+    answer_in = (ticket["due"] - ticket["opened"]) // rules.HOUR
     lines = [
         f"Ticket {ticket['id']}: {ticket['subject']}",
         f"  team      {ticket['team']}",

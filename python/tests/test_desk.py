@@ -77,13 +77,13 @@ def test_an_address_is_on_the_list_only_once(desk: Desk) -> None:
         desk.signup("Another Ada", "ada@example.com")
 
 
-def test_a_ticket_can_get_more_time(
+def test_a_ticket_gets_the_hours_that_it_was_given(
     desk: Desk, tickets: TicketRepository
 ) -> None:
     number = refund(desk)
     before = find(tickets, number)["due"]
     desk.postpone(number, 3)
-    assert find(tickets, number)["due"] > before
+    assert find(tickets, number)["due"] == before + 3 * 3_600
 
 
 def test_a_misspelt_priority_is_refused(

@@ -2,6 +2,9 @@
 
 import * as categories from './categories.js';
 
+// The desk keeps every time in seconds. This is one hour.
+export const HOUR = 3_600;
+
 // The team that takes a new ticket.
 export function route(category, priority) {
   if (priority === 'urgent') {
@@ -132,7 +135,7 @@ export function late(ticket, now) {
 // The desk still has to answer, within the next hour.
 export function soon(ticket, now) {
   return (
-    needsAnAnswer(ticket) && now <= ticket.due && ticket.due <= now + 3_600
+    needsAnAnswer(ticket) && now <= ticket.due && ticket.due <= now + HOUR
   );
 }
 

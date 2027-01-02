@@ -6,7 +6,7 @@ import * as rules from './rules.js';
 // What an agent sees when they open a ticket, and what to do.
 export function page(ticket, steps = []) {
   const assignee = ticket.assignee;
-  const answerIn = Math.floor((ticket.due - ticket.opened) / 3_600);
+  const answerIn = Math.floor((ticket.due - ticket.opened) / rules.HOUR);
   return [
     `Ticket ${ticket.id}: ${ticket.subject}`,
     `  team      ${ticket.team}`,

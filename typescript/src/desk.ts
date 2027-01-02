@@ -159,7 +159,7 @@ export class Desk {
   // Give the desk more time to answer a ticket.
   postpone(number: number, hours: number): void {
     const ticket = find(this.#tickets, number);
-    const due = ticket.due + hours;
+    const due = ticket.due + hours * rules.HOUR;
     this.#tickets.save({ ...ticket, due });
   }
 
@@ -221,7 +221,7 @@ export function draft(
     waiting: 0,
     closed: 0,
     opened: now,
-    due: now + rules.hours(facts) * 3_600,
+    due: now + rules.hours(facts) * rules.HOUR,
   };
 }
 

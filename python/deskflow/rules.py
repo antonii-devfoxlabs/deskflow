@@ -7,6 +7,9 @@ from typing import Any
 
 from deskflow import categories
 
+# The desk keeps every time in seconds. This is one hour.
+HOUR = 3_600
+
 
 def route(category: str, priority: str) -> str:
     """The team that takes a new ticket."""
@@ -115,7 +118,7 @@ def late(ticket: dict[str, Any], now: int) -> bool:
 
 def soon(ticket: dict[str, Any], now: int) -> bool:
     """The desk still has to answer, within the next hour."""
-    return _needs_an_answer(ticket) and now <= ticket["due"] <= now + 3_600
+    return _needs_an_answer(ticket) and now <= ticket["due"] <= now + HOUR
 
 
 def _needs_an_answer(ticket: dict[str, Any]) -> bool:
