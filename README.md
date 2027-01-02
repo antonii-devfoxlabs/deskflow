@@ -54,7 +54,8 @@ opens a closed ticket again, when the customer still has the problem: give it
 the number and the name of the agent who takes it. The receive program is for
 a customer who writes back: give it the number and the customer's text, and an
 agent gets a message. The hold program is for an agent who waits for
-somebody else, such as the bank: give it the number. The overview program
+another company, such as the bank: give it the number and the name of the
+company. The overview program
 prints how many open tickets each category has. These thirteen use the tickets
 and customers that the demo left, so run the demo first. The choices program
 prints every category that a new ticket can have, and how many each team has.
@@ -83,7 +84,7 @@ uv run python -m deskflow.outage 2h
 uv run python -m deskflow.close 2 3
 uv run python -m deskflow.reopen 1 Grace
 uv run python -m deskflow.receive 2 "It works now."
-uv run python -m deskflow.hold 1
+uv run python -m deskflow.hold 1 "Fast Hosting"
 uv run python -m deskflow.moves
 uv run pytest
 ```
@@ -114,7 +115,7 @@ python -m deskflow.outage 2h
 python -m deskflow.close 2 3
 python -m deskflow.reopen 1 Grace
 python -m deskflow.receive 2 "It works now."
-python -m deskflow.hold 1
+python -m deskflow.hold 1 "Fast Hosting"
 python -m deskflow.moves
 pytest
 ```
@@ -142,7 +143,7 @@ node src/outage.js 2h
 node src/close.js 2 3
 node src/reopen.js 1 Grace
 node src/receive.js 2 "It works now."
-node src/hold.js 1
+node src/hold.js 1 "Fast Hosting"
 node src/moves.js
 npm test
 ```
@@ -168,7 +169,7 @@ node src/outage.ts 2h
 node src/close.ts 2 3
 node src/reopen.ts 1 Grace
 node src/receive.ts 2 "It works now."
-node src/hold.ts 1
+node src/hold.ts 1 "Fast Hosting"
 node src/moves.ts
 npm test
 ```
@@ -224,7 +225,7 @@ with the same names in all three languages:
 | `close`      | An agent's program: closes the finished tickets   |
 | `reopen`     | An agent's program: opens a closed ticket again   |
 | `receive`    | An agent's program: a customer writes back        |
-| `hold`       | An agent's program: a ticket waits for others     |
+| `hold`       | An agent's program: wait for another company      |
 | `moves`      | For this file: where a ticket can go, as text     |
 
 TypeScript has one more, `ticket`: the types the others share.
@@ -377,22 +378,45 @@ so nothing is saved and nothing is sent. The page reads the same row, for the
 line that starts with `you can`. So the page cannot offer a step that the
 desk refuses.
 
-`move` also changes what belongs to a state. Nobody has an open ticket, so its
-agent goes. And a ticket that leaves the state closed has come back, so
-`reopened` is set. What belongs to one step, such as the new agent or the new
-deadline, is in that step of `desk`.
+A ticket that leaves the state closed has come back, so `move` sets
+`reopened`. The new deadline belongs to one step, so it is in that step of
+`desk`.
 
 Two more small things are beside the table: the words for the page, and the
 states in which the customer waits for the desk. Only a ticket in one of these
 can be late.
 
-A new state is one word and one row, and one step in another row that leads to
-it. The tests ask for both. Only the two storages compare the word themselves,
-to leave out the closed tickets.
+A new state is one word, one row and one shape, and one step in another row
+that leads to it. The tests ask for them. The two storages compare the word
+themselves, to leave out the closed tickets, and the page does it for the
+company.
 
 Two things about a ticket are not states, because they can be true in any of
 them. `reopened` says that the ticket was closed before. The page of such a
 ticket has one line more. `removed` hides a ticket that was opened by mistake.
+
+### What a ticket has in each state
+
+Each state has its own shape, with only the fields that make sense in it:
+
+| State       | Agent         | Company  |
+| ----------- | ------------- | -------- |
+| open        | nobody        | no field |
+| in progress | always        | no field |
+| waiting     | always        | no field |
+| on hold     | always        | always   |
+| closed      | one or nobody | no field |
+
+One function in the file `state` builds them: `shape`. It takes only what the
+state has, and stops with an error if something is missing. `move` calls it
+after each step, with the new agent or the new company that the step brings.
+So a ticket on hold always says which company it waits for, and the company
+goes when the ticket goes on.
+
+The database has both columns in every row. So the storage calls `shape` too,
+for each row that it reads. In TypeScript, the types say the same, and the
+compiler checks every place that reads a ticket. Where a ticket may have no
+agent, the code still asks.
 
 ### Who may see a customer
 
@@ -483,6 +507,11 @@ when a program opens it. Its tickets stay. An older file says where a ticket
 is with three columns, `started`, `waiting` and `closed`, and they become one
 `state`. Two of them can be 1 at once. Then `closed` comes first. A ticket that
 was opened again and waits goes back to in progress, so its agent looks at it.
+A ticket that nobody has becomes open.
+
+It gets the column `company` too. An older file does not say whom a ticket on
+hold waits for. So such a ticket goes back to in progress, and its agent can
+put it on hold again, with the company.
 
 There are two settings. `DESKFLOW_STOPPED` is described above.
 `DESKFLOW_MODE` says where the program runs:
