@@ -8,7 +8,7 @@ import { DeskError } from './errors.js';
 import * as messages from './messages.js';
 import { TicketId } from './number.js';
 import * as rules from './rules.js';
-import { State } from './state.js';
+import { State, stateOf } from './state.js';
 
 /**
  * @import { Message } from './messages.js'
@@ -131,13 +131,9 @@ export class Desk {
       throw new DeskError(`no agent is called ${agent}`);
     }
     const ticket = find(this.#tickets, number);
-    mustBe(ticket, State.OPEN, State.IN_PROGRESS, State.WAITING);
+    const changed = stateOf(ticket).assign(ticket, agent);
     const message = messages.assigned(ticket, address);
-    this.#tickets.save({
-      ...ticket,
-      assignee: agent,
-      state: State.IN_PROGRESS,
-    });
+    this.#tickets.save(changed);
     if (ticket.priority === 'urgent') {
       this.#send(messages.taken(ticket, agent));
     }
@@ -170,8 +166,7 @@ export class Desk {
   // Give the desk more time to answer a ticket.
   postpone(ticket, hours) {
     const found = find(this.#tickets, ticket.number);
-    const deadline = found.deadline.later(hours);
-    this.#tickets.save({ ...found, deadline });
+    this.#tickets.save(stateOf(found).postpone(found, hours));
   }
 
   // Give every open ticket more time; return how many there are.
@@ -186,26 +181,16 @@ export class Desk {
   // Send the agent's answer; the desk now waits for the customer.
   reply(number, text) {
     const ticket = find(this.#tickets, number);
-    mustBe(ticket, State.IN_PROGRESS, State.WAITING);
+    const changed = stateOf(ticket).reply(ticket);
     const message = messages.answered(ticket, text);
-    this.#tickets.save({ ...ticket, state: State.WAITING });
+    this.#tickets.save(changed);
     this.#send(message);
   }
 
   // A customer writes back, and somebody at the desk reads it.
   receive(number, text) {
     const ticket = find(this.#tickets, number);
-    let changed = ticket;
-    if (ticket.state === State.WAITING) {
-      changed = { ...ticket, state: State.IN_PROGRESS };
-    } else if (ticket.state === State.CLOSED) {
-      changed = {
-        ...ticket,
-        assignee: null,
-        state: State.OPEN,
-        reopened: 1,
-      };
-    }
+    const changed = stateOf(ticket).receive(ticket);
     // Nobody has an open ticket yet, so every agent reads the message.
     let readers = [...AGENTS.values()];
     if (changed.assignee !== null) {
@@ -221,12 +206,12 @@ export class Desk {
   // Close a ticket, and tell everyone who worked on it.
   close(number) {
     const ticket = find(this.#tickets, number);
-    mustBe(ticket, State.OPEN, State.IN_PROGRESS, State.WAITING);
+    const changed = stateOf(ticket).close(ticket);
     const recipients = [ticket.customer.email.text];
     if (ticket.assignee !== null) {
       recipients.push(AGENTS.get(ticket.assignee));
     }
-    this.#tickets.save({ ...ticket, state: State.CLOSED });
+    this.#tickets.save(changed);
     for (const recipient of recipients) {
       this.#send(messages.closed(ticket, recipient));
     }
@@ -254,14 +239,9 @@ export class Desk {
       throw new DeskError(`no agent is called ${agent}`);
     }
     const ticket = find(this.#tickets, number);
-    mustBe(ticket, State.CLOSED);
+    const changed = stateOf(ticket).reopen(ticket, agent);
     const message = messages.taken(ticket, agent);
-    this.#tickets.save({
-      ...ticket,
-      assignee: agent,
-      state: State.IN_PROGRESS,
-      reopened: 1,
-    });
+    this.#tickets.save(changed);
     this.#send(message);
   }
 
@@ -305,14 +285,6 @@ export function find(tickets, number) {
     throw new DeskError(`there is no ticket ${number}`);
   }
   return ticket;
-}
-
-// Refuse a step that the state of the ticket does not allow.
-export function mustBe(ticket, ...states) {
-  if (!states.includes(ticket.state)) {
-    const status = rules.status(ticket);
-    throw new DeskError(`ticket ${ticket.id} is ${status}`);
-  }
 }
 
 // A ticket for one agent: a guard stands before its customer.

@@ -13,7 +13,7 @@ from deskflow.customer import GuardedCustomer
 from deskflow.deadline import Hours, SlaDeadline
 from deskflow.errors import DeskError
 from deskflow.number import TicketId
-from deskflow.state import State
+from deskflow.state import State, state_of
 
 # The whole program shares this list, so nobody may change it. Whoever
 # needs another list makes a copy.
@@ -141,11 +141,9 @@ class Desk:
         if agent not in AGENTS:
             raise DeskError(f"no agent is called {agent}")
         ticket = find(self._tickets, number)
-        must_be(ticket, State.OPEN, State.IN_PROGRESS, State.WAITING)
+        changed = state_of(ticket).assign(ticket, agent)
         message = messages.assigned(ticket, to=AGENTS[agent])
-        self._tickets.save(
-            {**ticket, "assignee": agent, "state": State.IN_PROGRESS}
-        )
+        self._tickets.save(changed)
         if ticket["priority"] == "urgent":
             self._send(messages.taken(ticket, agent))
         self._send(message)
@@ -167,8 +165,7 @@ class Desk:
     def postpone(self, ticket: TicketId, hours: Hours) -> None:
         """Give the desk more time to answer a ticket."""
         found = find(self._tickets, ticket.number)
-        deadline = found["deadline"].later(hours)
-        self._tickets.save({**found, "deadline": deadline})
+        self._tickets.save(state_of(found).postpone(found, hours))
 
     def postpone_all(self, hours: Hours) -> int:
         """Give every open ticket more time; return how many there are."""
@@ -180,25 +177,15 @@ class Desk:
     def reply(self, number: int, text: str) -> None:
         """Send the agent's answer; the desk now waits for the customer."""
         ticket = find(self._tickets, number)
-        must_be(ticket, State.IN_PROGRESS, State.WAITING)
+        changed = state_of(ticket).reply(ticket)
         message = messages.answered(ticket, text)
-        self._tickets.save({**ticket, "state": State.WAITING})
+        self._tickets.save(changed)
         self._send(message)
 
     def receive(self, number: int, text: str) -> None:
         """A customer writes back, and somebody at the desk reads it."""
         ticket = find(self._tickets, number)
-        if ticket["state"] == State.WAITING:
-            changed = {**ticket, "state": State.IN_PROGRESS}
-        elif ticket["state"] == State.CLOSED:
-            changed = {
-                **ticket,
-                "assignee": None,
-                "state": State.OPEN,
-                "reopened": 1,
-            }
-        else:
-            changed = ticket
+        changed = state_of(ticket).receive(ticket)
         # Nobody has an open ticket yet, so every agent reads the message.
         readers = list(AGENTS.values())
         if changed["assignee"] is not None:
@@ -211,11 +198,11 @@ class Desk:
     def close(self, number: int) -> None:
         """Close a ticket, and tell everyone who worked on it."""
         ticket = find(self._tickets, number)
-        must_be(ticket, State.OPEN, State.IN_PROGRESS, State.WAITING)
+        changed = state_of(ticket).close(ticket)
         recipients = [ticket["customer"]["email"].text]
         if ticket["assignee"] is not None:
             recipients.append(AGENTS[ticket["assignee"]])
-        self._tickets.save({**ticket, "state": State.CLOSED})
+        self._tickets.save(changed)
         for recipient in recipients:
             self._send(messages.closed(ticket, to=recipient))
 
@@ -233,16 +220,9 @@ class Desk:
         if agent not in AGENTS:
             raise DeskError(f"no agent is called {agent}")
         ticket = find(self._tickets, number)
-        must_be(ticket, State.CLOSED)
+        changed = state_of(ticket).reopen(ticket, agent)
         message = messages.taken(ticket, agent)
-        self._tickets.save(
-            {
-                **ticket,
-                "assignee": agent,
-                "state": State.IN_PROGRESS,
-                "reopened": 1,
-            }
-        )
+        self._tickets.save(changed)
         self._send(message)
 
     def remove(self, number: int) -> None:
@@ -282,13 +262,6 @@ def find(tickets: TicketRepository, number: int) -> dict[str, Any]:
     if ticket is None:
         raise DeskError(f"there is no ticket {number}")
     return ticket
-
-
-def must_be(ticket: dict[str, Any], *states: State) -> None:
-    """Refuse a step that the state of the ticket does not allow."""
-    if ticket["state"] not in states:
-        status = rules.status(ticket)
-        raise DeskError(f"ticket {ticket['id']} is {status}")
 
 
 def find_for(

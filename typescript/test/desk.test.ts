@@ -229,6 +229,10 @@ test('a closed ticket takes no other step', () => {
   assert.throws(() => desk.assign(number, 'Omar'), /ticket 1 is closed/);
   assert.throws(() => desk.reply(number, 'Try again.'), /ticket 1 is closed/);
   assert.throws(() => desk.close(number), /ticket 1 is closed/);
+  assert.throws(
+    () => desk.postpone(new TicketId(number), new Hours(3)),
+    /ticket 1 is closed/,
+  );
   assert.equal(rules.status(find(tickets, number)), 'closed');
   assert.deepEqual(mail.sent, []);
 });

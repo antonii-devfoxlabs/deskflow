@@ -265,6 +265,8 @@ def test_a_closed_ticket_takes_no_other_step(
         desk.reply(number, "Try again.")
     with pytest.raises(DeskError, match="ticket 1 is closed"):
         desk.close(number)
+    with pytest.raises(DeskError, match="ticket 1 is closed"):
+        desk.postpone(TicketId(number), Hours(3))
     assert rules.status(find(tickets, number)) == "closed"
     assert mail.sent == []
 
