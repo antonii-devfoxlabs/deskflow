@@ -95,7 +95,8 @@ def test_a_refused_look_asks_no_question_about_the_customer(
     draft: dict[str, Any],
     database: sqlite3.Connection,
 ) -> None:
-    [number] = tickets.add([{**draft, "assignee": "Omar"}])
+    taken = {**draft, "assignee": "Omar", "state": State.IN_PROGRESS}
+    [number] = tickets.add([taken])
     questions: list[str] = []
     database.set_trace_callback(questions.append)
     ticket = desk.find_for(tickets, number, "Mia")
@@ -160,7 +161,7 @@ def test_an_older_file_gets_the_new_name_and_keeps_its_ticket(
     path = str(tmp_path / "deskflow.db")
     with closing(storage.connect(path)) as older:
         storage.reset(older)
-        taken = {**draft, "assignee": "Grace"}
+        taken = {**draft, "assignee": "Grace", "state": State.IN_PROGRESS}
         [number] = storage.SqliteTickets(older).add([taken])
         # Back to the name that the column had before.
         older.execute(
@@ -197,9 +198,10 @@ def test_the_flags_of_an_older_file_become_one_state(
         ("1, 1, 1, 0", State.CLOSED),
         ("1, 1, 0, 1", State.IN_PROGRESS),
     ]
+    taken = {**draft, "assignee": "Grace"}
     with closing(storage.connect(path)) as older:
         storage.reset(older)
-        numbers = storage.SqliteTickets(older).add([draft] * 5)
+        numbers = storage.SqliteTickets(older).add([draft] + [taken] * 4)
         older.execute("ALTER TABLE tickets DROP COLUMN state")
         for flag in ["started", "waiting", "closed"]:
             older.execute(f"ALTER TABLE tickets ADD COLUMN {flag} INTEGER")
@@ -212,6 +214,43 @@ def test_the_flags_of_an_older_file_become_one_state(
         tickets = storage.SqliteTickets(database)
         states = [desk.find(tickets, number)["state"] for number in numbers]
     assert states == [state for _, state in older_flags]
+
+
+def test_in_an_older_file_a_ticket_without_an_agent_is_open(
+    tmp_path: Path, draft: dict[str, Any]
+) -> None:
+    path = str(tmp_path / "deskflow.db")
+    with closing(storage.connect(path)) as older:
+        storage.reset(older)
+        [number] = storage.SqliteTickets(older).add([draft])
+        older.execute("ALTER TABLE tickets DROP COLUMN state")
+        for flag in ["started", "waiting", "closed"]:
+            older.execute(f"ALTER TABLE tickets ADD COLUMN {flag} INTEGER")
+        older.execute("UPDATE tickets SET started = 1, waiting = 1")
+    with closing(storage.connect(path)) as database:
+        ticket = desk.find(storage.SqliteTickets(database), number)
+    assert ticket["state"] == State.OPEN
+
+
+def test_a_ticket_on_hold_in_an_older_file_goes_back_to_its_agent(
+    tmp_path: Path, draft: dict[str, Any]
+) -> None:
+    path = str(tmp_path / "deskflow.db")
+    held = {
+        **draft,
+        "state": State.ON_HOLD,
+        "assignee": "Omar",
+        "company": "Fast Hosting",
+    }
+    with closing(storage.connect(path)) as older:
+        storage.reset(older)
+        [number] = storage.SqliteTickets(older).add([held])
+        # Back to the columns that the table had before.
+        older.execute("ALTER TABLE tickets DROP COLUMN company")
+    with closing(storage.connect(path)) as database:
+        ticket = desk.find(storage.SqliteTickets(database), number)
+    assert ticket["state"] == State.IN_PROGRESS
+    assert ticket["assignee"] == "Omar"
 
 
 def test_an_unknown_state_in_the_file_never_becomes_a_ticket(

@@ -61,11 +61,12 @@ for (const { name, open } of storages) {
     const tickets = open();
     const [number] = tickets.add([draft()]);
     const ticket = desk.find(tickets, number);
-    ticket.assignee = 'Grace';
-    assert.equal(desk.find(tickets, number).assignee, null);
+    const kept = () => desk.find(tickets, number).subject;
+    ticket.subject = 'Refund for order 1042';
+    assert.equal(kept(), 'Refund, please');
     tickets.save(ticket);
-    ticket.assignee = 'Omar';
-    assert.equal(desk.find(tickets, number).assignee, 'Grace');
+    ticket.subject = 'Something else';
+    assert.equal(kept(), 'Refund for order 1042');
   });
 
   test(`${name}: the active tickets come most urgent first`, () => {

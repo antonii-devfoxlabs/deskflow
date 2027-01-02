@@ -216,7 +216,7 @@ def test_a_ticket_on_hold_goes_on_when_the_customer_writes(
     tmp_path: Path,
 ) -> None:
     run(tmp_path, "practice", "deskflow")
-    page = run(tmp_path, "practice", "deskflow.hold", "2")
-    assert "  status    on hold\n" in page
+    page = run(tmp_path, "practice", "deskflow.hold", "2", "Fast Hosting")
+    assert "  status    on hold\n  waits for Fast Hosting\n" in page
     page = run(tmp_path, "practice", "deskflow.receive", "2", "It is slow.")
     assert "  status    in progress\n" in page

@@ -18,6 +18,8 @@ def page(ticket: dict[str, Any], steps: Iterable[str] = ()) -> str:
         f"  answer    within {ticket['deadline'].hours()} h",
         f"  status    {rules.status(ticket)}",
     ]
+    if ticket["company"]:
+        lines.append(f"  waits for {ticket['company']}")
     if ticket["reopened"]:
         lines.append("  reopened  yes")
     lines.append(f"  you can   {', '.join(allowed(ticket))}")

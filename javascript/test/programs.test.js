@@ -218,8 +218,8 @@ test('a customer who writes back is heard', (t) => {
 test('a ticket on hold goes on when the customer writes', (t) => {
   const folder = emptyFolder(t);
   run(folder, 'practice', 'main.js');
-  const held = run(folder, 'practice', 'hold.js', '2');
-  assert.match(held, / {2}status {4}on hold\n/);
+  const held = run(folder, 'practice', 'hold.js', '2', 'Fast Hosting');
+  assert.match(held, / {2}status {4}on hold\n {2}waits for Fast Hosting\n/);
   const page = run(folder, 'practice', 'receive.js', '2', 'It is slow.');
   assert.match(page, / {2}status {4}in progress\n/);
 });

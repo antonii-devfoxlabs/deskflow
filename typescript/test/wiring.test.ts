@@ -134,6 +134,7 @@ test('every kind of message goes out on every channel', (t) => {
   const ticket = {
     ...draft(factory.customers(), call, 0),
     id: 1,
+    state: 'in progress' as const,
     assignee: 'Omar',
   };
   for (const name of ['omar', 'ada', 'ben', 'grace']) {
@@ -208,7 +209,7 @@ test('a reader shows a ticket and saves none', () => {
   const ticket = find(tickets, number);
   assert.equal(ticket.subject, 'Refund, please');
   assert.throws(
-    () => tickets.save({ ...ticket, state: 'in progress' }),
+    () => tickets.save({ ...ticket, subject: 'Refund' }),
     new NotOpen('save is not open here'),
   );
 });

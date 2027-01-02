@@ -12,7 +12,7 @@ from deskflow.state import State
 # The table says agent_name, and a ticket says assignee.
 TICKETS = """
     SELECT id, customer, subject, category, priority, team,
-        agent_name AS assignee, state, reopened, opened, due
+        agent_name AS assignee, company, state, reopened, opened, due
     FROM tickets WHERE removed = 0
 """
 
@@ -25,6 +25,7 @@ FLAGS_TO_STATE = """
     ALTER TABLE tickets ADD COLUMN state TEXT NOT NULL DEFAULT 'open';
     UPDATE tickets SET state = CASE
         WHEN closed = 1 THEN 'closed'
+        WHEN agent_name IS NULL THEN 'open'
         WHEN reopened = 1 THEN 'in progress'
         WHEN waiting = 1 THEN 'waiting'
         WHEN started = 1 THEN 'in progress'
@@ -33,6 +34,15 @@ FLAGS_TO_STATE = """
     ALTER TABLE tickets DROP COLUMN started;
     ALTER TABLE tickets DROP COLUMN waiting;
     ALTER TABLE tickets DROP COLUMN closed;
+    COMMIT;
+"""
+
+# An older file does not say whom a ticket on hold waits for. So such a
+# ticket goes back to its agent, who knows the company.
+ADD_COMPANY = """
+    BEGIN;
+    ALTER TABLE tickets ADD COLUMN company TEXT;
+    UPDATE tickets SET state = 'in progress' WHERE state = 'on hold';
     COMMIT;
 """
 
@@ -59,6 +69,8 @@ def _upgrade(database: sqlite3.Connection) -> None:
         )
     if "started" in columns:
         database.executescript(FLAGS_TO_STATE)
+    if columns and "company" not in columns:
+        database.executescript(ADD_COMPANY)
 
 
 def reset(database: sqlite3.Connection) -> None:
@@ -80,6 +92,7 @@ def reset(database: sqlite3.Connection) -> None:
             priority TEXT NOT NULL,
             team TEXT NOT NULL,
             agent_name TEXT,
+            company TEXT,
             state TEXT NOT NULL DEFAULT 'open',
             reopened INTEGER NOT NULL DEFAULT 0,
             removed INTEGER NOT NULL DEFAULT 0,
@@ -157,10 +170,10 @@ class SqliteTickets:
             """
             INSERT INTO tickets
                 (customer, subject, category, priority, team,
-                agent_name, state, reopened, opened, due)
+                agent_name, company, state, reopened, opened, due)
             VALUES
                 (:customer, :subject, :category, :priority, :team,
-                :assignee, :state, :reopened, :opened, :due)
+                :assignee, :company, :state, :reopened, :opened, :due)
             """,
             _values(draft),
         ).lastrowid
@@ -173,8 +186,8 @@ class SqliteTickets:
             UPDATE tickets SET
                 customer = :customer, subject = :subject,
                 category = :category, priority = :priority, team = :team,
-                agent_name = :assignee, state = :state,
-                reopened = :reopened,
+                agent_name = :assignee, company = :company,
+                state = :state, reopened = :reopened,
                 opened = :opened, due = :due
             WHERE id = :id
             """,

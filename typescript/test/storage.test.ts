@@ -94,7 +94,12 @@ for (const [priority, expected] of [
 }
 
 test('a refused look asks no question about the customer', (t) => {
-  const [number] = tickets.add([{ ...draft(), assignee: 'Omar' }]);
+  const taken = {
+    ...draft(),
+    assignee: 'Omar',
+    state: 'in progress' as const,
+  };
+  const [number] = tickets.add([taken]);
   const { mock } = t.mock.method(database, 'prepare');
   const ticket = desk.findFor(tickets, number!, 'Mia');
   assert.throws(() => screens.contact(ticket), NotAllowed);
@@ -151,7 +156,11 @@ test('an older file gets the new name, and keeps its ticket', (t) => {
   const path = newFile(t);
   const older = storage.connect(path);
   storage.reset(older);
-  const taken = { ...draft(), assignee: 'Grace' };
+  const taken = {
+    ...draft(),
+    assignee: 'Grace',
+    state: 'in progress' as const,
+  };
   const [number] = new storage.SqliteTickets(older).add([taken]);
   // Back to the name that the column had before.
   older.exec('ALTER TABLE tickets RENAME COLUMN agent_name TO assignee');
@@ -188,7 +197,12 @@ test('the flags of an older file become one state', (t) => {
   ];
   const older = storage.connect(path);
   storage.reset(older);
-  const drafts = olderFlags.map(() => draft());
+  const taken = {
+    ...draft(),
+    assignee: 'Grace',
+    state: 'in progress' as const,
+  };
+  const drafts = [draft(), taken, taken, taken, taken];
   const numbers = new storage.SqliteTickets(older).add(drafts);
   older.exec('ALTER TABLE tickets DROP COLUMN state');
   for (const flag of ['started', 'waiting', 'closed']) {
@@ -209,6 +223,44 @@ test('the flags of an older file become one state', (t) => {
     states,
     olderFlags.map(([, state]) => state),
   );
+});
+
+test('in an older file, a ticket without an agent is open', (t) => {
+  const path = newFile(t);
+  const older = storage.connect(path);
+  storage.reset(older);
+  const [number] = new storage.SqliteTickets(older).add([draft()]);
+  older.exec('ALTER TABLE tickets DROP COLUMN state');
+  for (const flag of ['started', 'waiting', 'closed']) {
+    older.exec(`ALTER TABLE tickets ADD COLUMN ${flag} INTEGER`);
+  }
+  older.exec('UPDATE tickets SET started = 1, waiting = 1');
+  older.close();
+  const database = storage.connect(path);
+  const ticket = desk.find(new storage.SqliteTickets(database), number!);
+  database.close();
+  assert.equal(ticket.state, 'open');
+});
+
+test('on hold in an older file goes back to its agent', (t) => {
+  const path = newFile(t);
+  const older = storage.connect(path);
+  storage.reset(older);
+  const held = {
+    ...draft(),
+    state: 'on hold' as const,
+    assignee: 'Omar',
+    company: 'Fast Hosting',
+  };
+  const [number] = new storage.SqliteTickets(older).add([held]);
+  // Back to the columns that the table had before.
+  older.exec('ALTER TABLE tickets DROP COLUMN company');
+  older.close();
+  const database = storage.connect(path);
+  const ticket = desk.find(new storage.SqliteTickets(database), number!);
+  database.close();
+  assert.equal(ticket.state, 'in progress');
+  assert.equal(ticket.assignee, 'Omar');
 });
 
 test('an unknown state in the file never becomes a ticket', () => {

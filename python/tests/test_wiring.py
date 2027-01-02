@@ -115,6 +115,7 @@ def test_every_kind_of_message_goes_out_on_every_channel(
         ticket = {
             **desk.draft(factory.customers(), CALL, now=0),
             "id": 1,
+            "state": State.IN_PROGRESS,
             "assignee": "Omar",
         }
         for name in ["omar", "ada", "ben", "grace"]:
@@ -184,7 +185,7 @@ def test_a_reader_shows_a_ticket_and_saves_none() -> None:
     ticket = desk.find(tickets, number)
     assert ticket["subject"] == "Refund, please"
     with pytest.raises(NotOpen, match="save is not open here"):
-        tickets.save({**ticket, "state": State.IN_PROGRESS})
+        tickets.save({**ticket, "subject": "Refund"})
 
 
 def test_a_mode_that_nobody_knows_is_refused() -> None:

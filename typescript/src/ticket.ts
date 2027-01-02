@@ -30,6 +30,7 @@ export type TicketRow = {
   priority: string;
   team: string;
   assignee: string | null;
+  company?: string | null; // whom a ticket on hold waits for
   state: State;
   reopened: number;
   deadline: SlaDeadline;

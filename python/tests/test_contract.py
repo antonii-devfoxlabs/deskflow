@@ -58,11 +58,11 @@ def test_a_ticket_comes_back_as_it_was_kept(
 def test_only_save_keeps_a_change(tickets: desk.TicketRepository) -> None:
     [number] = tickets.add([draft()])
     ticket = desk.find(tickets, number)
-    ticket["assignee"] = "Grace"
-    assert desk.find(tickets, number)["assignee"] is None
+    ticket["subject"] = "Refund for order 1042"
+    assert desk.find(tickets, number)["subject"] == "Refund, please"
     tickets.save(ticket)
-    ticket["assignee"] = "Omar"
-    assert desk.find(tickets, number)["assignee"] == "Grace"
+    ticket["subject"] = "Something else"
+    assert desk.find(tickets, number)["subject"] == "Refund for order 1042"
 
 
 def test_the_active_tickets_come_most_urgent_first(

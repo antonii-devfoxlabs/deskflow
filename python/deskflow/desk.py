@@ -196,10 +196,10 @@ class Desk:
         for note in notes:
             self._send(note)
 
-    def hold(self, number: int) -> None:
-        """The agent waits for somebody else, such as the bank."""
+    def hold(self, number: int, company: str | None = None) -> None:
+        """The agent waits for another company, such as the bank."""
         ticket = find(self._tickets, number)
-        self._tickets.save(move(ticket, "hold"))
+        self._tickets.save({**move(ticket, "hold"), "company": company})
 
     def close(self, number: int) -> None:
         """Close a ticket, and tell everyone who worked on it."""
@@ -256,6 +256,7 @@ def draft(
         "priority": call.priority,
         "team": rules.route(call.category, call.priority),
         "assignee": None,
+        "company": None,
         "state": State.OPEN,
         "reopened": 0,
         "deadline": SlaDeadline.first(now, Hours(rules.hours(facts))),

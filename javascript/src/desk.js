@@ -204,10 +204,10 @@ export class Desk {
     }
   }
 
-  // The agent waits for somebody else, such as the bank.
-  hold(number) {
+  // The agent waits for another company, such as the bank.
+  hold(number, company = null) {
     const ticket = find(this.#tickets, number);
-    this.#tickets.save(move(ticket, 'hold'));
+    this.#tickets.save({ ...move(ticket, 'hold'), company });
   }
 
   // Close a ticket, and tell everyone who worked on it.
@@ -279,6 +279,7 @@ export function draft(customers, call, now) {
     priority,
     team: rules.route(category, priority),
     assignee: null,
+    company: null,
     state: State.OPEN,
     reopened: 0,
     deadline: SlaDeadline.first(now, new Hours(rules.hours(facts))),
