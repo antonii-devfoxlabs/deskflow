@@ -193,9 +193,10 @@ with the same names in all three languages:
 | ------------ | ------------------------------------------------- |
 | `desk`       | The steps of a ticket, and the slots they need    |
 | `state`      | Where a ticket can go, and what it has there      |
+| `teams`      | The teams, in the order that a ticket asks them   |
 | `ways`       | How the new tickets are shared: turns or fewest   |
 | `errors`     | The error of a step that is refused               |
-| `rules`      | Which team, how fast, late or soon, the status    |
+| `rules`      | How fast, late or soon, the status                |
 | `address`    | An email address, which checks itself             |
 | `number`     | The number of a ticket, which checks itself       |
 | `deadline`   | Hours and a deadline, which check themselves      |
@@ -296,7 +297,7 @@ one more class in `tree`.
 The desk refuses two kinds of wrong text where they come in. A priority is
 one of the words in `PRIORITIES` in the file `rules`, and a new customer
 needs an address with one `@`. A category that no team knows is no error:
-the ticket goes to the team General.
+the ticket goes to the last team, General.
 
 An address is an object of the class `Email`, from the file `address`. It
 checks its text when it is made, so there is no `Email` with a wrong form.
@@ -419,6 +420,29 @@ The database has both columns in every row. So the storage calls `shape` too,
 for each row that it reads. In TypeScript, the types say the same, and the
 compiler checks every place that reads a ticket. Where a ticket may have no
 agent, the code still asks.
+
+### Which team gets a new ticket
+
+A new ticket asks one team after the other. The first team that says yes
+takes it, and no other team is asked. The teams are in `CHAIN`, in the
+file `teams`, in this order:
+
+| Team      | Takes                                        | Room for |
+| --------- | -------------------------------------------- | -------- |
+| On call   | Every urgent ticket                          | 2        |
+| Billing   | Its categories, in the file `categories`     | 3        |
+| Technical | Its categories, in the file `categories`     | 4        |
+| Helpers   | `login` and `password`, if Technical is full | 3        |
+| General   | Every ticket that comes this far             | No limit |
+
+The room counts the open tickets of the team. A closed ticket makes room
+again. Every team knows only its own answer, never who is asked next. So a
+new team is one more entry in `CHAIN`, and its place in the list decides
+when it is asked. Keep General last: it never says no, so a team after it
+would get no ticket.
+
+The team is chosen once, when the ticket is opened. The ticket stays in
+this team, also when it is closed and opened again.
 
 ### Who gets the new tickets
 
