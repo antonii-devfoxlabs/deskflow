@@ -269,8 +269,10 @@ class `TicketId` with the same number. In Python, ask with `==` or `in`. In
 JavaScript and TypeScript, ask with `equals`: `===`, `includes` and a `Set`
 ask if it is one object. An `Email` keeps its text in small letters, so
 `Ada@Example.com` and `ada@example.com` are one address here. This is a
-decision of the desk, and it is written in one place, in `address`. A
-customer that the database has with a capital letter stays as they are.
+decision of the desk, and it is written in one place, in `address`. The
+desk makes an `Email` from every address that somebody types. A customer
+who is in the database with capital letters is not found. Change such an
+address once, by hand.
 
 Where the desk meets the world, an address is text: in the database, in a
 `Message`, in `contacts`, and in a call that somebody typed. Read `text` to
