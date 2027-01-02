@@ -167,7 +167,7 @@ export class Desk {
   // Give the desk more time to answer a ticket.
   postpone(number, hours) {
     const ticket = find(this.#tickets, number);
-    const due = ticket.due + hours * rules.HOUR;
+    const due = ticket.due + hours.count * rules.HOUR;
     this.#tickets.save({ ...ticket, due });
   }
 

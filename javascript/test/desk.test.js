@@ -5,6 +5,7 @@ import { beforeEach, test } from 'node:test';
 
 import { Email } from '../src/address.js';
 import { Checklist } from '../src/checklist.js';
+import { Hours } from '../src/deadline.js';
 import { Desk, find, findFor } from '../src/desk.js';
 import { FakeMail, MemoryCustomers, MemoryTickets } from '../src/memory.js';
 import { TicketId } from '../src/number.js';
@@ -70,14 +71,14 @@ test('an address is on the list only once', () => {
 test('a ticket gets the hours that it was given', () => {
   const number = refund(desk);
   const before = find(tickets, number).due;
-  desk.postpone(number, 3);
+  desk.postpone(number, new Hours(3));
   assert.equal(find(tickets, number).due, before + 3 * 3_600);
 });
 
 test('every open ticket gets more time', () => {
   const [first, second] = [refund(desk), refund(desk)];
   const before = find(tickets, first).due;
-  assert.equal(desk.postponeAll(2), 2);
+  assert.equal(desk.postponeAll(new Hours(2)), 2);
   for (const number of [first, second]) {
     assert.equal(find(tickets, number).due, before + 2 * 3_600);
   }

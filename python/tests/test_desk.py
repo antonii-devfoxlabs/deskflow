@@ -5,6 +5,7 @@ import pytest
 from deskflow import rules, screens
 from deskflow.address import Email
 from deskflow.checklist import Checklist
+from deskflow.deadline import Hours
 from deskflow.desk import (
     Call,
     Desk,
@@ -85,7 +86,7 @@ def test_a_ticket_gets_the_hours_that_it_was_given(
 ) -> None:
     number = refund(desk)
     before = find(tickets, number)["due"]
-    desk.postpone(number, 3)
+    desk.postpone(number, Hours(3))
     assert find(tickets, number)["due"] == before + 3 * 3_600
 
 
@@ -94,7 +95,7 @@ def test_every_open_ticket_gets_more_time(
 ) -> None:
     first, second = refund(desk), refund(desk)
     before = find(tickets, first)["due"]
-    assert desk.postpone_all(2) == 2
+    assert desk.postpone_all(Hours(2)) == 2
     for number in [first, second]:
         assert find(tickets, number)["due"] == before + 2 * 3_600
 

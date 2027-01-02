@@ -167,6 +167,16 @@ def test_an_outage_gives_every_open_ticket_more_time(tmp_path: Path) -> None:
     assert "  answer    within 3 h\n" in page
 
 
+def test_a_minus_stops_the_outage_before_any_ticket_changes(
+    tmp_path: Path,
+) -> None:
+    run(tmp_path, "practice", "deskflow")
+    before = run(tmp_path, "practice", "deskflow.look", "2")
+    with pytest.raises(subprocess.CalledProcessError):
+        run(tmp_path, "practice", "deskflow.outage", "-2")
+    assert run(tmp_path, "practice", "deskflow.look", "2") == before
+
+
 def test_two_finished_tickets_are_closed_with_one_command(
     tmp_path: Path,
 ) -> None:

@@ -8,12 +8,13 @@ import sys
 from contextlib import closing
 
 from deskflow import wiring
+from deskflow.deadline import Hours
 
 
 def main() -> None:
     if len(sys.argv) != 2:
         sys.exit("Give the hours.")
-    hours = int(sys.argv[1])
+    hours = Hours(int(sys.argv[1]))
     with closing(wiring.choose(os.environ)) as factory:
         moved = wiring.build(factory).desk.postpone_all(hours)
     print(f"Tickets with a new deadline: {moved}")

@@ -21,6 +21,7 @@ function run(folder, mode, program, ...words) {
     cwd: folder,
     env: { ...process.env, DESKFLOW_MODE: mode, DESKFLOW_STOPPED: '' },
     encoding: 'utf8',
+    stdio: 'pipe',
   });
 }
 
@@ -166,6 +167,17 @@ test('an outage gives every open ticket more time', (t) => {
   assert.equal(printed, 'Tickets with a new deadline: 2\n');
   const page = run(folder, 'practice', 'look.js', '3');
   assert.match(page, /  answer    within 3 h\n/);
+});
+
+test('a minus stops the outage before any ticket changes', (t) => {
+  const folder = emptyFolder(t);
+  run(folder, 'practice', 'main.js');
+  const before = run(folder, 'practice', 'look.js', '2');
+  assert.throws(
+    () => run(folder, 'practice', 'outage.js', '-2'),
+    /-2 is not/,
+  );
+  assert.equal(run(folder, 'practice', 'look.js', '2'), before);
 });
 
 test('two finished tickets are closed with one command', (t) => {
