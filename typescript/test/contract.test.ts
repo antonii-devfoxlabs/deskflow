@@ -6,6 +6,7 @@
 import assert from 'node:assert/strict';
 import { after, beforeEach, test } from 'node:test';
 
+import { Email } from '../src/address.ts';
 import { Checklist } from '../src/checklist.ts';
 import * as desk from '../src/desk.ts';
 import { MemoryCustomers, MemoryTickets } from '../src/memory.ts';
@@ -105,16 +106,16 @@ test('every storage knows the same customers', () => {
     new MemoryCustomers(),
     new storage.SqliteCustomers(database),
   ]) {
-    assert.deepEqual(structuredClone(customers.get('ada@example.com')), {
+    assert.deepEqual(customers.get('ada@example.com'), {
       id: 1,
       name: 'Ada',
-      email: 'ada@example.com',
+      email: new Email('ada@example.com'),
       plan: 'business',
     });
-    assert.deepEqual(structuredClone(customers.get('ben@example.com')), {
+    assert.deepEqual(customers.get('ben@example.com'), {
       id: 2,
       name: 'Ben',
-      email: 'ben@example.com',
+      email: new Email('ben@example.com'),
       plan: 'basic',
     });
     assert.equal(customers.get('nobody@example.com'), undefined);
@@ -127,10 +128,10 @@ test('every storage adds a customer', () => {
     new storage.SqliteCustomers(database),
   ]) {
     customers.add('Cleo', 'cleo@example.com');
-    assert.deepEqual(structuredClone(customers.get('cleo@example.com')), {
+    assert.deepEqual(customers.get('cleo@example.com'), {
       id: 3,
       name: 'Cleo',
-      email: 'cleo@example.com',
+      email: new Email('cleo@example.com'),
       plan: 'basic',
     });
   }

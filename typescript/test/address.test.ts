@@ -1,0 +1,19 @@
+// The address of a person, tested on its own.
+
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import { Email } from '../src/address.ts';
+
+test('an address is checked when it is made', () => {
+  assert.equal(new Email('cleo@example.com').text, 'cleo@example.com');
+  assert.throws(() => new Email('cleo.example.com'), {
+    message: 'cleo.example.com is not an email address',
+  });
+});
+
+test('a hidden address keeps its first letter', () => {
+  const email = new Email('cleo@example.com');
+  email.hide();
+  assert.equal(email.text, 'c***@example.com');
+});

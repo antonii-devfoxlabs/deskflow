@@ -2,6 +2,7 @@
 
 import { DatabaseSync } from 'node:sqlite';
 
+import { Email } from './address.ts';
 import { LazyCustomer } from './customer.ts';
 import type { CustomerRepository, TicketRepository } from './desk.ts';
 import type { Customer, NewTicket, Ticket, TicketRow } from './ticket.ts';
@@ -64,6 +65,14 @@ export function reset(database: DatabaseSync): void {
   `);
 }
 
+// A customer in the table: the address is only text.
+type CustomerRow = Omit<Customer, 'email'> & { email: string };
+
+// A row of the table customers, as the desk reads it.
+function customer(row: CustomerRow): Customer {
+  return { ...row, email: new Email(row.email) };
+}
+
 // The desk's tickets, kept in the table tickets.
 export class SqliteTickets implements TicketRepository {
   readonly #database: DatabaseSync;
@@ -86,11 +95,11 @@ export class SqliteTickets implements TicketRepository {
   #customer(number: number): Customer {
     const row = this.#database
       .prepare('SELECT * FROM customers WHERE id = ?')
-      .get(number) as Customer | undefined;
+      .get(number) as CustomerRow | undefined;
     if (row === undefined) {
       throw new Error(`there is no customer ${number}`);
     }
-    return row;
+    return customer(row);
   }
 
   active(): TicketRow[] {
@@ -156,9 +165,10 @@ export class SqliteCustomers implements CustomerRepository {
   }
 
   get(email: string): Customer | undefined {
-    return this.#database
+    const row = this.#database
       .prepare('SELECT * FROM customers WHERE email = ?')
-      .get(email) as Customer | undefined;
+      .get(email) as CustomerRow | undefined;
+    return row && customer(row);
   }
 
   add(name: string, email: string): void {

@@ -3,6 +3,7 @@
 from copy import deepcopy
 from typing import Any
 
+from deskflow.address import Email
 from deskflow.desk import (
     CustomerRepository,
     NotSent,
@@ -84,13 +85,13 @@ class MemoryCustomers:
             "ada@example.com": {
                 "id": 1,
                 "name": "Ada",
-                "email": "ada@example.com",
+                "email": Email("ada@example.com"),
                 "plan": "business",
             },
             "ben@example.com": {
                 "id": 2,
                 "name": "Ben",
-                "email": "ben@example.com",
+                "email": Email("ben@example.com"),
                 "plan": "basic",
             },
         }
@@ -103,7 +104,7 @@ class MemoryCustomers:
         self._kept[email] = {
             "id": number,
             "name": name,
-            "email": email,
+            "email": Email(email),
             "plan": "basic",
         }
 

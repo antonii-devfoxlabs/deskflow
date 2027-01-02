@@ -25,7 +25,7 @@ export function page(ticket: Ticket, steps: Iterable<string> = []): string {
 // Who sent the ticket, for an agent who asks.
 export function contact(ticket: Ticket): string {
   const { customer } = ticket;
-  return `  customer  ${customer.name}, ${customer.email}`;
+  return `  customer  ${customer.name}, ${customer.email.text}`;
 }
 
 // The first words of an answer, for an agent who writes one.

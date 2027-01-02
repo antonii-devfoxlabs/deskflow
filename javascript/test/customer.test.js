@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { Email } from '../src/address.js';
 import {
   GuardedCustomer,
   LazyCustomer,
@@ -13,7 +14,7 @@ import {
 const ADA = {
   id: 1,
   name: 'Ada',
-  email: 'ada@example.com',
+  email: new Email('ada@example.com'),
   plan: 'business',
 };
 
@@ -36,7 +37,7 @@ test('the number is known before the customer is loaded', () => {
 test('the customer is loaded once, at the first look', () => {
   const { customer, loads } = lazy();
   assert.equal(customer.name, 'Ada');
-  assert.equal(customer.email, 'ada@example.com');
+  assert.equal(customer.email.text, 'ada@example.com');
   assert.equal(customer.plan, 'business');
   assert.deepEqual(loads, [1]);
 });
@@ -63,7 +64,7 @@ test('an allowed look goes through the guard', () => {
   assert.equal(guarded.id, 1);
   assert.deepEqual(loads, []);
   assert.equal(guarded.name, 'Ada');
-  assert.equal(guarded.email, 'ada@example.com');
+  assert.equal(guarded.email.text, 'ada@example.com');
   assert.equal(guarded.plan, 'business');
   assert.deepEqual(loads, [1]);
 });

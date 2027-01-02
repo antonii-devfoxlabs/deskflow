@@ -1,5 +1,6 @@
 // Every part that touches the world, kept in memory.
 
+import { Email } from './address.js';
 import { NotSent } from './desk.js';
 
 // Keeps every message it gets. Nothing leaves the program.
@@ -32,7 +33,8 @@ export class MemoryTickets {
     if (this.#removed.has(number)) {
       return undefined;
     }
-    return structuredClone(this.#kept.get(number));
+    const ticket = this.#kept.get(number);
+    return ticket && { ...ticket, customer: copy(ticket.customer) };
   }
 
   active() {
@@ -53,7 +55,8 @@ export class MemoryTickets {
   }
 
   save(ticket) {
-    this.#kept.set(ticket.id, structuredClone(ticket));
+    const customer = copy(ticket.customer);
+    this.#kept.set(ticket.id, { ...ticket, customer });
   }
 
   remove(number) {
@@ -67,19 +70,30 @@ export class MemoryTickets {
   }
 }
 
+// A customer of their own for whoever asks. structuredClone would make a
+// plain object of an Email, without its method.
+function copy(customer) {
+  return { ...customer, email: new Email(customer.email.text) };
+}
+
 const TWO_CUSTOMERS = [
   [
     'ada@example.com',
     {
       id: 1,
       name: 'Ada',
-      email: 'ada@example.com',
+      email: new Email('ada@example.com'),
       plan: 'business',
     },
   ],
   [
     'ben@example.com',
-    { id: 2, name: 'Ben', email: 'ben@example.com', plan: 'basic' },
+    {
+      id: 2,
+      name: 'Ben',
+      email: new Email('ben@example.com'),
+      plan: 'basic',
+    },
   ],
 ];
 
@@ -93,12 +107,18 @@ export class MemoryCustomers {
   }
 
   get(email) {
-    return structuredClone(this.#kept.get(email));
+    const customer = this.#kept.get(email);
+    return customer && copy(customer);
   }
 
   add(name, email) {
     const id = this.#kept.size + 1;
-    this.#kept.set(email, { id, name, email, plan: 'basic' });
+    this.#kept.set(email, {
+      id,
+      name,
+      email: new Email(email),
+      plan: 'basic',
+    });
   }
 }
 

@@ -4,6 +4,7 @@ from typing import Any
 
 import pytest
 
+from deskflow.address import Email
 from deskflow.customer import (
     GuardedCustomer,
     LazyCustomer,
@@ -14,7 +15,7 @@ from deskflow.customer import (
 ADA = {
     "id": 1,
     "name": "Ada",
-    "email": "ada@example.com",
+    "email": Email("ada@example.com"),
     "plan": "business",
 }
 
@@ -45,7 +46,7 @@ def test_the_customer_is_loaded_once_at_the_first_look(
     customer: LazyCustomer, loads: list[int]
 ) -> None:
     assert customer["name"] == "Ada"
-    assert customer["email"] == "ada@example.com"
+    assert customer["email"].text == "ada@example.com"
     assert customer == ADA
     assert loads == [1]
 

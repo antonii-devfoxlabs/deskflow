@@ -1,5 +1,6 @@
 // Every part that touches the world, kept in memory.
 
+import { Email } from './address.ts';
 import {
   type CustomerRepository,
   NotSent,
@@ -40,7 +41,8 @@ export class MemoryTickets implements TicketRepository {
     if (this.#removed.has(number)) {
       return undefined;
     }
-    return structuredClone(this.#kept.get(number));
+    const ticket = this.#kept.get(number);
+    return ticket && { ...ticket, customer: copy(ticket.customer) };
   }
 
   active(): TicketRow[] {
@@ -61,7 +63,8 @@ export class MemoryTickets implements TicketRepository {
   }
 
   save(ticket: Ticket): void {
-    this.#kept.set(ticket.id, structuredClone(ticket));
+    const customer = copy(ticket.customer);
+    this.#kept.set(ticket.id, { ...ticket, customer });
   }
 
   remove(number: number): void {
@@ -75,19 +78,30 @@ export class MemoryTickets implements TicketRepository {
   }
 }
 
+// A customer of their own for whoever asks. structuredClone would make a
+// plain object of an Email, without its method.
+function copy(customer: Customer): Customer {
+  return { ...customer, email: new Email(customer.email.text) };
+}
+
 const TWO_CUSTOMERS: readonly [string, Customer][] = [
   [
     'ada@example.com',
     {
       id: 1,
       name: 'Ada',
-      email: 'ada@example.com',
+      email: new Email('ada@example.com'),
       plan: 'business',
     },
   ],
   [
     'ben@example.com',
-    { id: 2, name: 'Ben', email: 'ben@example.com', plan: 'basic' },
+    {
+      id: 2,
+      name: 'Ben',
+      email: new Email('ben@example.com'),
+      plan: 'basic',
+    },
   ],
 ];
 
@@ -101,12 +115,18 @@ export class MemoryCustomers implements CustomerRepository {
   }
 
   get(email: string): Customer | undefined {
-    return structuredClone(this.#kept.get(email));
+    const customer = this.#kept.get(email);
+    return customer && copy(customer);
   }
 
   add(name: string, email: string): void {
     const id = this.#kept.size + 1;
-    this.#kept.set(email, { id, name, email, plan: 'basic' });
+    this.#kept.set(email, {
+      id,
+      name,
+      email: new Email(email),
+      plan: 'basic',
+    });
   }
 }
 

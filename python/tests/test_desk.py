@@ -156,7 +156,7 @@ def test_an_urgent_message_says_who_the_customer_is(
     number = desk.submit("ada@example.com", "It is down", "crash", "urgent")
     desk.assign(number, "Grace")
     assert mail.sent[-1].body == (
-        "It is down\nCustomer: Ada, ada@example.com"
+        "It is down\nCustomer: Ada, a***@example.com"
     )
 
 

@@ -3,6 +3,7 @@
 import sqlite3
 from typing import Any
 
+from deskflow.address import Email
 from deskflow.customer import LazyCustomer
 
 # Every question about tickets starts here, so none sees a removed one.
@@ -64,6 +65,11 @@ def reset(database: sqlite3.Connection) -> None:
     """)
 
 
+def _customer(row: sqlite3.Row) -> dict[str, Any]:
+    """A row of the table customers, as the desk reads it."""
+    return {**row, "email": Email(row["email"])}
+
+
 class SqliteTickets:
     """The desk's tickets, kept in the table tickets."""
 
@@ -85,7 +91,7 @@ class SqliteTickets:
         ).fetchone()
         if row is None:
             raise LookupError(f"there is no customer {number}")
-        return dict(row)
+        return _customer(row)
 
     def active(self) -> list[dict[str, Any]]:
         rows = self._database.execute(
@@ -149,7 +155,7 @@ class SqliteCustomers:
         row = self._database.execute(
             "SELECT * FROM customers WHERE email = ?", (email,)
         ).fetchone()
-        return None if row is None else dict(row)
+        return None if row is None else _customer(row)
 
     def add(self, name: str, email: str) -> None:
         self._database.execute(

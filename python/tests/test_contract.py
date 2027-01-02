@@ -8,6 +8,7 @@ from typing import Any
 import pytest
 
 from deskflow import desk, storage
+from deskflow.address import Email
 from deskflow.checklist import Checklist
 from deskflow.memory import MemoryCustomers, MemoryTickets
 
@@ -96,13 +97,13 @@ def test_every_storage_knows_the_same_customers(
         assert customers.get("ada@example.com") == {
             "id": 1,
             "name": "Ada",
-            "email": "ada@example.com",
+            "email": Email("ada@example.com"),
             "plan": "business",
         }
         assert customers.get("ben@example.com") == {
             "id": 2,
             "name": "Ben",
-            "email": "ben@example.com",
+            "email": Email("ben@example.com"),
             "plan": "basic",
         }
         assert customers.get("nobody@example.com") is None
@@ -118,6 +119,6 @@ def test_every_storage_adds_a_customer(database: sqlite3.Connection) -> None:
         assert customers.get("cleo@example.com") == {
             "id": 3,
             "name": "Cleo",
-            "email": "cleo@example.com",
+            "email": Email("cleo@example.com"),
             "plan": "basic",
         }

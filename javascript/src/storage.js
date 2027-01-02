@@ -2,6 +2,7 @@
 
 import { DatabaseSync } from 'node:sqlite';
 
+import { Email } from './address.js';
 import { LazyCustomer } from './customer.js';
 
 // Every question about tickets starts here, so none sees a removed one.
@@ -62,6 +63,11 @@ export function reset(database) {
   `);
 }
 
+// A row of the table customers, as the desk reads it.
+function customer(row) {
+  return { ...row, email: new Email(row.email) };
+}
+
 // The desk's tickets, kept in the table tickets.
 export class SqliteTickets {
   #database;
@@ -86,7 +92,7 @@ export class SqliteTickets {
     if (row === undefined) {
       throw new Error(`there is no customer ${number}`);
     }
-    return row;
+    return customer(row);
   }
 
   active() {
@@ -152,9 +158,10 @@ export class SqliteCustomers {
   }
 
   get(email) {
-    return this.#database
+    const row = this.#database
       .prepare('SELECT * FROM customers WHERE email = ?')
       .get(email);
+    return row && customer(row);
   }
 
   add(name, email) {

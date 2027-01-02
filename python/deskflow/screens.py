@@ -26,7 +26,7 @@ def page(ticket: dict[str, Any], steps: Iterable[str] = ()) -> str:
 def contact(ticket: dict[str, Any]) -> str:
     """Who sent the ticket, for an agent who asks."""
     customer = ticket["customer"]
-    return f"  customer  {customer['name']}, {customer['email']}"
+    return f"  customer  {customer['name']}, {customer['email'].text}"
 
 
 def greeting(ticket: dict[str, Any]) -> str:

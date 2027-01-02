@@ -1,5 +1,6 @@
 // Two stand-ins for a customer: one that waits, and one that guards.
 
+import type { Email } from './address.ts';
 import type { Customer } from './ticket.ts';
 
 // Whoever looks may not see this customer.
@@ -28,7 +29,7 @@ export class LazyCustomer implements Customer {
     return this.#customer().name;
   }
 
-  get email(): string {
+  get email(): Email {
     return this.#customer().email;
   }
 
@@ -64,7 +65,7 @@ export class GuardedCustomer implements Customer {
     return this.#checked().name;
   }
 
-  get email(): string {
+  get email(): Email {
     return this.#checked().email;
   }
 

@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
+import { Email } from '../src/address.js';
 import { Checklist } from '../src/checklist.js';
 import * as delivery from '../src/delivery.js';
 import { draft, find, NotSent } from '../src/desk.js';
@@ -132,7 +133,7 @@ test('every kind of message goes out on every channel', (t) => {
   };
   for (const name of ['omar', 'ada', 'ben', 'grace']) {
     const to = `${name}@example.com`;
-    const customer = { ...ticket.customer, email: to };
+    const customer = { ...ticket.customer, email: new Email(to) };
     const sentTo = { ...ticket, customer };
     app.send(messages.opened(sentTo));
     app.send(messages.assigned(sentTo, to));

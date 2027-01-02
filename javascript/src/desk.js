@@ -124,7 +124,8 @@ export class Desk {
     return numbers;
   }
 
-  // Give a ticket to an agent, who starts work on it.
+  // Give a ticket to an agent, who starts work on it. If it is urgent,
+  // the customer reads at once who works on it.
   assign(number, agent) {
     const address = AGENTS.get(agent);
     if (address === undefined) {
@@ -133,6 +134,9 @@ export class Desk {
     const ticket = find(this.#tickets, number);
     const message = messages.assigned(ticket, address);
     this.#tickets.save({ ...ticket, assignee: agent, started: 1 });
+    if (ticket.priority === 'urgent') {
+      this.#send(messages.taken(ticket, agent));
+    }
     this.#send(message);
   }
 
@@ -180,7 +184,7 @@ export class Desk {
   // Close a ticket, and tell everyone who worked on it.
   close(number) {
     const ticket = find(this.#tickets, number);
-    const recipients = [ticket.customer.email];
+    const recipients = [ticket.customer.email.text];
     if (ticket.assignee !== null) {
       recipients.push(AGENTS.get(ticket.assignee));
     }

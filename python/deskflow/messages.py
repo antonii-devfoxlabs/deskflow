@@ -17,7 +17,7 @@ class Message:
 def opened(ticket: dict[str, Any]) -> Message:
     customer = ticket["customer"]
     return Message(
-        to=customer["email"],
+        to=customer["email"].text,
         subject=f"Ticket {ticket['id']}: {ticket['subject']}",
         body=f"Hello {customer['name']},"
         f" the {ticket['team']} team has your ticket.",
@@ -30,14 +30,25 @@ def assigned(ticket: dict[str, Any], to: str) -> Message:
     urgent = ticket["priority"] == "urgent"
     if urgent:
         customer = ticket["customer"]
-        body += f"\nCustomer: {customer['name']}, {customer['email']}"
+        customer["email"].hide()
+        body += f"\nCustomer: {customer['name']}, {customer['email'].text}"
     subject = f"Ticket {ticket['id']} is yours"
     return Message(to, subject, body, urgent)
 
 
+def taken(ticket: dict[str, Any], agent: str) -> Message:
+    """The customer reads who works on an urgent ticket."""
+    customer = ticket["customer"]
+    return Message(
+        to=customer["email"].text,
+        subject=f"Ticket {ticket['id']}: {ticket['subject']}",
+        body=f"Hello {customer['name']}, {agent} works on it now.",
+    )
+
+
 def answered(ticket: dict[str, Any], text: str) -> Message:
     return Message(
-        to=ticket["customer"]["email"],
+        to=ticket["customer"]["email"].text,
         subject=f"Ticket {ticket['id']}: {ticket['subject']}",
         body=f"{text}\n\n{ticket['assignee']}",
     )

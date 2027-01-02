@@ -141,7 +141,7 @@ test('an urgent message says who the customer is', () => {
   );
   desk.assign(number, 'Grace');
   const { body } = mail.sent.at(-1)!;
-  assert.equal(body, 'It is down\nCustomer: Ada, ada@example.com');
+  assert.equal(body, 'It is down\nCustomer: Ada, a***@example.com');
 });
 
 test('only an urgent ticket makes an urgent message', () => {

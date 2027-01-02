@@ -17,7 +17,7 @@ function message(to, subject, body) {
 export function opened(ticket) {
   const { id, subject, team, customer } = ticket;
   return message(
-    customer.email,
+    customer.email.text,
     `Ticket ${id}: ${subject}`,
     `Hello ${customer.name}, the ${team} team has your ticket.`,
   );
@@ -29,15 +29,26 @@ export function assigned(ticket, to) {
   const urgent = ticket.priority === 'urgent';
   if (urgent) {
     const { customer } = ticket;
-    body += `\nCustomer: ${customer.name}, ${customer.email}`;
+    customer.email.hide();
+    body += `\nCustomer: ${customer.name}, ${customer.email.text}`;
   }
   const yours = message(to, `Ticket ${ticket.id} is yours`, body);
   return { ...yours, urgent };
 }
 
+// The customer reads who works on an urgent ticket.
+export function taken(ticket, agent) {
+  const { id, subject, customer } = ticket;
+  return message(
+    customer.email.text,
+    `Ticket ${id}: ${subject}`,
+    `Hello ${customer.name}, ${agent} works on it now.`,
+  );
+}
+
 export function answered(ticket, text) {
   return message(
-    ticket.customer.email,
+    ticket.customer.email.text,
     `Ticket ${ticket.id}: ${ticket.subject}`,
     `${text}\n\n${ticket.assignee}`,
   );

@@ -135,12 +135,17 @@ class Desk:
         return numbers
 
     def assign(self, number: int, agent: str) -> None:
-        """Give a ticket to an agent, who starts work on it."""
+        """Give a ticket to an agent, who starts work on it.
+
+        If it is urgent, the customer reads at once who works on it.
+        """
         if agent not in AGENTS:
             raise DeskError(f"no agent is called {agent}")
         ticket = find(self._tickets, number)
         message = messages.assigned(ticket, to=AGENTS[agent])
         self._tickets.save({**ticket, "assignee": agent, "started": 1})
+        if ticket["priority"] == "urgent":
+            self._send(messages.taken(ticket, agent))
         self._send(message)
 
     def distribute(self, away: list[str]) -> list[tuple[int, str]]:
@@ -175,7 +180,7 @@ class Desk:
     def close(self, number: int) -> None:
         """Close a ticket, and tell everyone who worked on it."""
         ticket = find(self._tickets, number)
-        recipients = [ticket["customer"]["email"]]
+        recipients = [ticket["customer"]["email"].text]
         if ticket["assignee"] is not None:
             recipients.append(AGENTS[ticket["assignee"]])
         self._tickets.save({**ticket, "closed": 1})

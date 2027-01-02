@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from deskflow import delivery, desk, messages, morning, wiring
+from deskflow.address import Email
 from deskflow.checklist import Checklist
 from deskflow.guard import NotOpen
 from deskflow.memory import MemoryFactory
@@ -113,7 +114,7 @@ def test_every_kind_of_message_goes_out_on_every_channel(
             to = f"{name}@example.com"
             reader = {
                 **ticket,
-                "customer": {**ticket["customer"], "email": to},
+                "customer": {**ticket["customer"], "email": Email(to)},
             }
             app.send(messages.opened(reader))
             app.send(messages.assigned(reader, to))
