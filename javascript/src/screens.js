@@ -2,10 +2,16 @@
 
 import * as categories from './categories.js';
 import * as rules from './rules.js';
+import { State } from './state.js';
+
+// What an agent can do with a ticket, and with one that is closed.
+const STEPS = ['assign', 'postpone', 'reply', 'receive', 'close'];
+const CLOSED_STEPS = ['receive', 'reopen'];
 
 // What an agent sees when they open a ticket, and what to do.
 export function page(ticket, steps = []) {
   const assignee = ticket.assignee;
+  const allowed = ticket.state === State.CLOSED ? CLOSED_STEPS : STEPS;
   return [
     `Ticket ${ticket.id}: ${ticket.subject}`,
     `  team      ${ticket.team}`,
@@ -13,6 +19,7 @@ export function page(ticket, steps = []) {
     `  answer    within ${ticket.deadline.hours()} h`,
     `  status    ${rules.status(ticket)}`,
     ...(ticket.reopened ? ['  reopened  yes'] : []),
+    `  you can   ${allowed.join(', ')}`,
     ...[...steps].map((step, index) => `  step ${index + 1}    ${step}`),
   ].join('\n');
 }

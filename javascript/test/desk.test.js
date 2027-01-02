@@ -187,6 +187,7 @@ test('a closed ticket is open again when the customer writes', () => {
     '  answer    within 4 h',
     '  status    open',
     '  reopened  yes',
+    '  you can   assign, postpone, reply, receive, close',
   ]);
   assert.equal(mail.sent.length, AGENTS.size);
 });
@@ -297,6 +298,14 @@ test('only an urgent ticket makes an urgent message', () => {
   assert.equal(mail.sent.at(-1)?.urgent, true);
 });
 
+test('the page of a closed ticket has the steps that are left', () => {
+  const number = refund(desk);
+  desk.assign(number, 'Grace');
+  desk.close(number);
+  const page = screens.page(find(tickets, number));
+  assert.match(page, /\n {2}you can {3}receive, reopen$/);
+});
+
 test('a page shows a ticket nobody has', () => {
   const ticket = find(tickets, refund(desk));
   assert.deepEqual(screens.page(ticket).split('\n'), [
@@ -305,6 +314,7 @@ test('a page shows a ticket nobody has', () => {
     '  agent     nobody yet',
     '  answer    within 4 h',
     '  status    open',
+    '  you can   assign, postpone, reply, receive, close',
   ]);
 });
 

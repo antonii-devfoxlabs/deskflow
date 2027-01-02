@@ -213,6 +213,7 @@ def test_a_closed_ticket_is_open_again_when_the_customer_writes(
         "  answer    within 4 h",
         "  status    open",
         "  reopened  yes",
+        "  you can   assign, postpone, reply, receive, close",
     ]
     assert len(mail.sent) == len(AGENTS)
 
@@ -331,6 +332,16 @@ def test_only_an_urgent_ticket_makes_an_urgent_message(
     assert mail.sent[-1].urgent
 
 
+def test_the_page_of_a_closed_ticket_has_the_steps_that_are_left(
+    desk: Desk, tickets: TicketRepository
+) -> None:
+    number = refund(desk)
+    desk.assign(number, "Grace")
+    desk.close(number)
+    page = screens.page(find(tickets, number))
+    assert page.endswith("\n  you can   receive, reopen")
+
+
 def test_a_page_shows_a_ticket_nobody_has(
     desk: Desk, tickets: TicketRepository
 ) -> None:
@@ -341,6 +352,7 @@ def test_a_page_shows_a_ticket_nobody_has(
         "  agent     nobody yet",
         "  answer    within 4 h",
         "  status    open",
+        "  you can   assign, postpone, reply, receive, close",
     ]
 
 

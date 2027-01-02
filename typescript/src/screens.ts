@@ -5,12 +5,17 @@ import * as desk from './desk.ts';
 import * as rules from './rules.ts';
 import type { Ticket } from './ticket.ts';
 
+// What an agent can do with a ticket, and with one that is closed.
+const STEPS = ['assign', 'postpone', 'reply', 'receive', 'close'];
+const CLOSED_STEPS = ['receive', 'reopen'];
+
 // All that the report's words need from a ticket.
 type Listed = rules.Due & { team: string };
 
 // What an agent sees when they open a ticket, and what to do.
 export function page(ticket: Ticket, steps: Iterable<string> = []): string {
   const assignee = ticket.assignee;
+  const allowed = ticket.state === 'closed' ? CLOSED_STEPS : STEPS;
   return [
     `Ticket ${ticket.id}: ${ticket.subject}`,
     `  team      ${ticket.team}`,
@@ -18,6 +23,7 @@ export function page(ticket: Ticket, steps: Iterable<string> = []): string {
     `  answer    within ${ticket.deadline.hours()} h`,
     `  status    ${rules.status(ticket)}`,
     ...(ticket.reopened ? ['  reopened  yes'] : []),
+    `  you can   ${allowed.join(', ')}`,
     ...[...steps].map((step, index) => `  step ${index + 1}    ${step}`),
   ].join('\n');
 }

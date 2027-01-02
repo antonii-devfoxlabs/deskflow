@@ -5,6 +5,11 @@ from collections.abc import Iterable
 from typing import Any
 
 from deskflow import categories, desk, rules
+from deskflow.state import State
+
+# What an agent can do with a ticket, and with one that is closed.
+STEPS = ["assign", "postpone", "reply", "receive", "close"]
+CLOSED_STEPS = ["receive", "reopen"]
 
 
 def page(ticket: dict[str, Any], steps: Iterable[str] = ()) -> str:
@@ -19,6 +24,9 @@ def page(ticket: dict[str, Any], steps: Iterable[str] = ()) -> str:
     ]
     if ticket["reopened"]:
         lines.append("  reopened  yes")
+    closed = ticket["state"] == State.CLOSED
+    allowed = CLOSED_STEPS if closed else STEPS
+    lines.append(f"  you can   {', '.join(allowed)}")
     for place, step in enumerate(steps, start=1):
         lines.append(f"  step {place}    {step}")
     return "\n".join(lines)
