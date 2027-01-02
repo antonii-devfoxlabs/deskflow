@@ -127,7 +127,12 @@ class Desk:
     def enter(self, calls: list[Call]) -> list[int]:
         """Open a ticket for every call on a list, or for none of them."""
         now = self._clock()
-        drafts = [draft(self._customers, call, now) for call in calls]
+        taken = [row["team"] for row in self._tickets.active()]
+        drafts: list[dict[str, Any]] = []
+        for call in calls:
+            ticket = draft(self._customers, call, now, taken)
+            taken.append(ticket["team"])
+            drafts.append(ticket)
         numbers = self._tickets.add(drafts)
         for number in numbers:
             self._send(messages.opened(find(self._tickets, number)))
@@ -244,7 +249,7 @@ class Desk:
 
 
 def draft(
-    customers: CustomerRepository, call: Call, now: int
+    customers: CustomerRepository, call: Call, now: int, taken: list[str]
 ) -> dict[str, Any]:
     """A new ticket, opened now; only its number is still missing."""
     email = Email(call.email)
@@ -260,7 +265,7 @@ def draft(
         "subject": call.subject,
         "category": call.category,
         "priority": call.priority,
-        "team": rules.route(call.category, call.priority),
+        "team": rules.route(call.category, call.priority, taken),
         "assignee": None,
         "state": State.OPEN,
         "reopened": 0,

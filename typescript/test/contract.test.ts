@@ -30,7 +30,7 @@ function draft(priority = 'high'): NewTicket {
     priority,
     steps: new Checklist([]),
   };
-  return desk.draft(new MemoryCustomers(), call, 1_000);
+  return desk.draft(new MemoryCustomers(), call, 1_000, []);
 }
 
 // A plain copy of a ticket. The customer is read field by field, because

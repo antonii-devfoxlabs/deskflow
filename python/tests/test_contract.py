@@ -35,7 +35,7 @@ def draft(priority: str = "high") -> dict[str, Any]:
     call = desk.Call(
         "ada@example.com", "Refund, please", "refund", priority, Checklist([])
     )
-    return desk.draft(MemoryCustomers(), call, now=1_000)
+    return desk.draft(MemoryCustomers(), call, 1_000, [])
 
 
 def test_a_ticket_comes_back_as_it_was_kept(

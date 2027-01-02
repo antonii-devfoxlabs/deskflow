@@ -5,14 +5,30 @@ import { HOUR, type SlaDeadline } from './deadline.ts';
 import { TO_ANSWER, words, type State } from './state.ts';
 import type { Ticket, TicketRow } from './ticket.ts';
 
-// The team that takes a new ticket.
-export function route(category: string, priority: string): string {
+// How many open tickets a team has room for.
+const ROOM: Record<string, number> = {
+  'On call': 2,
+  Billing: 3,
+  Technical: 4,
+};
+
+// `taken` has the name of a team for every open ticket.
+function full(team: string, taken: string[]): boolean {
+  return taken.filter((each) => each === team).length >= ROOM[team]!;
+}
+
+// The team that takes a new ticket. If it is full, General does.
+export function route(
+  category: string,
+  priority: string,
+  taken: string[],
+): string {
   if (priority === 'urgent') {
-    return 'On call';
+    return full('On call', taken) ? 'General' : 'On call';
   }
   for (const [team, inside] of Object.entries(categories.TEAMS)) {
     if (inside.some((part) => part.has(category))) {
-      return team;
+      return full(team, taken) ? 'General' : team;
     }
   }
   return 'General';

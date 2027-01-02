@@ -113,7 +113,7 @@ def test_every_kind_of_message_goes_out_on_every_channel(
         factory.reset()
         app = wiring.build(factory)
         ticket = {
-            **desk.draft(factory.customers(), CALL, now=0),
+            **desk.draft(factory.customers(), CALL, 0, []),
             "id": 1,
             "state": State.IN_PROGRESS,
             "assignee": "Omar",

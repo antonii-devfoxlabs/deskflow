@@ -28,7 +28,7 @@ def test_a_step_for_one_customer_is_in_no_other_copy() -> None:
 
 def test_every_template_goes_to_a_team_that_knows_it() -> None:
     for template in templates.TEMPLATES.values():
-        team = rules.route(template.category, template.priority)
+        team = rules.route(template.category, template.priority, [])
         assert team != "General"
 
 

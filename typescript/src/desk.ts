@@ -111,7 +111,13 @@ export class Desk {
   // Open a ticket for every call on a list, or for none of them.
   enter(calls: Call[]): number[] {
     const now = this.#clock();
-    const drafts = calls.map((call) => draft(this.#customers, call, now));
+    const taken = this.#tickets.active().map((row) => row.team);
+    const drafts: NewTicket[] = [];
+    for (const call of calls) {
+      const ticket = draft(this.#customers, call, now, taken);
+      taken.push(ticket.team);
+      drafts.push(ticket);
+    }
     const numbers = this.#tickets.add(drafts);
     for (const number of numbers) {
       this.#send(messages.opened(find(this.#tickets, number)));
@@ -257,6 +263,7 @@ export function draft(
   customers: CustomerRepository,
   call: Call,
   now: number,
+  taken: string[],
 ): NewTicket {
   const { subject, category, priority } = call;
   const email = new Email(call.email);
@@ -274,7 +281,7 @@ export function draft(
     subject,
     category,
     priority,
-    team: rules.route(category, priority),
+    team: rules.route(category, priority, taken),
     assignee: null,
     state: 'open',
     reopened: 0,

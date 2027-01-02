@@ -68,6 +68,28 @@ def test_a_new_customer_can_open_a_ticket(desk: Desk, mail: FakeMail) -> None:
     assert mail.sent[-1].to == "cleo@example.com"
 
 
+def test_a_list_of_calls_fills_a_team_one_by_one(
+    desk: Desk, tickets: TicketRepository
+) -> None:
+    call = Call("ada@example.com", "Hello", "refund", "low", Checklist([]))
+    numbers = desk.enter([call] * 4)
+    assert [find(tickets, number)["team"] for number in numbers] == [
+        "Billing",
+        "Billing",
+        "Billing",
+        "General",
+    ]
+
+
+def test_a_closed_ticket_makes_room_in_its_team(
+    desk: Desk, tickets: TicketRepository
+) -> None:
+    first, _, _ = refund(desk), refund(desk), refund(desk)
+    assert find(tickets, refund(desk))["team"] == "General"
+    desk.close(first)
+    assert find(tickets, refund(desk))["team"] == "Billing"
+
+
 def test_a_capital_letter_still_finds_the_customer(
     desk: Desk, mail: FakeMail
 ) -> None:

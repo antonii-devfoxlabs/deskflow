@@ -53,6 +53,28 @@ test('a new customer can open a ticket', () => {
   assert.equal(mail.sent.at(-1)?.to, 'cleo@example.com');
 });
 
+test('a list of calls fills a team one by one', () => {
+  const call: Call = {
+    email: 'ada@example.com',
+    subject: 'Hello',
+    category: 'refund',
+    priority: 'low',
+    steps: new Checklist([]),
+  };
+  const numbers = desk.enter([call, call, call, call]);
+  assert.deepEqual(
+    numbers.map((number) => find(tickets, number).team),
+    ['Billing', 'Billing', 'Billing', 'General'],
+  );
+});
+
+test('a closed ticket makes room in its team', () => {
+  const [first] = [refund(desk), refund(desk), refund(desk)];
+  assert.equal(find(tickets, refund(desk)).team, 'General');
+  desk.close(first);
+  assert.equal(find(tickets, refund(desk)).team, 'Billing');
+});
+
 test('a capital letter still finds the customer', () => {
   desk.submit('Ada@Example.com', 'Hello', 'login', 'low');
   assert.equal(mail.sent.at(-1)!.to, 'ada@example.com');

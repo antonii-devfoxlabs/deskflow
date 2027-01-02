@@ -132,7 +132,7 @@ test('every kind of message goes out on every channel', (t) => {
     steps: new Checklist([]),
   };
   const ticket = {
-    ...draft(factory.customers(), call, 0),
+    ...draft(factory.customers(), call, 0, []),
     id: 1,
     state: 'in progress' as const,
     assignee: 'Omar',

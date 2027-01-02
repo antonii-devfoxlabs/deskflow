@@ -34,7 +34,7 @@ def draft(database: sqlite3.Connection) -> dict[str, Any]:
     call = desk.Call(
         "ada@example.com", "Refund, please", "refund", "high", Checklist([])
     )
-    return desk.draft(storage.SqliteCustomers(database), call, now=1_000)
+    return desk.draft(storage.SqliteCustomers(database), call, 1_000, [])
 
 
 def test_one_broken_draft_and_no_ticket_is_added(

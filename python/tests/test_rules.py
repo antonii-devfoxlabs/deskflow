@@ -14,20 +14,33 @@ def within(
 
 
 def test_a_category_goes_to_its_team() -> None:
-    assert rules.route("payments", "normal") == "Billing"
-    assert rules.route("receipt", "normal") == "Billing"
-    assert rules.route("crash", "normal") == "Technical"
-    assert rules.route("startup", "normal") == "Technical"
-    assert rules.route("photo", "normal") == "Technical"
-    assert rules.route("E7", "normal") == "Technical"
+    assert rules.route("payments", "normal", []) == "Billing"
+    assert rules.route("receipt", "normal", []) == "Billing"
+    assert rules.route("crash", "normal", []) == "Technical"
+    assert rules.route("startup", "normal", []) == "Technical"
+    assert rules.route("photo", "normal", []) == "Technical"
+    assert rules.route("E7", "normal", []) == "Technical"
 
 
 def test_an_unknown_category_goes_to_general() -> None:
-    assert rules.route("parking", "normal") == "General"
+    assert rules.route("parking", "normal", []) == "General"
 
 
 def test_an_urgent_ticket_goes_to_the_team_on_call() -> None:
-    assert rules.route("refund", "urgent") == "On call"
+    assert rules.route("refund", "urgent", []) == "On call"
+
+
+def test_a_full_team_gets_no_new_ticket() -> None:
+    taken = ["Technical"] * 4
+    assert rules.route("crash", "high", taken[1:]) == "Technical"
+    assert rules.route("crash", "high", taken) == "General"
+    assert rules.route("refund", "high", taken) == "Billing"
+
+
+def test_when_on_call_is_full_an_urgent_ticket_goes_to_general() -> None:
+    taken = ["On call"] * 2
+    assert rules.route("crash", "urgent", taken[1:]) == "On call"
+    assert rules.route("crash", "urgent", taken) == "General"
 
 
 def test_priority_and_plan_set_the_hours_to_answer() -> None:

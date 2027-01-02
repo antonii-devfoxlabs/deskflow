@@ -32,7 +32,7 @@ function draft(): NewTicket {
     priority: 'high',
     steps: new Checklist([]),
   };
-  return desk.draft(customers, call, 1_000);
+  return desk.draft(customers, call, 1_000, []);
 }
 
 // The name of a file in a folder that is gone after the test.

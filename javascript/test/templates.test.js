@@ -31,7 +31,7 @@ test('a step for one customer is in no other copy', () => {
 
 test('every template goes to a team that knows it', () => {
   for (const { category, priority } of templates.TEMPLATES.values()) {
-    assert.notEqual(rules.route(category, priority), 'General');
+    assert.notEqual(rules.route(category, priority, []), 'General');
   }
 });
 

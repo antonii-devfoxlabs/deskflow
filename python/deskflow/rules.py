@@ -8,14 +8,22 @@ from deskflow import categories
 from deskflow.deadline import HOUR
 from deskflow.state import TO_ANSWER, words
 
+# How many open tickets a team has room for.
+ROOM = {"On call": 2, "Billing": 3, "Technical": 4}
 
-def route(category: str, priority: str) -> str:
-    """The team that takes a new ticket."""
+
+def full(team: str, taken: list[str]) -> bool:
+    """`taken` has the name of a team for every open ticket."""
+    return taken.count(team) >= ROOM[team]
+
+
+def route(category: str, priority: str, taken: list[str]) -> str:
+    """The team that takes a new ticket. If it is full, General does."""
     if priority == "urgent":
-        return "On call"
+        return "General" if full("On call", taken) else "On call"
     for team, inside in categories.TEAMS.items():
         if any(part.has(category) for part in inside):
-            return team
+            return "General" if full(team, taken) else team
     return "General"
 
 

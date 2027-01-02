@@ -16,7 +16,7 @@ test('the customer reads who works on an urgent ticket', () => {
     priority: 'urgent',
     steps: new Checklist([]),
   };
-  const ticket = { ...desk.draft(new MemoryCustomers(), call, 0), id: 1 };
+  const ticket = { ...desk.draft(new MemoryCustomers(), call, 0, []), id: 1 };
   assert.deepEqual(messages.taken(ticket, 'Grace'), {
     to: 'ada@example.com',
     subject: 'Ticket 1: It is down',
