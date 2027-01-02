@@ -14,3 +14,8 @@ test('a wrong number never becomes the number of a ticket', () => {
 test('a right number becomes the number of a ticket', () => {
   assert.equal(new TicketId(2).number, 2);
 });
+
+test('two with the same number are equal', () => {
+  assert.equal(new TicketId(2).equals(new TicketId(2)), true);
+  assert.equal(new TicketId(2).equals(new TicketId(3)), false);
+});

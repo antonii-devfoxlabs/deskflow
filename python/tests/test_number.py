@@ -13,3 +13,8 @@ def test_a_wrong_number_never_becomes_the_number_of_a_ticket() -> None:
 
 def test_a_right_number_becomes_the_number_of_a_ticket() -> None:
     assert TicketId(2).number == 2
+
+
+def test_two_with_the_same_number_are_equal() -> None:
+    assert TicketId(2) == TicketId(2)
+    assert TicketId(2) != TicketId(3)

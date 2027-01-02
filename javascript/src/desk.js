@@ -203,7 +203,7 @@ export class Desk {
   closeAll(tickets) {
     const done = [];
     for (const ticket of tickets) {
-      if (!done.includes(ticket)) {
+      if (!done.some((other) => other.equals(ticket))) {
         this.close(ticket.number);
         done.push(ticket);
       }

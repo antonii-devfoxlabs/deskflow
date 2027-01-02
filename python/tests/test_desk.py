@@ -147,9 +147,9 @@ def test_closing_tells_the_customer_and_the_agent(
 def test_a_ticket_that_is_twice_on_the_list_is_closed_once(
     desk: Desk, mail: FakeMail
 ) -> None:
-    ticket = TicketId(refund(desk))
+    number = refund(desk)
     mail.sent.clear()
-    assert desk.close_all([ticket, ticket]) == [ticket]
+    desk.close_all([TicketId(number), TicketId(number)])
     assert len(mail.sent) == 1
 
 

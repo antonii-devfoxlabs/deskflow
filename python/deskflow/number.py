@@ -1,10 +1,14 @@
 """The number of a ticket, and what the desk can do with one."""
 
+from dataclasses import dataclass
 
+
+@dataclass(frozen=True)
 class TicketId:
-    """The number of one ticket, checked when it is made."""
+    """The number of one ticket. Two of them with one number are equal."""
 
-    def __init__(self, number: int) -> None:
-        if number < 1:
-            raise ValueError(f"{number} is not the number of a ticket")
-        self.number = number
+    number: int
+
+    def __post_init__(self) -> None:
+        if self.number < 1:
+            raise ValueError(f"{self.number} is not the number of a ticket")

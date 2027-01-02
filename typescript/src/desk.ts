@@ -194,7 +194,7 @@ export class Desk {
   closeAll(tickets: TicketId[]): TicketId[] {
     const done: TicketId[] = [];
     for (const ticket of tickets) {
-      if (!done.includes(ticket)) {
+      if (!done.some((other) => other.equals(ticket))) {
         this.close(ticket.number);
         done.push(ticket);
       }

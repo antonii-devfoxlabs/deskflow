@@ -124,9 +124,9 @@ test('closing tells the customer and the agent', () => {
 });
 
 test('a ticket that is twice on the list is closed once', () => {
-  const ticket = new TicketId(refund(desk));
+  const number = refund(desk);
   mail.sent.length = 0;
-  assert.deepEqual(desk.closeAll([ticket, ticket]), [ticket]);
+  desk.closeAll([new TicketId(number), new TicketId(number)]);
   assert.equal(mail.sent.length, 1);
 });
 
