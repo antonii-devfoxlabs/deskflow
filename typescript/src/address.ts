@@ -13,6 +13,10 @@ export class Email {
     Object.freeze(this);
   }
 
+  equals(other: Email): boolean {
+    return other.text === this.text;
+  }
+
   // The first letter only, for a screen that others can read.
   hidden(): string {
     const [name, domain] = this.text.split('@');

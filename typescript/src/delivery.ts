@@ -2,7 +2,7 @@
 
 import { appendFileSync } from 'node:fs';
 
-import type { Email } from './address.ts';
+import { Email } from './address.ts';
 import * as contacts from './contacts.ts';
 import { NotSent, type Send } from './desk.ts';
 import { posts } from './vendor/chat.ts';
@@ -33,7 +33,8 @@ export function pretend(): void {}
 // Stand in front of a send, and refuse every stopped address.
 export function guarded(send: Send, stopped: Email[]): Send {
   return (message) => {
-    if (stopped.some((email) => email.text === message.to)) {
+    const to = new Email(message.to);
+    if (stopped.some((email) => email.equals(to))) {
       throw new NotSent(`messages to ${message.to} are stopped`);
     }
     send(message);

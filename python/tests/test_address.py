@@ -30,3 +30,8 @@ def test_nobody_can_change_an_address() -> None:
     with pytest.raises(FrozenInstanceError):
         email.text = "ben@example.com"  # type: ignore[misc]
     assert email.text == "cleo@example.com"
+
+
+def test_two_with_the_same_text_are_equal() -> None:
+    assert Email("cleo@example.com") == Email("cleo@example.com")
+    assert Email("cleo@example.com") != Email("ben@example.com")

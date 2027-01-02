@@ -38,7 +38,7 @@ def guarded(send: Send, stopped: Collection[Email]) -> Send:
     """Stand in front of a send, and refuse every stopped address."""
 
     def send_or_refuse(message: Message) -> None:
-        if any(email.text == message.to for email in stopped):
+        if Email(message.to) in stopped:
             raise NotSent(f"messages to {message.to} are stopped")
         send(message)
 

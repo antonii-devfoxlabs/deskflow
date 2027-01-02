@@ -2,6 +2,7 @@
 
 import { appendFileSync } from 'node:fs';
 
+import { Email } from './address.js';
 import * as contacts from './contacts.js';
 import { NotSent } from './desk.js';
 import { posts } from './vendor/chat.js';
@@ -9,7 +10,6 @@ import { outbox } from './vendor/mailer.js';
 import { alerts } from './vendor/push.js';
 import { texts } from './vendor/sms.js';
 
-/** @import { Email } from './address.js' */
 /** @import { Contact } from './contacts.js' */
 /** @import { Send } from './desk.js' */
 
@@ -43,7 +43,8 @@ export function pretend() {}
  */
 export function guarded(send, stopped) {
   return (message) => {
-    if (stopped.some((email) => email.text === message.to)) {
+    const to = new Email(message.to);
+    if (stopped.some((email) => email.equals(to))) {
       throw new NotSent(`messages to ${message.to} are stopped`);
     }
     send(message);

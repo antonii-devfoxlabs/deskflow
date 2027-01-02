@@ -38,3 +38,9 @@ test('nobody can change an address', () => {
   }, TypeError);
   assert.equal(email.text, 'cleo@example.com');
 });
+
+test('two with the same text are equal', () => {
+  const cleo = new Email('cleo@example.com');
+  assert.equal(cleo.equals(new Email('cleo@example.com')), true);
+  assert.equal(cleo.equals(new Email('ben@example.com')), false);
+});
