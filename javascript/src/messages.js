@@ -29,8 +29,8 @@ export function assigned(ticket, to) {
   const urgent = ticket.priority === 'urgent';
   if (urgent) {
     const { customer } = ticket;
-    customer.email.hide();
-    body += `\nCustomer: ${customer.name}, ${customer.email.text}`;
+    const email = customer.email.hidden();
+    body += `\nCustomer: ${customer.name}, ${email}`;
   }
   const yours = message(to, `Ticket ${ticket.id} is yours`, body);
   return { ...yours, urgent };

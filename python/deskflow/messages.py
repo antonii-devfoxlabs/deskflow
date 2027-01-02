@@ -30,8 +30,8 @@ def assigned(ticket: dict[str, Any], to: str) -> Message:
     urgent = ticket["priority"] == "urgent"
     if urgent:
         customer = ticket["customer"]
-        customer["email"].hide()
-        body += f"\nCustomer: {customer['name']}, {customer['email'].text}"
+        email = customer["email"].hidden()
+        body += f"\nCustomer: {customer['name']}, {email}"
     subject = f"Ticket {ticket['id']} is yours"
     return Message(to, subject, body, urgent)
 

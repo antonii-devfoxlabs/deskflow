@@ -160,6 +160,16 @@ def test_an_urgent_message_says_who_the_customer_is(
     )
 
 
+def test_the_customer_of_an_urgent_ticket_hears_who_works_on_it(
+    desk: Desk, mail: FakeMail
+) -> None:
+    number = desk.submit("ada@example.com", "It is down", "crash", "urgent")
+    mail.sent.clear()
+    desk.assign(number, "Grace")
+    people = [message.to for message in mail.sent]
+    assert people == ["ada@example.com", "grace@example.com"]
+
+
 def test_only_an_urgent_ticket_makes_an_urgent_message(
     desk: Desk, mail: FakeMail
 ) -> None:

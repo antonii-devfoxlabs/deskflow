@@ -13,9 +13,9 @@ export class Email {
     this.text = text;
   }
 
-  // Keep the first letter, for a screen that others can read.
-  hide(): void {
+  // The first letter only, for a screen that others can read.
+  hidden(): string {
     const [name, domain] = this.text.split('@');
-    this.text = `${name![0]}***@${domain}`;
+    return `${name![0]}***@${domain}`;
   }
 }

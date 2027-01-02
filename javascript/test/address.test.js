@@ -14,6 +14,6 @@ test('an address is checked when it is made', () => {
 
 test('a hidden address keeps its first letter', () => {
   const email = new Email('cleo@example.com');
-  email.hide();
-  assert.equal(email.text, 'c***@example.com');
+  assert.equal(email.hidden(), 'c***@example.com');
+  assert.equal(email.text, 'cleo@example.com');
 });

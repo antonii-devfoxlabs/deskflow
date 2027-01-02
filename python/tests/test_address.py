@@ -13,5 +13,5 @@ def test_an_address_is_checked_when_it_is_made() -> None:
 
 def test_a_hidden_address_keeps_its_first_letter() -> None:
     email = Email("cleo@example.com")
-    email.hide()
-    assert email.text == "c***@example.com"
+    assert email.hidden() == "c***@example.com"
+    assert email.text == "cleo@example.com"

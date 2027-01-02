@@ -143,6 +143,19 @@ test('an urgent message says who the customer is', () => {
   assert.equal(body, 'It is down\nCustomer: Ada, a***@example.com');
 });
 
+test('the customer of an urgent ticket hears who works on it', () => {
+  const number = desk.submit(
+    'ada@example.com',
+    'It is down',
+    'crash',
+    'urgent',
+  );
+  mail.sent.length = 0;
+  desk.assign(number, 'Grace');
+  const people = mail.sent.map((message) => message.to);
+  assert.deepEqual(people, ['ada@example.com', 'grace@example.com']);
+});
+
 test('only an urgent ticket makes an urgent message', () => {
   const calm = refund(desk);
   const number = desk.submit(
